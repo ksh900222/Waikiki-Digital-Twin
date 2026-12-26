@@ -37,7 +37,7 @@ export function atmosphere(scene, renderer, assets, profile) {
     moonMap: { value: assets.moon },
     roll: { value: 0 },
   }
-  const stars = starField(scene, uniforms)
+  const stars = starField(scene, uniforms, profile.name === 'phone')
   const sky = mesh(
     scene,
     new T.SphereGeometry(14000, 40, 20),

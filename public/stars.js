@@ -12,7 +12,7 @@ export const clouds = `
   }
 `
 
-export function starField(scene, uniforms) {
+export function starField(scene, uniforms, phone = false) {
   const geometry = new T.BufferGeometry().setFromPoints(directions)
   geometry.setAttribute(
     'photometry',
@@ -40,7 +40,7 @@ export function starField(scene, uniforms) {
         // Rotation only. Put the sprites behind every building and mountain.
         vec4 p=projectionMatrix*vec4(mat3(viewMatrix)*dir,1.);
         gl_Position=dir.y>0. && p.w>0.?vec4(p.xy,p.w,p.w):vec4(2.,2.,2.,1.);
-        gl_PointSize=max(5.,max(.79,height/720.)*(10.6-1.16*flux.x));
+        gl_PointSize=max(5.,max(${phone ? '1.09' : '.79'},height/720.)*(10.6-1.16*flux.x));
       }`,
     fragmentShader:
       clouds +
@@ -62,7 +62,7 @@ export function starField(scene, uniforms) {
         vec3 tint=mix(vec3(.64,.78,1.),vec3(1.,.95,.86),smoothstep(-.25,.62,flux.y));
         tint=mix(tint,vec3(1.,.53,.28),smoothstep(.62,1.8,flux.y));
         float core=exp(-72.*r)+.055*exp(-18.*r);
-        gl_FragColor=vec4(tint*visibility*core*pow(10.,-.245*flux.x),1.);
+        gl_FragColor=vec4(tint*visibility*core*${phone ? '1.6' : '1.'}*pow(10.,-.245*flux.x),1.);
         #include <colorspace_fragment>
       }`,
   })

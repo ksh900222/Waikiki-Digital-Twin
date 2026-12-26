@@ -5,7 +5,7 @@ import { interior, storefront } from './shops.js'
 import { landmarks as base } from '../landmarks.js'
 import { local } from '../avenue.js'
 import { parasol, pad, pillow } from './models.js'
-import { deckLights } from './water.js'
+import { deckLights, palms, sconces } from './courtyard.js'
 import { major, minor, centre, bearing, ropeX, ropeHalf } from './pool.js'
 import { retail } from './retail.js'
 import * as T from '../three.module.min.js'
@@ -126,20 +126,7 @@ function plantBeds(f, map) {
     }
   }
   for (const [x, z, h] of [
-    [71.9, -43, 13.9],
-    [71.4, -56.7, 13.6],
-    [70.9, -50, 15.4],
-    [69.2, -39.3, 12.8],
-    [79.3, -62.2, 13.4],
-    [98, -61.4, 11],
-    [99.5, -42, 12.6],
-    [106.3, -48.8, 9.6],
-    [109, -55, 8.7],
-    [96, -35, 11.8],
-    [88.4, -33, 9.4],
-    [80, -32, 10.9],
-    [69, -34, 11.9],
-
+    ...palms,
     [51.3, -12.95, 16.1],
     [63.4, -12.95, 17.2],
     [74.9, -12.95, 15.7],
@@ -376,6 +363,11 @@ export function landmarks(work, map) {
     f.solid('glow', x, 3.086, z, 0.141, 0.155, 0.141, 0xffd083)
     f.box(x, 3.187, z, 0.209, 0.057, 0.209, bronze)
     f.block(x, z, 0.21)
+  }
+  for (const x of sconces) {
+    f.box(x, 6.93, -62.702, 0.19, 0.27, 0.2, bronze)
+    f.box(x, 7.06, -62.6, 0.32, 0.135, 0.16, bronze)
+    f.solid('glow', x, 7.046, -62.509, 0.246, 0.1, 0.035, 0xffefce)
   }
   furniture(f)
   rails(work.frame(...centre, bearing))

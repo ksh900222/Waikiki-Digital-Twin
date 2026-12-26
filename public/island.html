@@ -43,6 +43,23 @@
           font-size: 12px;
         }
       }
+      /* Keep the water visible through the resting thumb guides. */
+      .touch #stick:not(.active),
+      .touch #lookHint {
+        animation: rest 0.6s 3s forwards;
+      }
+      @keyframes rest {
+        to { opacity: 0.38; }
+      }
+      .touch #hud:has(.panel:not([hidden])) :is(#stick, #lookHint),
+      .touch:active #hud :is(#stick, #lookHint) {
+        animation: none;
+        opacity: 1;
+      }
+      .touch > .credit {
+        left: auto;
+        right: var(--gutter);
+      }
     </style>
     <!-- Only imports made by the original bootstrap are decorated. The old URL
      keeps its base scene, appearance and controls. -->
@@ -77,6 +94,7 @@
         const base = new DOMParser().parseFromString(await res.text(), 'text/html')
         base.body.querySelectorAll('script').forEach((s) => s.remove())
         document.body.replaceChildren(...base.body.children)
+        document.body.append(document.querySelector('.credit'))
         const a = document.createElement('a')
         a.id = 'original'
         a.className = 'glass'

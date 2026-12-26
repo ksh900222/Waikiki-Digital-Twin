@@ -1,3 +1,4 @@
+import { courtyard, courtyardFinish } from './courtyard.js'
 import { comparison } from './stops.js'
 import { elevations, rooms } from './elevations.js'
 import { basin } from './water.js'
@@ -19,7 +20,8 @@ export { $, minimap, refresh } from '../ui.js'
 const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
 lanai.anisotropy = 8
 let library, updateBeach, reflectPool
-const parked = []
+const parked = [],
+  trunks = []
 export function roads(scene, map, kit, assets) {
   library = assets
   assets.ceramic = ceramic
@@ -74,17 +76,18 @@ export function buildings(scene, map, kit, assets, profile) {
   material.map = lanai
   identify(walls[0].geometry)
   decorate(material, 'rooms', rooms)
+  courtyardFinish(material)
+  walls[0].userData.poolMirror = true
 }
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
   let far
-  const roots = []
   coast.vegetation(
     map,
     {
       ...kit,
       beam(start, end, r, c, g) {
-        if (g?.material?.map === assets.bark && start[1] < 2.4) roots.push(start)
+        if (g?.material?.map === assets.bark && start[1] < 2.4) trunks.push([start, end])
         kit.beam(start, end, r, c, g)
       },
       put(g, ...p) {
@@ -111,7 +114,7 @@ export function vegetation(map, kit, assets, profile) {
     assets,
     profile,
   )
-  for (const [x, , z] of roots) if (z < -180) map.obstruct(x, z, 0.35)
+  for (const [[x, , z]] of trunks) if (z < -180) map.obstruct(x, z, 0.35)
 }
 export function beach(scene, map, kit, profile) {
   basalt.material = new T.MeshStandardMaterial({
@@ -282,8 +285,19 @@ function relight(scene) {
   }
 }
 export function contactPass(renderer, scene, camera, profile, map) {
+  courtyard(scene, trunks)
+  trunks.length = 0
+  delete profile.onBatch
   relight(scene)
-  const world = stream(scene, map, library)
+  for (const o of scene.children) {
+    if (
+      o.isInstancedMesh &&
+      o.userData.skipMirror &&
+      (o.material.isMeshLambertMaterial || o.material.isMeshStandardMaterial)
+    )
+      courtyardFinish(o.material)
+  }
+  const world = stream(scene, map, library, profile.name === 'phone')
   // Continue the ground-level contact pass out onto the beach and water.
   const draw = contact(renderer, scene, camera, profile, { distance: () => -50 }, 0.49)
   if (new URLSearchParams(location.search).has('metrics')) window.islandStats = world.stats
@@ -305,6 +319,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
 export function bind(nav, resize, query) {
   if (!query.has('time')) query.set('time', '16:40')
   const time = ui.bind(nav, resize, query)
+  if (query.get('hud') === '0') ui.$('hud').hidden = true
   const pace = document.createElement('button')
   pace.id = 'pace'
   pace.title = '이동 속도 변경 (R) · Shift를 누르면 가속'

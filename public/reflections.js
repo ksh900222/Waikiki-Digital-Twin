@@ -46,6 +46,7 @@ export function reflectionPass(scene, sea, river, profile) {
       lastAspect !== camera.aspect ||
       lastFov !== camera.fov ||
       Math.abs(light - lastLight) + Math.abs(warm - lastWarm) > 0.07
+    if (profile.name === 'phone' && !changed && moved < 5 && turn > 0.94 && seconds - stamp < 0.14) return
     if (!changed && moved < 5 && turn > 0.97) {
       if (seconds - stamp < (profile.name === 'ipad' ? 0.15 : 0.075)) return
       if (moved < 0.24 && turn > 0.99987 && seconds - stamp < 1.2) return

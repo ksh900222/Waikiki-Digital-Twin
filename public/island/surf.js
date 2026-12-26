@@ -196,7 +196,8 @@ const fragment =
 `
 export function shore(scene, map, assets, profile) {
   const first = scene.children.length
-  const reflect = baseShore(scene, map, assets, profile)
+  const phone = profile.name === 'phone'
+  const reflect = baseShore(scene, map, assets, phone ? { ...profile, reflection: 288 } : profile)
   const [ground, water] = scene.children.slice(first)
   if (!water.material.uniforms?.waves) throw Error('Missing ocean')
   water.geometry.dispose()
@@ -230,5 +231,17 @@ export function shore(scene, map, assets, profile) {
    #include <opaque_fragment>`,
       )
   }
-  return reflect
+  if (!phone) return reflect
+  // The coast is hidden from the inner blocks. Do not run the ocean
+  // capture there, especially while the courtyard is using its own mirror.
+  return (renderer, camera, time) => {
+    const { x, z } = camera.position
+    const coast = T.MathUtils.smoothstep(map.distance(x, z), -49, -18)
+    if (!coast) {
+      shader.uniforms.reflectStrength.value = 0
+      return
+    }
+    reflect(renderer, camera, time)
+    shader.uniforms.reflectStrength.value *= coast
+  }
 }

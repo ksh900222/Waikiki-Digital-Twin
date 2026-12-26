@@ -43,7 +43,7 @@ function upload(cache, i, j) {
   indirect.anchor.value.set((i - 2) * 80, (j - 2) * 80)
 }
 
-export function stream(scene, map, assets) {
+export function stream(scene, map, assets, compact) {
   const cache = new Map(),
     pending = new Map(),
     retries = new Map()
@@ -79,7 +79,7 @@ export function stream(scene, map, assets) {
       read('tiles/' + id, 128, controller.signal)
         .then(([light, rows]) => {
           if (controller.signal.aborted) return
-          const cell = buildTile(scene, map, assets, rows)
+          const cell = buildTile(scene, map, assets, rows, compact)
           cache.set(id, { ...cell, light })
           stats.loaded++
           dirty = true

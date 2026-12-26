@@ -1,3 +1,4 @@
+import { courtyardFinish } from './courtyard.js'
 import { local } from '../avenue.js'
 import { PRINCESS, HYATT, OFFICE, BANDS, SCREEN, SLAB, OUTRIGGER, AINAHAU, ARCADE } from './design.js'
 import * as T from '../three.module.min.js'
@@ -28,6 +29,7 @@ finish.onBeforeCompile = (s) => {
     #include <opaque_fragment>`,
     )
 }
+courtyardFinish(finish)
 let boutique
 function displayCases(assets) {
   if (boutique) return boutique
@@ -86,7 +88,10 @@ const glass = [0x324955, 0x44595b, 0x556774, 0x354455, 0x465553, 0x52696b, 0x335
 
 // Group by geometry, then by feature. Keep a single packed instance buffer
 // per shape in each tile. Changing the LOD never rebuilds the source arrays.
-export function buildTile(scene, map, assets, rows) {
+export function buildTile(scene, map, assets, rows, compact) {
+  // A tall hotel facade may straddle the entire viewport. Cull its rails,
+  // chairs and plants in smaller runs without shortening sight distances.
+  const partBounds = new T.Sphere()
   const batches = new Map(),
     features = []
   let chunk, cx, cz, a, seed
@@ -112,13 +117,23 @@ export function buildTile(scene, map, assets, rows) {
   function part(g, x, y, z, w, h, d, col, turn = 0, tilt = 0, roll = 0) {
     if (!batches.has(g)) batches.set(g, { g, src: [], count: 0 })
     const b = batches.get(g)
-    if (!chunk.parts.has(b)) chunk.parts.set(b, [b.src.length / 19, 0])
-    chunk.parts.get(b)[1]++
+    if (!chunk.parts.has(b)) chunk.parts.set(b, [])
+    const runs = chunk.parts.get(b)
+    let run = runs.at(-1)
+    if (!run || (compact && run.count === 24)) {
+      run = { start: b.src.length / 19, count: 0, bounds: compact ? new T.Sphere() : null }
+      runs.push(run)
+    }
+    run.count++
     const [u, v] = at(x, z)
     dummy.position.set(u, y, v)
     dummy.rotation.set(tilt, a + turn, roll, 'YXZ')
     dummy.scale.set(w, h, d)
     dummy.updateMatrix()
+    if (run.bounds) {
+      if (!g.boundingSphere) g.computeBoundingSphere()
+      run.bounds.union(partBounds.copy(g.boundingSphere).applyMatrix4(dummy.matrix))
+    }
     color.set(col)
     b.src.push(...dummy.matrix.elements, color.r, color.g, color.b)
   }
@@ -531,13 +546,23 @@ export function buildTile(scene, map, assets, rows) {
           stats.occluded++
           continue
         }
-        for (const [b, [start, n]] of f.parts) {
+        for (const [b, runs] of f.parts) {
           const m = b.o.instanceMatrix.array,
             c = b.o.instanceColor.array
-          for (let i = start * 19; i < (start + n) * 19; i += 19) {
-            const k = b.count++
-            for (let j = 0; j < 16; j++) m[16 * k + j] = b.src[i + j]
-            for (let j = 0; j < 3; j++) c[3 * k + j] = b.src[i + j + 16]
+          for (const { start, count, bounds } of runs) {
+            if (bounds) {
+              // Allow movement between updates, near shadows and a small turn.
+              partBounds.copy(bounds)
+              partBounds.radius += 5 + 0.05 * partBounds.center.distanceTo(eye)
+              if (!frustum.intersectsSphere(partBounds)) continue
+              const { x, y, z } = bounds.center
+              if (hidden(walls, x - eye.x, z - eye.z, bounds.radius + 1.5, y + bounds.radius)) continue
+            }
+            for (let i = start * 19; i < (start + count) * 19; i += 19) {
+              const k = b.count++
+              for (let j = 0; j < 16; j++) m[16 * k + j] = b.src[i + j]
+              for (let j = 0; j < 3; j++) c[3 * k + j] = b.src[i + j + 16]
+            }
           }
         }
       }

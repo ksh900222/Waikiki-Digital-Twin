@@ -129,7 +129,9 @@ export function instances(scene, profile, close = false) {
   }
   function flush() {
     for (const [g, items] of groups) {
-      manager.add(g, g.material || lambert(), items)
+      const material = g.material || lambert()
+      manager.add(g, material, items)
+      profile.onBatch?.(g, material, items)
     }
     groups.clear()
   }

@@ -41,6 +41,14 @@
 
 ### 프린세스 카이울라니
 
+[밤 9시 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&time=21:00&speed=0&hud=0) · [스플래시 바와 풀사이드](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=garden&time=21:00&speed=0) · [해 질 무렵부터 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&time=18:28&speed=600&auto=1)
+
+[풀사이드 영상 5분 8초](https://www.youtube.com/watch?v=lbo_Hi5omrI&t=308s), [객실에서 본 수영장](https://sowhatshouldwedo.com/oahu/oahu-hotels/sheraton-princess-kaiulani-princess-ocean-view/), [데크에서 찍은 사진](https://kurin8.com/sheraton-princess-kaiulani/)을 참고해 수중등과 스플래시 바 전구, 야자수와 호텔 외벽 조명을 배치했습니다. 수면을 비스듬히 보면 푸른 물 위에 전구와 파라솔이 비치고, 위에서 내려다보면 수중등이 비추는 바닥과 계단이 보입니다. 촬영 시기와 노출이 달라 광원 위치와 색은 추정했습니다.
+
+휴대폰에서는 시야 안에 들어온 가까운 수영장에만 최대 448×256 또는 256×448 크기의 반사 화면을 사용합니다. 중정에서 멀리 떨어진 물체는 반사 대상에서 빼고, 시선과 조명이 고정되면 이전 반사를 재사용합니다. 물결은 계속 움직입니다. 해변으로 가면 바다에 주변 경관을 가로 288픽셀로 반사합니다. 화면 밖이나 건물에 가려진 난간과 화분은 작은 묶음으로 나눠 그리기를 건너뜁니다.
+
+새 버전의 주소에 `&hud=0`을 붙이면 안내를 숨긴 채 시작합니다. 휴대폰은 화면을 터치하고 컴퓨터는 H 키를 누르거나 화면을 두 번 클릭하면 안내를 다시 표시합니다.
+
 [Google 어스](https://earth.google.com/web/@21.27715,-157.826055,0a,260d,35y,0h,0t,0r)와 [스트리트뷰](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=21.27691,-157.82652&heading=44&pitch=11&fov=99)에서 두 상가 지붕과 진입로를 확인했습니다. [호텔 사진](https://www.princesskaiulani.jp/gallery)과 [1층 상가 안내도](https://collectionsofwaikiki.com/maps/princess-kaiulani/)를 참고해 타원형 수영장, 스플래시 바, 반원 무대와 매장을 배치했습니다. 건물 윤곽은 기존 OSM 데이터를 따릅니다. 현장 사진과 지도 이미지는 웹 자산에 포함하지 않았습니다.
 
 [수영장 상공](https://earth.google.com/web/@21.27715,-157.826055,0a,78d,35y,0h,0t,0r)에서 보이는 수면의 비율과 방향을 참고했습니다. 모델의 수면은 약 19.8m × 11.8m로 추정한 타원이며, 긴 축이 북서쪽에서 남동쪽을 향합니다. 위치 이동에서 **셰러턴 수영장 수직 항공뷰**를 선택하면 북쪽을 위로 두고 지도를 대조할 수 있습니다.
@@ -50,6 +58,8 @@
 ### 새 버전 검증과 재생성
 
 저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 50개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+
+로컬 서버에서 `SIMULATOR_URL=http://127.0.0.1:5010/ node tools/pool-browser.js`를 실행하면 휴대폰의 화면 회전, 수영장과 바다 반사, 조명 전환, 안내 복원을 검사합니다. `WK=1`을 추가하면 WebKit을 사용합니다. 결과 화면은 `previews/poolnight/`에 저장됩니다.
 
 생성 자산이 포함되어 있어 실행에는 Blender가 필요하지 않습니다. 지형을 변경하거나 메시를 재생성할 때는 Mac용 Blender 5.2에서 다음을 실행합니다.
 

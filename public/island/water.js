@@ -1,7 +1,8 @@
+import { avenue } from '../avenue.js'
 import { renderMirror } from '../reflections.js'
 import * as T from '../three.module.min.js'
 import { Batch, texture } from '../geometry.js'
-import { avenue } from '../avenue.js'
+import { courtyardFinish } from './courtyard.js'
 import { centre as origin, major, minor, rim, poolUV } from './pool.js'
 import { env } from '../environment.js'
 import { contains } from '../map.js'
@@ -13,20 +14,6 @@ const [flag, normal, light] = await Promise.all(
 )
 flag.anisotropy = 8
 const height = 2.274
-export const deckLights = [
-  [72.1, -45],
-  [72.1, -54],
-  [79.6, -61.6],
-  [96.4, -61.9],
-  [105.2, -52],
-  [105.2, -44.1],
-  [98, -37],
-  [88.4, -36.1],
-  [80.7, -34.5],
-  [81.84, -26],
-  [87.1, -21],
-  [74, -38],
-]
 export function basin(scene, map, assets, profile) {
   const edge = Array.from({ length: 160 }, (_, i) => rim((Math.PI * i) / 80))
   const old = map.blocked
@@ -53,28 +40,29 @@ export function basin(scene, map, assets, profile) {
     false,
   )
   const axes = { value: new T.Vector2(major, minor) }
-  paving.material.onBeforeCompile = (s) => {
-    s.uniforms.bulbs = env.lamps
+  paving.userData.poolMirror = true
+  courtyardFinish(paving.material)
+  const basePaving = paving.material.onBeforeCompile
+  paving.material.customProgramCacheKey = () => 'pool-paving'
+  paving.material.onBeforeCompile = function (s, renderer) {
+    basePaving.call(this, s, renderer)
     s.uniforms.axes = axes
-    s.uniforms.bollards = { value: deckLights.map((p) => new T.Vector2(...avenue(...p))) }
     s.fragmentShader =
-      'uniform float bulbs; uniform vec2 axes; uniform vec2 bollards[' +
-      deckLights.length +
-      '];\n' +
+      'uniform vec2 axes;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-     vec2 rel=vMapUv*6.75-vec2(${origin[0]},${origin[1]});
-     vec2 p=vec2(rel.x+rel.y,rel.y-rel.x)*.70710678;
-     float d=length(p-p/max(.001,length(p/axes)));
-     float warmth=.0;
-     for(int i=0;i<${deckLights.length};i++){
-       vec2 offset=bollards[i]-vMapUv*6.75;
-       warmth+=1.6/(1.+dot(offset,offset)*1.6);
-     }
-     outgoingLight+=diffuseColor.rgb*vec3(1.,.59,.26)*warmth*bulbs;
-     outgoingLight+=vec3(.015,.09,.13)*exp(-d*.38)*bulbs;
-     #include <opaque_fragment>`,
+      vec2 rel=vMapUv*6.75-vec2(${origin[0]},${origin[1]});
+      vec2 p=vec2(rel.x+rel.y,rel.y-rel.x)*.70710678;
+      float d=length(p-p/max(.001,length(p/axes)));
+      float wet=exp(-d*.85);
+      outgoingLight*=1.-wet*.24;
+      outgoingLight+=vec3(.008,.041,.094)*wet*courtPower;
+      vec3 eye=normalize(vViewPosition);
+      vec3 reflected=(vec4(reflect(-eye,normal),0.)*viewMatrix).xyz;
+      float sheen=pow(1.-abs(dot(eye,normal)),3.)*max(.0,reflected.y);
+      outgoingLight+=vec3(.68,.36,.1)*sheen*courtPower*(.3+.7*wet);
+      #include <opaque_fragment>`,
       )
   }
   for (let i = 0; i < 160; i++) {
@@ -98,7 +86,9 @@ export function basin(scene, map, assets, profile) {
       i % 4 ? 0xe1caac : 0xc5ac95,
     )
   }
-  tile.add(scene, {}, false)
+  const border = tile.add(scene, {}, false)
+  border.userData.poolMirror = true
+  courtyardFinish(border.material)
   pool.flat(edge, height, 0xffffff)
   const water = pool.add(scene, {}, false)
   water.name = 'Princess pool'
@@ -139,13 +129,13 @@ export function basin(scene, map, assets, profile) {
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-     vec2 rip=texture2D(waves,P.xz*.41+t*vec2(.021,-.019)).xy-.5;
-     rip+=.64*(texture2D(waves,P.zx*.82+t*vec2(.016,.018)).xy-.5);
+     vec2 rip=texture2D(waves,P.xz*.27+t*vec2(.011,-.009)).xy-.5;
+     rip+=.52*(texture2D(waves,P.zx*.55+t*vec2(.007,.008)).xy-.5);
      vec3 V=normalize(cameraPosition-P);
-     vec3 N=normalize(vec3(rip.x*.21,1.,rip.y*.21));
+     vec3 N=normalize(vec3(rip.x*.105,1.,rip.y*.105));
      float facing=clamp(dot(V,N),0.,1.);
      float depth=smoothstep(-axes.x,.5*axes.x,poolUV.x);
-     vec2 q=poolUV+rip*.27;
+     vec2 q=poolUV+rip*.16;
      float radius=length(q/axes);
      float curb=length((q+vec2(axes.x+.4,0.))*vec2(1.1,.77));
      float stairs=1.-smoothstep(2.4,2.5,curb);
@@ -155,24 +145,70 @@ export function basin(scene, map, assets, profile) {
      bed=mix(bed,vec3(.42,.86,.82)*(.25+.75*tread),stairs*.86);
      bed*=.67+ca*1.33;
      bed*=1.-.35*smoothstep(.93,1.,radius);
-     float spot=0.;
-     for(int k=0;k<6;k++){
-       float a=float(k)*1.047+.32;
-       vec2 d=q-(axes-.68)*vec2(cos(a),sin(a));
-       spot+=2.3/(1.+dot(d,d));
+     vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24));
+     // Opposing submerged fixtures below the coping. Cool cores and
+     // broad beams are attenuated separately from surface reflections.
+     float spot=0.,beam=0.;
+     for(int i=0;i<2;i++){
+       float side=float(i)*2.-1.;
+       vec2 lamp=vec2(5.88*side,4.64*sign(q.y));
+       vec2 offset=lamp-q;
+       float dist2=dot(offset,offset);
+       spot+=.044/(.014+dist2);
+       float cone=max(0.,dot(offset,normalize(lamp/(axes*axes))));
+       beam+=exp(-.19*dist2)*(.25+.75*cone*cone/(.18+dist2));
      }
-     vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24))+bulbs*(vec3(.003,.19,.56)+bed*.21+spot*vec3(.18,.46,.84));
+     vec3 blue=mix(vec3(.001,.112,.516),vec3(.014,.46,.94),smoothstep(.26,.94,facing));
+     blue*=.91+.14*ca-.22*smoothstep(.87,1.,radius);
+     blue+=vec3(.039,.223,.38)*beam+vec3(.87,1.04,1.36)*spot;
+     blue=mix(blue,blue*.69+vec3(.13,.26,.27)*tread,stairs*.77);
+     col=mix(col,blue,bulbs);
      vec4 projected=viewToPool*vec4(P,1.);
-     vec2 coord=projected.xy/max(.001,projected.w)*.5+.5+rip*vec2(.016,.039);
-     float fresnel=.048+.65*pow(1.-facing,4.);
+     vec2 coord=projected.xy/max(.001,projected.w)*.5+.5;
+     vec2 slope=rip*mix(vec2(.008,.021),vec2(.004,.012),bulbs);
+     slope.y+=.0014*sin(q.x*8.+q.y*11.-t*1.7);
+     coord+=slope;
+     vec2 edge=min(coord,1.-coord);
+     float valid=smoothstep(.0,.025,min(edge.x,edge.y))*step(.0,projected.w);
+     float fresnel=.026+mix(.92,.34,bulbs)*pow(1.-facing,4.);
      vec3 reflection=texture2D(mirrored,clamp(coord,.002,.998)).rgb;
-     outgoingLight=mix(col,reflection,weight*fresnel);
+     vec3 image=mix(col,reflection,weight*valid*fresnel);
+     // Bright reflected lamps cut through the transmitted blue at grazing angles.
+     float highlight=smoothstep(.58,.98,min(reflection.r,reflection.g));
+     outgoingLight=image+reflection*highlight*bulbs*weight*valid*(.28+.72*(1.-facing));
      outgoingLight+=vec3(3.,2.8,2.62)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),650.);
      outgoingLight+=vec3(.45,.63,.91)*moonLight*pow(max(0.,dot(reflect(-V,N),moonDir)),600.);
      #include <opaque_fragment>`,
       )
   }
-  if (!profile.reflection) return () => {}
+  const phone = profile.name === 'phone'
+  // On a phone, reflect a fixed subset of the instanced scenery. Copy only
+  // transforms/colours near the basin, sharing all geometry and materials.
+  // The main camera keeps its full moving view and normal detail distances.
+  const mirrorLayer = 1
+  const cushion = phone ? new T.BoxGeometry() : null
+  if (phone)
+    profile.onBatch = (geometry, material, items) => {
+      // Sub-pixel leaves and ornaments need no second copy. A cushion's
+      // silhouette in the small, moving reflection fits a single box.
+      if (geometry.userData.smallPlants || geometry.name === 'Courtyard figure') return
+      if (geometry.name === 'Lounger cushion' || geometry.name === 'Headrest') geometry = cushion
+      const local = items.filter(([m]) => {
+        const e = m.elements
+        return (e[12] - origin[0]) ** 2 + (e[14] - origin[1]) ** 2 < 33 ** 2
+      })
+      if (!local.length) return
+      const group = new T.InstancedMesh(geometry, material, local.length)
+      group.layers.set(mirrorLayer)
+      local.forEach(([m, c], i) => {
+        group.setMatrixAt(i, m)
+        group.setColorAt(i, c)
+      })
+      scene.add(group)
+    }
+  const frustum = new T.Frustum(),
+    vp = new T.Matrix4()
+  const bounds = new T.Box3().setFromObject(water)
   const mirror = new T.PerspectiveCamera(),
     dir = new T.Vector3(),
     lastPos = new T.Vector3(),
@@ -181,29 +217,62 @@ export function basin(scene, map, assets, profile) {
     clip = new T.Vector4(),
     q = new T.Vector4(),
     up = new T.Vector3(0, 1, 0)
+  mirror.userData.poolReflection = true
   const centre = new T.Vector3(origin[0], height, origin[1])
-  const target = new T.WebGLRenderTarget(768, 448)
-  uniforms.mirrored.value = target.texture
+  // The pool occupies only part of the screen. Allocate its mirror on
+  // first use and cache it independently of the animated normal map.
+  let target, aspect, fov
   let stamp = -10,
     lastDay = -1
   return (renderer, camera) => {
     const dist = centre.distanceTo(camera.position)
-    if (dist > 60) {
+    if (
+      dist > 60 ||
+      camera.position.y <= height ||
+      !frustum
+        .setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
+        .intersectsBox(bounds)
+    ) {
       uniforms.weight.value = 0
+      stamp = -Infinity
       return
     }
     camera.getWorldDirection(dir)
-    if (centre.clone().sub(camera.position).dot(dir) < -12) return
+    const portrait = camera.aspect < 1
+    const long = phone ? 448 : profile.name === 'ipad' ? 640 : 960
+    const short = phone ? 256 : profile.name === 'ipad' ? 384 : 576
+    const w = portrait ? short : long,
+      h = portrait ? long : short
+    if (!target) {
+      if (phone) {
+        mirror.layers.set(mirrorLayer)
+        for (const o of scene.children) {
+          if (o.isLight || o.userData.sky || o.userData.poolMirror) o.layers.enable(mirrorLayer)
+        }
+      }
+      target = new T.WebGLRenderTarget(w, h)
+      uniforms.mirrored.value = target.texture
+    }
     uniforms.weight.value = 1 - T.MathUtils.smoothstep(dist, 37, 60)
     const elapsed = env.clock.value - stamp
+    const turn = lastLook.dot(dir),
+      moved = lastPos.distanceToSquared(camera.position)
+    const shifted = turn < 0.99993 || moved > 0.0025
+    const changed = Math.abs(env.light.value - lastDay) > 0.038
+    // A sustained slowdown first reduces pixel density in the main view.
+    // Slow the extra pass in step with it, keeping the animated surface.
+    const interval = phone ? (renderer.getPixelRatio() < 1.18 ? 0.15 : 0.09) : 0.04
     if (
-      elapsed < 0.055 ||
-      (elapsed < 0.7 &&
-        dir.dot(lastLook) > 0.9998 &&
-        lastPos.distanceTo(camera.position) < 0.12 &&
-        Math.abs(env.light.value - lastDay) < 0.04)
+      aspect === camera.aspect &&
+      fov === camera.fov &&
+      turn > 0.96 &&
+      moved < 4 &&
+      elapsed < (shifted || changed ? interval : phone ? 1.65 : 0.74)
     )
       return
+    target.setSize(w, h)
+    aspect = camera.aspect
+    fov = camera.fov
     stamp = env.clock.value
     lastDay = env.light.value
     lastLook.copy(dir)
