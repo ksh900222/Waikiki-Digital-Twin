@@ -90,7 +90,8 @@ export function vegetation(map, kit, assets, profile) {
   const near = profile.name === 'desktop' ? coconut() : null
   const distant = crown.clone()
   distant.material = crown.material
-  distant.userData.palmLOD = 'far'
+  // BufferGeometry.clone shares userData. Only paired crowns should disappear up close.
+  distant.userData = { ...crown.userData, palmLOD: 'far' }
   distant.distance = 975
   bough.distance = profile.trees
   bough.name = 'Leaf sprays'

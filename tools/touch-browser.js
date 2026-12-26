@@ -35,6 +35,23 @@ try {
     await p.goto(new URL(path, base).href)
     await p.waitForSelector('#loading', { state: 'hidden', timeout: 60000 })
     await p.waitForSelector('#stick')
+    // Phones draw one crown per palm. A far-only batch leaves bare trunks near the camera.
+    const crowns = await p.evaluate(async () => {
+      const { Scene } = await import('./three.module.min.js')
+      return new Promise((resolve) => {
+        const original = Scene.prototype.onBeforeRender
+        Scene.prototype.onBeforeRender = function (...args) {
+          const palms = this.children.filter((o) => o.name === 'Coconut palms')
+          if (palms.length) {
+            Scene.prototype.onBeforeRender = original
+            resolve(palms.map((o) => o.geometry.userData.palmLOD || 'all'))
+          }
+          return original.apply(this, args)
+        }
+        setTimeout(() => resolve([]), 5000)
+      })
+    })
+    assert.deepEqual(crowns, ['all'], 'mobile palms need foliage at every distance')
     for (const [width, height] of [
       [390, 844],
       [844, 390],
