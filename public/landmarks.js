@@ -172,8 +172,9 @@ function market({ strip, shop, sedan }, map) {
     map.streetTrees.push([...front.at(side * 6, 2), true, 13])
     map.streetTrees.push([...front.at(side * 7, -5), true, 14.5])
   }
-  front.box(0, 5.58, 0.3, 4.31, 0.84, 0.28, 0x262528)
-  front.sign(0, 5.58, 0.46, 4.24, 0.81, '◉   Target', '#252528', '#faf8f7', 'bold SIZE Arial')
+  for (const x of [-1.26, 1.26]) front.pole(x, 5.74, 0.3, 0.045, 0.52, bronze)
+  front.box(0, 5.15, 0.3, 4.31, 0.84, 0.28, 0x262528)
+  front.sign(0, 5.15, 0.46, 4.24, 0.81, '◉   Target', '#252528', '#faf8f7', 'bold SIZE Arial')
   front.box(0, 6.36, -10.5, 10, 0.64, 9, bronze)
   front.shade(0, -5, 14, 0.88)
   for (const [u, w, name, tile] of [

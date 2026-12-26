@@ -56,12 +56,12 @@ export function marketWalk(u) {
       angle -
       0.28 -
       0.73 * glance(-35, 5.3) +
-      1.46 * glance(-25, 5.4) -
-      0.96 * glance(-15.8, 4.6) -
+      1.68 * glance(-21.75, 4.75) -
+      1.18 * glance(-14.98, 4.55) -
       0.81 * glance(-2, 5) +
       0.68 * glance(11, 7) -
       0.43 * glance(20, 6),
     pitch:
-      0.084 + 0.15 * glance(-33, 8) + 0.13 * glance(-24, 6) + 0.18 * glance(-16, 4) + 0.064 * glance(0, 6),
+      0.084 + 0.15 * glance(-33, 8) + 0.079 * glance(-22, 4.6) + 0.09 * glance(-15, 4) + 0.064 * glance(0, 6),
   }
 }

@@ -312,7 +312,7 @@ export function streets(scene, map, data, assets, profile) {
   for (const [u, v, i] of [
     [-30, -7.84, 3],
     [-28.4, -7.84, 3],
-    [-17, 8.5, 0],
+    [-11.35, 8.5, 0],
     [40, -7.82, 1],
     [109, -8.1, 0],
     [166, 10.72, 1],

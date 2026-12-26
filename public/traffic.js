@@ -30,6 +30,27 @@ function vehicle(col, bus) {
     rect(0, 1.2, 0, 2 * l + 0.06, 0.13, 2 * w + 0.061, 0xeeb04d)
     rect(0, 3.19, 0, 7.3, 0.24, 1.96, 0xeeeeea)
     for (let j = -5; j <= 5; j++) rect(j, 2.12, 0, 0.074, 1.47, 2 * w + 0.12, tire)
+    // Window seals, waist rail, luggage hatches, roof vents and mirrors.
+    rect(0, 1.4, 0, 10.99, 0.064, 2.456, tire)
+    rect(0, 2.63, 0, 10.99, 0.043, 2.46, 0x596366)
+    rect(0, 2.865, 0, 11, 0.087, 2.46, tire)
+    rect(0, 1.063, 0, 10.99, 0.074, 2.444, 0xc16a22)
+    rect(0, 0.289, 0, 10.99, 0.124, 2.42, 0x626669)
+    for (let i = 0; i < 18; i++) rect(i * 0.192 - 2.91, 3.32, 0, 0.111, 0.027, 1.74, 0x606668)
+    for (const s of [-1, 1]) {
+      rect(s * 5.5, 0.465, 0, 0.16, 0.204, 2.42, 0x32363b)
+      for (const x of [-2.39, -1.42, 0, 1.54, 2.42, 4.17]) {
+        rect(x, 0.676, 1.199 * s, 0.014, 0.66, 0.015, 0x707475)
+        rect(x + 0.25, 0.925, 1.204 * s, 0.096, 0.042, 0.02, tire)
+      }
+      rect(5.24, 2.69, 1.362 * s, 0.052, 0.071, 0.41, tire)
+      rect(5.24, 2.48, 1.531 * s, 0.139, 0.36, 0.084, tire)
+      for (let k = 0; k < 8; k++) rect(-4.684, 0.508 + 0.061 * k, 1.201 * s, 1.016, 0.035, 0.017, 0x434749)
+      for (const x of [-5, -1.5, 1.5, 5]) rect(x, 3.01, 1.205 * s, 0.142, 0.061, 0.032, 0xff9e26)
+    }
+    rect(5.51, 2.677, 0, 0.036, 0.285, 2.131, 0x141412)
+    rect(-5.51, 1.81, 0, 0.036, 0.938, 2.09, col)
+    for (let i = 0; i < 9; i++) rect(-5.537, 1.605 + i * 0.061, 0, 0.028, 0.028, 1.58, tire)
     for (const x of [-0.42, 4.31]) {
       rect(x, 1.53, 1.24, 1.06, 2.59, 0.04, tire)
       for (const i of [-1, 1]) rect(x + i * 0.25, 1.63, 1.28, 0.42, 2.23, 0.04, 0x435457)
@@ -197,7 +218,7 @@ export function traffic(scene, profile, models, fleet) {
   const shadow = new T.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false })
   const plane = new T.PlaneGeometry(1, 1)
   const mat = lambert({ vertexColors: true })
-  const coach = vehicle(0x3b6e54, true)
+  const coach = vehicle(0xe5e5dd, true)
   const simplified = new Map(models.map((g) => [g, vehicle(g.userData.finish, false)]))
   for (let lane = 0; lane < 4; lane++) {
     const n = [7, 9, 8, 6][lane]
