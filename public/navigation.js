@@ -1,3 +1,4 @@
+import { lane, laneLength, laneView, kitchen, nearestLanePoint } from './inland.js'
 import { avenue, local, center, promenade } from './avenue.js'
 import { clamp, toWorld } from './map.js'
 // key, label, X, Z, eye altitude (0 = surface), target X, Z, altitude
@@ -14,7 +15,9 @@ export const places = [
   ['biki', '프린세스 카이울라니 상가', ...onStreet(39, -10.32, 71, -9.83, 6.71)],
   ['arcade', '하얏트 아케이드', ...onStreet(222.7, 18.58, 224, -6, 10.1)],
   ['kuhio-ave', '쿠히오 거리', 76, -273, 0, 101, -263, 6.5],
-  ['dukes', '듀크스 레인', -86.5, -136.4, 0, -66, -152.6, 5.06],
+  ['dukes', '듀크스 레인', ...lane(10.42, 3.93), 0, ...lane(22, 4.01), 5.06],
+  ['stalls', '듀크스 노점 거리', ...lane(26, 3.13), 0, ...lane(34, 5.85), 4.34],
+  ['udon', '마루가메 우동', ...kitchen(-10.5, 3.96), 0, ...kitchen(-2, 1.01), 4.76],
   ['overlook', '와이키키 전경', -161, 142, 61, 112, 197, 10],
   ['beach', '와이키키 비치', -109, 66, 0, 80, 123, 3],
   ['moana', '모아나 서프라이더', 10, 109, 0, 29, 51, 11],
@@ -46,6 +49,7 @@ export function controller(map, update) {
   let saved,
     pathT = 0,
     streetStart,
+    marketStart,
     inland,
     offset = 0
   function surface() {
@@ -92,6 +96,7 @@ export function controller(map, update) {
     }
     pathT = 0
     const [u, v] = local(s.x, s.z)
+    marketStart = s.air || s.swim ? null : nearestLanePoint(s.x, s.z)
     inland = v < center(u) && v > -40
     streetStart =
       !s.air && !s.swim && (Math.abs(v - center(u)) < 28 || v < -45 || s.place === 'courtyard')
@@ -114,6 +119,11 @@ export function controller(map, update) {
       s.y = 126 + 56 * Math.sin(t * Math.PI)
       aim(112 - 275 * t, 102 - 145 * t, 19)
       if (t >= 1) stop()
+    } else if (marketStart !== null) {
+      const d = Math.min(laneLength, marketStart + pathT * 1.88)
+      Object.assign(s, laneView(d))
+      surface()
+      if (d >= laneLength) stop()
     } else if (streetStart !== null) {
       const u = Math.min(284, streetStart + pathT * 2.24)
       const {

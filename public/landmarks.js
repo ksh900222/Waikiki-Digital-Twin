@@ -1,3 +1,6 @@
+import { gateway, merchandise } from './bazaar.js'
+import { noodleHouse } from './kuhio.js'
+import { lane, laneAngle } from './inland.js'
 import { terrace } from './terrace.js'
 import { PI, cos, sin, rand, pick } from './geometry.js'
 
@@ -519,6 +522,8 @@ export function landmarks(work, map) {
     0.08,
   )
   dukes(work, map)
+  map.queue = []
+  noodleHouse(work, map)
   const hyatt = strip(224, -4.54).sub(0, 0, -0.073)
   hyatt.box(0, 7.42, 1.12, 77, 0.58, 3.45, sand)
   hyatt.box(0, 7.97, 2.74, 77, 0.87, 0.24, 0x5e4839)
@@ -531,6 +536,7 @@ export function landmarks(work, map) {
   }
   crown(hyatt)
   for (const [x, z, a, w, name, tile, h] of map.streets.fronts) {
+    if (Math.abs(a + 0.7367) < 0.001 && Math.hypot(x - 99.65, z + 275.2) < 9) continue
     const f = frame(x, z, a)
     if (name || tile >= 0) {
       shop(f, w, name, tile, h, tile === 3 && h > 3.8 ? 2 : 0)
@@ -571,7 +577,7 @@ function crown(f) {
 }
 
 function dukes(work, map) {
-  const f = work.frame(-96.6, -131.7, 0.796)
+  const f = work.frame(...lane(0, 0), laneAngle)
   for (let u = 25; u < 147; u += 19) {
     f.pole(u, 4.58, -2.19, 0.14, 4.85, 0x414d47)
     f.box(u, 6.97, -1.61, 0.27, 0.17, 1.43, bronze)
@@ -603,17 +609,9 @@ function dukes(work, map) {
       counter.pole(x, 3.27, 0, 0.16, 0.045, ivory)
       counter.block(x, 0, 0.49)
     }
-    for (let k = 0; k < 4; k++) {
-      const x = -1.92 + k * 0.44
-      g.box(x, 3.97, 1.34, 0.38, 0.57, 0.12, pick(colors))
-      g.box(x, 4.18, 1.34, 0.57, 0.15, 0.125, 0xf4e3ac)
-      g.pole(x, 4.39, 1.34, 0.019, 0.34, bronze)
-    }
+    merchandise(g, j, colors)
     g.lamp(0, 4.56, 1.43, 6)
     if (j % 3 === 1) map.streetPeople.push([...g.at(-0.83, 2.32), 0.65])
   }
-  const sign = f.sub(18, 4.84, -PI / 2)
-  sign.box(0, 5.17, 0, 5.33, 0.89, 0.24, bronze)
-  sign.sign(0, 5.17, 0.13, 5.27, 0.83, 'DUKE’S MARKETPLACE', '#653f28')
-  for (const s of [-1, 1]) sign.pole(s * 2.5, 3.58, 0, 0.17, 3, bronze)
+  gateway(f, map)
 }

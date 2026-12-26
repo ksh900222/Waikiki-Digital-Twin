@@ -152,6 +152,8 @@ async function start() {
   let last = performance.now(),
     seconds = 0
   function frame(now) {
+    // The first rAF timestamp can precede the synchronous warm-up frame.
+    now = Math.max(last, now)
     const elapsed = (now - last) / 1000
     if (adaptive.sample(elapsed)) resize()
     const dt = Math.min(0.12, elapsed)

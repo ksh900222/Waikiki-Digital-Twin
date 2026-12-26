@@ -1,3 +1,4 @@
+import { clearance } from './clearance.js'
 import { inPassage } from './avenue.js'
 // Local metres: X east, Z south. Rotated coordinates follow the beach.
 export const toWorld = (u, v) => [0.8 * u - 0.6 * v, 0.6 * u + 0.8 * v]
@@ -67,5 +68,5 @@ export function makeMap(data) {
       if ((x - u) ** 2 + (z - v) ** 2 < r) return true
     return roof(x, z) > 0 && !inPassage(x, z)
   }
-  return { ...data, beach, distance, floor, obstruct, blocked, roof }
+  return { ...data, clearOfRoad: clearance(data.roads), beach, distance, floor, obstruct, blocked, roof }
 }

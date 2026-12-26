@@ -6,11 +6,11 @@
 
 ## 둘러보기
 
-첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 25개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
+첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 27개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
 
 [마켓 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&auto=1) · [바다 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=center&auto=1) · [모아나 정문](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=portico) · [하얏트 아케이드](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=arcade) · [듀크스 레인](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=dukes) · [쿠히오 거리](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=kuhio-ave)
 
-**자동 투어**를 누르면 현재 위치에 따라 칼라카우아 양쪽 보도, 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. 도심 골목에서는 칼라카우아 산책로로 이동합니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
+**자동 투어**를 누르면 현재 위치에 따라 칼라카우아 양쪽 보도, 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. [듀크스 레인 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=dukes&auto=1)은 시장 입구에서 시작해 노점과 노호나니 교차로를 지나 쿠히오 거리의 마루가메 우동 앞까지 약 266m를 걷습니다. 경로 근처에서 투어를 다시 누르면 가까운 지점부터 이어집니다. 다른 도심 골목에서는 칼라카우아 산책로로 이동합니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
 
 | 조작 | PC | 터치 화면 |
 | --- | --- | --- |

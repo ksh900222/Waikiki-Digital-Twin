@@ -94,6 +94,9 @@ for (const [mode, config] of [
       'gallery',
       'showroom',
       'arcade',
+      'dukes',
+      'stalls',
+      'udon',
       'kuhio-ave',
     ]) {
       await p.evaluate((id) => window.inspect.nav.go(id), key)
@@ -121,7 +124,7 @@ for (const [mode, config] of [
       const blocked = places
         .filter(([key, label, x, z, air]) => !air && map.blocked(x, z))
         .map((row) => row[0])
-      for (const start of ['center', 'walk']) {
+      for (const start of ['center', 'walk', 'dukes', 'stalls', 'udon']) {
         nav.go(start)
         nav.tour()
         for (let i = 0; nav.s.tour && i < 5000; i++) {
@@ -170,6 +173,18 @@ for (const [mode, config] of [
       requests.slice(before).filter((x) => x.endsWith('.jpg')),
       [],
     )
+    // Exercise the very first animation frame with a tour selected by URL.
+    await p.goto(url + '?place=dukes&auto=1')
+    await p.waitForSelector('#loading', { state: 'hidden' })
+    await p.waitForFunction(
+      () => {
+        const { s } = window.inspect.nav
+        return s.tour && s.x > -86 && s.z < -137 && Math.cos(s.yaw) > .56
+      },
+      null,
+      { timeout: 9000 },
+    )
+    await capture('dukes-tour')
     assert.deepEqual(errors, [])
   } finally {
     await browser.close()

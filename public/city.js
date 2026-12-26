@@ -335,6 +335,7 @@ export function roads(scene, map, kit, assets) {
             angle = -Math.atan2(dz, dx)
           if (main && hypot(cx, cz) < 515) continue
           if (map.streets.junctions.some(([x, z]) => hypot(cx - x, cz - z) < 5.6)) continue
+          if (!map.clearOfRoad(cx, cz, true)) continue
           const heading = name === 'Ala Wai Boulevard' || (r > 0 && !main) ? angle + PI : angle
           put(pick(assets.cars), cx, 2.103, cz, 1, 1, 1, 0xffffff, heading, 0, 0, 95)
           map.lighting.shade(cx, cz, 3, 0.83)
@@ -344,7 +345,28 @@ export function roads(scene, map, kit, assets) {
       }
     }
   }
-  map.lighting.attach(street.add(scene, { map: assets.concrete }, false))
+  const asphalt = street.add(scene, { map: assets.concrete }, false)
+  asphalt.material.onBeforeCompile = (s) => {
+    s.uniforms.sunVector = env.sunDir
+    s.uniforms.daylightRoad = env.light
+    s.fragmentShader =
+      'uniform vec3 sunVector;uniform float daylightRoad;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      // Wider mottling and worn tyre paths over the fine aggregate.
+      vec2 p=vMapUv;
+      float grit=texture2D(map,p*.193).r;
+      float lane=fract(p.x*1.143);
+      float track=1.-smoothstep(.032,.144,abs(abs(lane-.5)-.23));
+      float roadGlance=pow(1.-abs(dot(normal,normalize(vViewPosition))),4.);
+      vec3 r=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
+      outgoingLight*=.89+.49*grit-.105*track;
+      outgoingLight+=daylightRoad*roadGlance*(.018+.056*pow(max(0.,dot(r,sunVector)),9.))*vec3(.84,.94,1.);
+      #include <opaque_fragment>`,
+      )
+  }
+  map.lighting.attach(asphalt)
   marks.add(scene, {}, false)
   map.lighting.attach(walk.add(scene, { map: assets.concrete }, false))
 }

@@ -1,3 +1,4 @@
+import { laneView } from '../public/inland.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -90,4 +91,57 @@ test('the covered market arcade is open at eye level while the roof remains soli
   }
   assert.ok(covered && !map.roof(s.x, s.z))
   assert.ok(Math.hypot(s.x - start[0], s.z - start[1]) > 44)
+})
+
+test('Duke’s Lane tour reaches the Kūhiō storefronts via the mapped crossing without jumping', () => {
+  const { go, tick, s, tour } = create()
+  go('dukes')
+  let x = s.x,
+    z = s.z,
+    length = 0,
+    crossed = false
+  tour()
+  for (let i = 0; s.tour && i < 4000; i++) {
+    tick(0.04)
+    const step = Math.hypot(s.x - x, s.z - z)
+    assert.ok(step < 0.08)
+    assert.ok(!map.blocked(s.x, s.z))
+    length += step
+    x = s.x
+    z = s.z
+    if (Math.hypot(x - 71.35, z + 288.95) < 0.25) crossed = true
+  }
+  assert.ok(crossed && !s.tour && length > 265 && length < 267)
+  assert.ok(Math.hypot(x - 102.81, z + 267.67) < 0.03)
+  go('stalls')
+  tour()
+  tick(0.04)
+  s.keys.add('KeyW')
+  tick(0.1)
+  s.keys.clear()
+  assert.equal(s.tour, false)
+  const pos = [s.x, s.z]
+  tour()
+  assert.ok(Math.hypot(s.x - pos[0], s.z - pos[1]) < 0.22)
+})
+
+test('roadside clearance excludes trees in roads and parked vehicles on crossings', () => {
+  assert.equal(map.clearOfRoad(64.7, -293.5), false)
+  assert.equal(map.clearOfRoad(71.35, -288.95, true), false)
+  assert.equal(map.clearOfRoad(80, -274, true), true)
+})
+
+test('the first market frame clamps a negative timestamp to the start', () => {
+  assert.deepEqual(laneView(-0.12), laneView(0))
+})
+
+test('market camera follows the heading of the path and turns toward the stalls', () => {
+  for (const d of [0, 10, 17, 32, 40, 71, 112, 151, 205, 232, 244, 258]) {
+    const a = laneView(d),
+      b = laneView(d + 0.5)
+    const forward = (b.x - a.x) * Math.sin(a.yaw) - (b.z - a.z) * Math.cos(a.yaw)
+    assert.ok(forward > 0.38, 'direction at ' + d)
+  }
+  assert.ok(laneView(40).yaw > 1.1)
+  assert.ok(laneView(258).yaw < 1.9)
 })

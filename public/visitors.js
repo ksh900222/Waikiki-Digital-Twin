@@ -157,6 +157,14 @@ export function visitors(scene, map, profile, people, texture) {
       street = new Batch()
     }
   }
+  for (const [i, [x, z, a]] of map.queue.entries()) {
+    const o = detailed(i, false)
+    o.position.set(x, 2.239, z)
+    o.rotation.y = a
+    o.scale.setScalar(1 + sin(i * 4) * 0.032)
+    shoppers.push(o)
+    scene.add(o)
+  }
   if (street.p.length) crowds.push(street.add(scene, {}, false))
   for (const group of crowds) group.userData.skipMirror = true
   // Walk in local +Z, swing opposite arms and legs and lift the returning foot.

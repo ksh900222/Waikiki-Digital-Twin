@@ -100,6 +100,7 @@ export function vegetation(map, kit, assets, profile) {
   const spots = []
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)
+    if (!custom && !map.clearOfRoad(x, z)) return
     if (!custom && u > -290 && u < 305 && Math.abs(v - center(u)) < 17) return
     if (x > 7 && x < 24 && z < -33 && z > -49) return
     if (
@@ -122,7 +123,7 @@ export function vegetation(map, kit, assets, profile) {
       put(crown, x + dx, g + h, z + dz, size, size, size, 0xffffff, rand() * 6, 0.15 * rand())
       put('orb', x + dx, g + h - 0.2, z + dz, 0.79, 1.07, 0.79, 0x574525)
     } else {
-      put('pole', x, g + h * 0.28, z, 0.57, h * 0.56, 0.57, 0x67503b)
+      beam([x, g, z], [x, g + h * 0.56, z], 1.31, 0xafa28c, trunk)
       for (let j = 0; j < 6; j++) {
         const a = j * 2.4,
           r = rand() * h * 0.32

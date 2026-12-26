@@ -1,3 +1,4 @@
+import { lane } from './inland.js'
 import { traffic } from './traffic.js'
 import * as T from './three.module.min.js'
 import { Batch, instances, paint, rand, pick, PI, cos, sin } from './geometry.js'
@@ -59,9 +60,8 @@ function pave(scene, map, assets) {
     [],
     3.2,
   )
-  const lane = (u, v) => [-96.6 + 0.6996 * u + 0.7145 * v, -131.7 - 0.7145 * u + 0.6996 * v]
   paths[0].flat(
-    [lane(14, 1.98), lane(144, 1.98), lane(144, 10.95), lane(14, 10.95)],
+    [lane(14, 1.98), lane(220, 1.98), lane(220, 6), lane(144, 6), lane(144, 10.95), lane(14, 10.95)],
     2.201,
     0xe0d2c1,
     [],
@@ -416,6 +416,7 @@ function landscaping(map, { strip }) {
   }
   for (const [x, z, a, w, name, tile] of map.streets.fronts) {
     if (tile < 0 || !name || rand() < 0.6) continue
+    if (Math.abs(a + 0.7367) < 0.001 && Math.hypot(x - 99.65, z + 275.2) < 9) continue
     const p = [x + 1.68 * sin(a), z + 1.68 * cos(a)]
     if (!map.blocked(...p)) map.streetPeople.push([...p, a + PI])
   }
