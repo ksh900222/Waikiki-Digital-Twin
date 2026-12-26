@@ -111,6 +111,35 @@ def pot():
     return ob
 
 
+def square():
+    """Eight tensioned panels and a soft drop edge for the pool parasols."""
+    vs, fs = [], []
+    for side in range(4):
+        a = pi * side / 2
+        for j in range(15):
+            r = min(1, j / 12)
+            for i in range(21):
+                u = i / 10 - 1
+                x, y = 1.57*r*u, 1.57*r
+                sag = sin(pi*u)**2
+                z = -.60*r**.78 - .069*r*sag
+                if j > 12:
+                    z -= (j-12)*(.05+.011*sag)
+                    y += (j-12)*.007
+                vs.append((x*cos(a)-y*sin(a), x*sin(a)+y*cos(a), z))
+                k = len(vs)-1
+                if i and j:
+                    fs.append((k-22,k-21,k,k-1) if j>1 else (k-22,k,k-1))
+    ob = object_from("Canvas",vs,fs)
+    for face in ob.data.polygons:
+        face.use_smooth = True
+    return ob
+
+
+with out.with_name("parasol.bin").open("wb") as stream:
+    export(stream, square())
+
+
 with out.open("wb") as stream:
     for ob in [canopy(), pillow(0.68, 0.082, 1.49), pillow(0.56, 0.12, 0.211), pot()]:
         export(stream, ob)

@@ -1,0 +1,383 @@
+import { inscription } from '../finishes.js'
+import { landmarks as base } from '../landmarks.js'
+import { local } from '../avenue.js'
+import { parasol, pad, pillow } from './models.js'
+import { rim, deckLights } from './water.js'
+import { retail } from './retail.js'
+import * as T from '../three.module.min.js'
+const { PI, sin, cos } = Math
+const cream = 0xfff6e5,
+  wood = 0x935734,
+  bronze = 0x503425,
+  steel = 0xcdced0
+const disc = new T.CylinderGeometry(0.5, 0.5, 1, 28)
+const rail = new T.CylinderGeometry(0.5, 0.5, 1, 12)
+rail.material = new T.MeshStandardMaterial({ roughness: 0.18, metalness: 0.32 })
+
+function lounger(f, n) {
+  const tilt = 0.31 + 0.44 * (0.5 + 0.5 * cos(n * 45))
+  const c = cos(tilt),
+    s = sin(tilt)
+  const canvas = n % 4 === 1 ? 0xe2cfad : 0xf8ebd4
+  f.solid(pad, 0, 2.705, 0.335, 0.72, 0.102, 1.39, canvas)
+  f.solid(pad, 0, 2.693 + 0.386 * s, -0.352 - 0.386 * c, 0.72, 0.104, 0.783, canvas, tilt)
+  for (const j of [-1, 1]) {
+    const x = j * 0.364
+    f.box(x, 2.675, 0.32, 0.037, 0.057, 1.49, cream)
+    f.box(x, 2.67 + 0.405 * s, -0.35 - 0.405 * c, 0.04, 0.066, 0.834, cream, tilt)
+    for (const k of [-1, 1]) f.box(x, 2.504, 0.18 + 0.64 * k, 0.045, 0.38, 0.058, cream, 0.23 * k)
+    f.box(0, 2.45, 0.18 + 0.64 * j, 0.72, 0.028, 0.046, cream)
+    f.solid('ball', x, 2.417, -0.55, 0.056, 0.178, 0.178, 0x746958)
+  }
+  if (n % 3 !== 0) {
+    f.solid(pillow, 0, 2.78 + 0.622 * s, -0.349 - 0.622 * c, 0.565, 0.137, 0.22, 0xfffcf3, tilt)
+    for (const j of [-1, 1])
+      f.box(0.221 * j, 2.848 + 0.622 * s, -0.349 - 0.622 * c, 0.029, 0.014, 0.191, 0x4f999e, tilt)
+  }
+  if (n % 5 === 3) {
+    f.solid(pad, 0.04, 2.788, 0.33, 0.52, 0.061, 0.48, 0xfaf7e8)
+    for (let i = 0; i < 3; i++) f.box(0.04, 2.823, 0.42 + 0.04 * i, 0.46, 0.004, 0.017, 0x41898d)
+  }
+  f.block(0, 0.53, 0.55)
+  f.block(0, -0.33, 0.53)
+}
+function shade(f) {
+  f.solid(parasol, 0, 5.25, 0, 1, 1, 1, cream, 0, 0, 0, 130)
+  f.pole(0, 3.78, 0, 0.066, 2.94, 0xc3a376)
+  f.solid(disc, 0, 2.376, 0, 0.61, 0.11, 0.61, 0x958b79)
+  f.solid('ball', 0, 5.27, 0, 0.114, 0.15, 0.114, wood)
+  for (let k = 0; k < 8; k++) {
+    const a = (k * PI) / 4,
+      r = k % 2 ? 2.205 : 1.56
+    const p = (t) => [cos(a) * t * r, 5.228 - 0.6 * t ** 0.78, sin(a) * t * r]
+    f.beam([0, 4.37, 0], p(0.49), 0.018, wood)
+    for (let i = 0; i < 3; i++) f.beam(p(i / 3), p((i + 1) / 3), 0.018, wood)
+  }
+  f.block(0, 0, 0.34)
+}
+function furniture(f) {
+  let n = 0
+  const pair = (x, z, a, covered = true) => {
+    const g = f.sub(x, z, a)
+    if (covered) shade(g.sub(0, -0.82))
+    if ((x === 101.79 && z < -49) || (z === -60.18 && x > 83 && x < 90)) cabana(g)
+    for (const side of [-1, 1]) lounger(g.sub(0.58 * side, 0, cos(n * 19) * 0.034), ++n)
+    g.solid(disc, 0, 2.778, 0.565, 0.436, 0.048, 0.436, 0xc37539)
+    g.pole(0, 2.55, 0.565, 0.055, 0.45, bronze)
+    g.solid(disc, 0, 2.343, 0.565, 0.282, 0.04, 0.282, wood)
+    if (n % 6 === 2) {
+      g.pole(0.12, 2.9, 0.56, 0.086, 0.2, 0xe99932)
+      g.pole(0.12, 3.032, 0.56, 0.011, 0.109, cream)
+    }
+  }
+  for (let i = 0; i < 5; i++) pair(80.6 + 3.61 * i, -60.18, 0, i !== 0 && i !== 4)
+  for (let i = 0; i < 4; i++) pair(101.79, -55.13 + i * 3.34, -PI / 2, i !== 3)
+  for (let i = 0; i < 3; i++) pair(74.23, -53.89 + i * 3.25, PI / 2, false)
+  pair(79.1, -41.1, PI - 0.48)
+  pair(90.76, -39.82, PI)
+  pair(94.4, -40.9, PI + 0.29)
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) shade(f.sub(62.82 + j * 4.58, -56.23 + i * 4.92))
+}
+function rails(f) {
+  // Separate the shallow steps at the west end from the main basin.
+  const end = 6.95 * Math.sqrt(1 - (6.23 / 10.1) ** 2)
+  f.beam([81.77, 2.302, -50 - end], [81.77, 2.302, -50 + end], 0.021, cream)
+  for (let i = -21; i <= 21; i++)
+    f.solid('ball', 81.77, 2.31, -50 + (i * end) / 22, 0.104, 0.11, 0.164, i % 2 ? 0xf3f4ef : 0x2065a3)
+  for (const a of [0.13, 2.97, -1.12]) {
+    const [u, v] = rim(a)
+    const g = f.sub(u, v, Math.atan2(-cos(a) * 6.95, -sin(a) * 10.1))
+    for (const side of [-1, 1]) {
+      const x = side * 0.31
+      g.solid(disc, x, 2.35, -0.35, 0.148, 0.04, 0.148, steel)
+      g.solid(rail, x, 2.631, -0.35, 0.053, 0.59, 0.053, steel)
+      g.solid(rail, x, 2.59, 0.33, 0.053, 0.69, 0.053, steel)
+      const pt = (t) => [x, 2.92 + 0.314 * sin(t), -0.01 + 0.34 * cos(t)]
+      for (let k = 0; k < 14; k++) g.beam(pt((k * PI) / 14), pt(((k + 1) * PI) / 14), 0.052, steel, rail)
+    }
+    g.box(0, 2.334, 0.355, 0.66, 0.046, 0.139, steel)
+  }
+}
+function plantBeds(f, map) {
+  function bed(x, z, len, rot = 0, h = 0.46) {
+    const g = f.sub(x, z, rot)
+    g.solid('shell', 0, 2.316 + h / 2, 0, len, h, 0.86, 0xbb926f)
+    g.box(0, 2.317 + h, 0, len + 0.056, 0.06, 0.907, 0xe0ccad)
+    g.box(0, 2.35 + h, 0, len - 0.06, 0.037, 0.75, 0x4e3928)
+    for (let i = -len / 2 + 0.23; i < len / 2; i += 0.49) {
+      g.plant(i, 2.33 + h, -0.09, 0.61 + 0.18 * cos(i * 13), i, true)
+      g.plant(i, 2.33 + h, 0.22, 0.39, i + 1)
+      g.block(i, 0, 0.64)
+      if (sin(i * 5) < -0.4)
+        for (let k = 0; k < 6; k++)
+          g.solid(
+            'orb',
+            i + 0.19 * cos(k * 2),
+            2.75 + h + 0.065 * sin(k),
+            0.16 + 0.15 * sin(k * 2),
+            0.104,
+            0.093,
+            0.13,
+            k % 2 ? 0xde5c53 : 0xef6e90,
+          )
+    }
+  }
+  for (const [x, z, h] of [
+    [73, -43, 12],
+    [71.4, -56.7, 10.4],
+    [79.3, -62.2, 13.4],
+    [98, -61.4, 11],
+    [99.5, -42, 12.6],
+    [106.3, -48.8, 9.6],
+    [109, -55, 8.7],
+    [96, -35, 11.8],
+    [88.4, -33, 9.4],
+    [80, -32, 10.9],
+    [69, -34, 11.9],
+    [82, -20, 17.6],
+    [51.3, -12.95, 16.1],
+    [63.4, -12.95, 17.2],
+    [74.9, -12.95, 15.7],
+    [98.8, -12.95, 16.7],
+    [87, -24, 13.6],
+  ]) {
+    map.streetTrees.push([...f.at(x, z), true, h])
+    f.block(x, z, 0.4)
+    for (let i = 0; i < 4; i++)
+      f.plant(
+        x + 0.33 * cos(i * 1.57),
+        z > -15 ? 2.23 : 2.3,
+        z + 0.33 * sin(i * 1.57),
+        0.65 + 0.2 * sin(i * 2),
+        i,
+        true,
+      )
+  }
+  for (const args of [
+    [71.1, -49.42, 11.5, PI / 2],
+    [89, -63, 17],
+    [106, -49.1, 12.6, PI / 2],
+    [98, -33.31, 17],
+    [81.22, -25, 14, PI / 2],
+    [87.85, -24, 14, PI / 2],
+    [77.73, -35.7, 5],
+    [102, -58.56, 6],
+  ])
+    bed(...args)
+  // Raised semicircular Lavarock stage.
+  const g = f.sub(71.28, -30.84, PI)
+  g.solid(disc, 0, 2.63, 0, 10.9, 0.68, 10.9, 0x654335)
+  g.solid(disc, 0, 2.988, 0, 10.6, 0.05, 10.6, 0x54663a)
+  g.block(0, 0, 5.54)
+  for (let i = -7; i <= 7; i++)
+    bed(71.28 + 5.31 * sin(i * 0.197), -30.84 - 5.31 * cos(i * 0.197), 1.06, -i * 0.197, 0.24)
+}
+function bar(f) {
+  f.box(0, 5.93, 0, 18, 0.53, 5.08, 0xf0e3ce)
+  f.solid('koa', 0, 5.64, 0.05, 17.9, 0.096, 4.89, wood)
+  for (let i = -8; i <= 8; i++) {
+    f.solid('koa', i, 5.48, 0.07, 0.093, 0.226, 5.12, bronze)
+    if (i % 4 === 0) f.solid('shell', i, 3.97, 2.17, 0.32, 3.3, 0.32, 0xcbac8a)
+    if (i % 2 !== 0) {
+      f.pole(i, 5.17, 1.27, 0.026, 1, bronze)
+      f.solid('glow', i, 4.65, 1.27, 0.26, 0.263, 0.26, 0xffde98)
+      f.lamp(i, 4.6, 1.31, 5)
+    }
+  }
+  f.solid('koa', 0, 3.5, -1.91, 17.8, 2.62, 0.36, wood)
+  for (let j = 0; j < 3; j++) {
+    f.box(0, 3.23 + j * 0.485, -1.502, 16.85, 0.052, 0.41, bronze)
+    f.solid('glow', 0, 3.19 + j * 0.485, -1.322, 16, 0.023, 0.04, 0xffbb64)
+    for (let k = 0; k < 78; k++) {
+      const c = [0xc69241, 0x375a37, 0x9c4d1b, 0x699692, 0x502e1e][(j * 37 + k * 13) % 5]
+      const x = (k - 38.5) * 0.201,
+        y = 3.256 + j * 0.485,
+        h = 0.193 + 0.058 * sin(k)
+      f.pole(x, y + h / 2, -1.465, 0.112, h, c)
+      f.pole(x, y + h + 0.068, -1.465, 0.05, 0.14, c)
+      f.pole(x, y + h / 2, -1.465, 0.117, 0.097, cream)
+    }
+  }
+  f.solid('koa', 0, 2.841, 0.33, 15.9, 1.05, 0.89, 0x985332)
+  f.solid('shell', 0, 3.415, 0.33, 16.2, 0.109, 1.17, 0xf9e5cb)
+  for (let j = -7; j <= 7; j++) {
+    f.pole(j, 2.74, 1.47, 0.074, 0.85, 0x795441)
+    f.solid(disc, j, 3.154, 1.47, 0.473, 0.119, 0.473, 0x339394)
+    f.pole(j, 2.37, 1.47, 0.367, 0.063, bronze)
+    f.block(j, 1.28, 1.05)
+  }
+  f.solid('koa', 0, 5.96, 2.54, 18, 0.89, 0.18, bronze)
+  f.sign(0, 5.96, 2.64, 5.6, 0.78, 'Splash  Bar', '#433026', '#fff3c6', 'italic bold SIZE Georgia')
+}
+// Pleated valances and tied sun curtains on the poolside cabanas.
+function cabana(f) {
+  for (let s of [-1, 1]) {
+    f.solid('koa', s * 1.49, 3.46, 0, 0.085, 2.3, 0.081, wood)
+    f.box(s * 1.49, 4.543, -0.82, 0.098, 0.116, 1.65, cream)
+    f.block(s * 1.49, 0, 0.29)
+    for (let j = -6; j <= 6; j++) {
+      const z = j * 0.117
+      const x = s * (1.49 + 0.045 * cos(j * 2.84))
+      f.beam([x, 4.532, z], [x, 3.348, z * 0.17], 0.136, j % 2 ? cream : 0xf0e4ce, 'box')
+      f.beam([x, 3.375, z * 0.17], [x, 2.394, z * 0.56], 0.094, cream, 'box')
+    }
+    f.solid(disc, 1.49 * s, 3.36, 0, 0.286, 0.104, 0.464, 0xb9a584)
+  }
+}
+function lobby(f) {
+  // Deep overhang, stained timber slats and shaded colonnade.
+  f.box(0, 5.974, 0, 48, 0.276, 3.74, cream)
+  f.solid('koa', 0, 5.797, 0, 48, 0.098, 3.55, wood)
+  for (let j = -6; j < 6; j++) {
+    const g = f.sub(4 * j + 2, 0)
+    g.solid('shell', -2, 4.002, 1.3, 0.473, 3.65, 0.43, 0xf7e8cd)
+    g.solid('koa', -2, 2.863, 1.3, 0.557, 1.09, 0.508, 0x763f26)
+    g.solid('glow', -2, 4.325, 1.55, 0.23, 0.46, 0.118, 0xffc980)
+    g.block(-2, 1.3, 0.41)
+    g.solid('koa', 0, 5.592, 0.84, 3.94, 0.262, 0.178, 0x634327)
+    if (j % 3 !== 1) {
+      g.display(0, 3.937, 0.04, 3.716, 3.15, j % 2 ? 3 : 1)
+      for (let i = -1; i <= 1; i++) g.box(i * 0.926, 3.91, 0.14, 0.042, 3.31, 0.081, bronze)
+    } else {
+      g.solid('koa', 0, 3.99, 0, 3.77, 3.45, 0.207, 0x48271e)
+      for (let k = -9; k <= 9; k++) g.solid('koa', k * 0.193, 3.982, 0.16, 0.082, 3.45, 0.186, 0xd79b68)
+    }
+    g.pole(0, 5.39, 1.11, 0.018, 0.71, bronze)
+    g.solid('ball', 0, 4.965, 1.11, 0.387, 0.36, 0.387, 0xffdb9b)
+    g.lamp(0, 4.965, 1.11, 5)
+  }
+  f.solid('koa', 1, 6.062, 1.862, 17, 0.887, 0.194, bronze)
+  inscription(f, 'SHERATON PRINCESS KAIULANI', 1, 6.074, 1.968, 11.9, 0.341, 0xffe3ae)
+}
+function gardens(f, map) {
+  for (const [x, z, n] of [
+    [73, -36.9, 11],
+    [93.52, -34.87, 7],
+    [101, -34.8, 6],
+    [109, -51, 13],
+    [112, -45, 11],
+    [68, -62, 10],
+    [73, -59, 6],
+    [101, -61, 5],
+    [96, -63, 6],
+    [65, -38, 8],
+  ]) {
+    for (let i = 0; i < n; i++) {
+      const u = x + 1.69 * cos(i * 2.4),
+        v = z + sin(i * 2.4)
+      const h = 1.65 + 0.62 * cos(i * 43)
+      f.plant(u, 2.31, v, h, i, true)
+      f.plant(u, 2.31, v + 0.34, h * 0.56, i)
+    }
+    f.block(x, z, 1.57)
+  }
+  for (const [u, v, h] of [
+    [114, -45, 8.8],
+    [107, -38, 7],
+    [73, -37, 6.5],
+    [109, -52, 7.5],
+    [66, -36, 7],
+    [66, -61, 6.2],
+    [102, -62, 6.1],
+  ])
+    map.streetTrees.push([...f.at(u, v), false, h])
+  for (let i = 0; i < 20; i++) {
+    const x = 95 + 7.5 * cos(i * 1.83),
+      z = -31.64 + 0.35 * sin(i)
+    f.plant(x, 2.315, z, 1.9 + 0.77 * sin(i * 9), i, true)
+  }
+}
+function avenues({ strip }) {
+  // Moana's timber shutters, veranda flower boxes and lights.
+  const m = strip(86.28, 16.1, true)
+  for (const [x, z, count] of [
+    [27, 0.07, 4],
+    [-34, -0.1, 4],
+    [14.98, -9.82, 5],
+    [-16.13, -10.44, 5],
+  ]) {
+    for (let k = 0; k < count; k++) {
+      const g = m.sub(x + (k - (count - 1) * 0.5) * (count === 5 ? 3.2 : x > 0 ? 3.3375 : 2.875), z + 1.15)
+      g.solid('koa', 0, 2.979, 0.07, 2.614, 0.379, 0.51, 0xf7f4e7)
+      for (let j = -5; j <= 5; j++) {
+        g.pole(j * 0.224, 3.251, 0.339, 0.032, 0.576, cream)
+        if (j % 2 === 0) g.plant(j * 0.205, 3.142, 0.035, 0.54, j + x)
+      }
+      g.box(0, 3.522, 0.337, 2.48, 0.061, 0.073, cream)
+      for (let j = 0; j < 3; j++) g.box(0, 3.911 + 0.423 * j, -0.136, 2.15, 0.041, 0.047, cream)
+      g.solid('glow', 0, 5.367, 0.033, 0.179, 0.267, 0.146, 0xffdea2)
+    }
+  }
+  // Atrium railings, canopy lights and fluted piers facing Kūhiō Beach.
+  const h = strip(224, -4.54).sub(0, 0, -0.073)
+  for (let i = -6; i < 6; i++) {
+    const g = h.sub(i * 6 + 3, 2.915)
+    for (const y of [8.511, 9.415]) g.box(0, y, 0, 6, 0.064, 0.066, bronze)
+    for (let k = -10; k < 10; k++) g.box(k * 0.3, 8.988, 0, 0.027, 0.895, 0.043, bronze)
+    g.solid('koa', 0, 7.41, 0, 5.874, 0.26, 0.266, 0xcd8739)
+    g.solid('glow', 0, 7.235, 0.001, 5.61, 0.048, 0.093, 0xffdba2)
+    for (const s of [-1, 1]) {
+      g.solid('brass', s * 2.49, 4.78, -0.405, 0.189, 0.764, 0.319, bronze)
+      g.solid('glow', s * 2.49, 4.776, -0.239, 0.141, 0.581, 0.129, 0xffddad)
+      g.pole(s * 2.99, 6.98, -0.557, 0.933, 0.199, 0xf8d092)
+    }
+  }
+}
+export function landmarks(work, map) {
+  const { strip } = work
+  // Keep the base walking routes, replacing only the two retail wings.
+  base(
+    {
+      ...work,
+      strip(u, v, reverse) {
+        if (v === -17 && (u === 52 || u === 103)) return { box() {} }
+        return strip(u, v, reverse)
+      },
+      shop(f, ...args) {
+        const [u, v] = local(...f.at(0, 0))
+        if (u > 24 && u < 118 && Math.abs(v + 16.93) < 0.05) return
+        work.shop(f, ...args)
+      },
+    },
+    map,
+  )
+  retail(work, map)
+  const f = strip(0, 0)
+  avenues(work)
+  lobby(strip(85, -64.72))
+  gardens(f, map)
+  for (const [x, z] of deckLights) {
+    f.solid('brass', x, 2.675, z, 0.14, 0.697, 0.14, bronze)
+    f.solid('glow', x, 3.086, z, 0.141, 0.155, 0.141, 0xffd083)
+    f.box(x, 3.187, z, 0.209, 0.057, 0.209, bronze)
+    f.block(x, z, 0.21)
+  }
+  furniture(f)
+  rails(f)
+  plantBeds(f, map)
+  bar(strip(61.87, -49, PI / 2))
+  const desk = strip(105.3, -38.2, true)
+  desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)
+  desk.sign(0, 2.918, 0.547, 2.4, 0.38, 'POOL  DESK', '#325152')
+  desk.box(0, 4.88, 0, 5, 0.22, 2.6, cream)
+  for (let s of [-1, 1]) desk.pole(s * 1.91, 3.61, 0, 0.105, 2.59, wood)
+  for (let i = 0; i < 6; i++)
+    for (let j = 0; j < 3; j++)
+      desk.solid(pillow, -1.22 + i * 0.31, 3.55 + 0.16 * j, 0.17, 0.28, 0.16, 0.53, i % 3 ? cream : 0x58abad)
+  desk.block(0, 0, 1.87)
+  for (const x of [81, 88]) {
+    f.solid('shell', x, 3.067, -16.06, 0.825, 1.69, 0.825, 0xe5d5b8)
+    f.solid('koa', x, 3.978, -16.06, 1.02, 0.16, 1.02, bronze)
+    f.solid('glow', x, 4.26, -16.06, 0.337, 0.404, 0.337, 0xffd287)
+    f.block(x, -16.06, 0.69)
+  }
+  for (const [x, z, a] of [
+    [77, -60, 0.4],
+    [104, -43, -1],
+    [72.6, -40, 2.13],
+    [84.9, -29, 1.15],
+    [65, -50, 2.69],
+    [96, -38, 0.43],
+  ])
+    map.streetPeople.push([...f.at(x, z), a])
+}

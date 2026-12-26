@@ -52,7 +52,8 @@ try {
     await p.waitForFunction(
       (key) =>
         document.querySelector('[data-key="' + key + '"]').classList.contains('selected') &&
-        new URL(document.querySelector('#original').href).searchParams.get('place') === key &&
+        new URL(document.querySelector('#original').href).searchParams.get('place') ===
+          (['pool', 'pool-view', 'princess'].includes(key) ? 'biki' : key) &&
         window.islandStats.pending === 0,
       key,
     )
@@ -117,9 +118,20 @@ try {
     assert.ok(stats.resident < 35)
     if (key === 'town') assert.equal(stats.resident, 0)
     if (
-      ['walk', 'dukes', 'beach', 'canal', 'kuhio-ave', 'portico', 'panorama', 'arcade', 'market'].includes(
-        key,
-      )
+      [
+        'pool',
+        'pool-view',
+        'princess',
+        'walk',
+        'dukes',
+        'beach',
+        'canal',
+        'kuhio-ave',
+        'portico',
+        'panorama',
+        'arcade',
+        'market',
+      ].includes(key)
     ) {
       assert.ok(stats.instances > 0, key)
       await p.screenshot({ path: out + '/' + key + '.jpg', quality: 94 })

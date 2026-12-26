@@ -1,3 +1,5 @@
+import { elevations, rooms } from './elevations.js'
+import { basin } from './water.js'
 // This module decorates the imports of main.js only in island.html.
 import { beachLod } from './coast.js'
 import * as T from '../three.module.min.js'
@@ -15,7 +17,7 @@ export { sails } from '../beach.js'
 export { $, minimap, refresh } from '../ui.js'
 const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
 lanai.anisotropy = 8
-let library, updateBeach
+let library, updateBeach, reflectPool
 const parked = []
 export function roads(scene, map, kit, assets) {
   library = assets
@@ -50,8 +52,9 @@ function decorate(m, key, patch) {
   }
 }
 export function buildings(scene, map, kit, assets, profile) {
+  reflectPool = basin(scene, map, assets, profile)
   const before = scene.children.length
-  city.buildings(scene, map, kit, assets, profile)
+  const identify = elevations(scene, map, kit, assets, profile)
   const walls = scene.children
     .slice(before)
     .filter(
@@ -61,19 +64,8 @@ export function buildings(scene, map, kit, assets, profile) {
   if (walls.length < 3) throw Error('Facade atlas missing')
   const material = walls[0].material
   material.map = lanai
-  decorate(material, 'rooms', (s) => {
-    s.fragmentShader = s.fragmentShader
-      .replace(
-        '#include <map_fragment>',
-        `
-      vec3 room=texture2D(map,vMapUv).rgb;
-      float paneEdge=smoothstep(.045,.17,room.r);
-      room*=mix(vec3(.63,.81,.89),vec3(1.13,1.11,1.07),paneEdge);
-      diffuseColor.rgb*=room;
-    `,
-      )
-      .replace('(.22+.51*fresnel)', '(.095+.39*fresnel)')
-  })
+  identify(walls[0].geometry)
+  decorate(material, 'rooms', rooms)
 }
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
@@ -283,6 +275,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
       car.material = car.geometry.material
       car.castShadow = d < 39
     }
+    reflectPool(renderer, camera)
     draw()
   }
 }
@@ -295,7 +288,10 @@ export function bind(nav, resize, query) {
     const minute = time(dt)
     const params = nav.s.place + '|' + Math.floor(minute) + '|' + ui.$('quality').value
     if (last !== params) {
-      const q = new URLSearchParams({ place: nav.s.place, time: ui.$('time').lastElementChild.textContent })
+      const q = new URLSearchParams({
+        place: ['pool', 'pool-view', 'princess'].includes(nav.s.place) ? 'biki' : nav.s.place,
+        time: ui.$('time').lastElementChild.textContent,
+      })
       if (ui.$('quality').value === '1.5') q.set('quality', 'high')
       link.href = './?' + q
       last = params

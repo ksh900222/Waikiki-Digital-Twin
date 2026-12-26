@@ -1,8 +1,32 @@
-import { controller as original } from '../navigation.js'
+import { avenue } from '../avenue.js'
+import { controller as original, places } from '../navigation.js'
 import { contains } from '../map.js'
 
+const centre = avenue(88, -50)
+const circuit = Array.from({ length: 97 }, (_, i) => {
+  const a = 0.484 + (i * Math.PI) / 48
+  return avenue(88 + 11.84 * Math.cos(a), -50 + 8.29 * Math.sin(a))
+})
+places.splice(
+  2,
+  0,
+  ['pool', '셰러턴 프린세스 카이울라니 수영장', ...circuit[0], 0, ...avenue(85, -51), 4.06],
+  ['pool-view', '셰러턴 객실 쪽 수영장 전망', ...avenue(88, -63.45), 28, ...avenue(88, -45.9), 3.1],
+  ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],
+)
 // Sidewalk centre samples, in the same local metres as the base OSM map.
 const walks = {
+  pool: circuit,
+  princess: [
+    [53, -11.21],
+    [78, -11.8],
+    [81.64, -12.36],
+    [83.9, -13.9],
+    [84.53, -16.5],
+    [84.65, -31],
+    [84.3, -37],
+    [84, -41.55],
+  ].map((p) => avenue(...p)),
   canal: [
     [100, -550],
     [182, -473.89],
@@ -124,10 +148,18 @@ export function controller(map, update) {
     s.x = p.x + (q.x - p.x) * f
     s.z = p.z + (q.z - p.z) * f
     s.y = 3.85
-    const turn =
-      s.place === 'canal' ? -0.26 - 0.31 * Math.sin(dist / 17) : 0.12 + 0.48 * Math.sin(dist / 21 - 0.96)
-    s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + turn
-    s.pitch = 0.051 + 0.045 * Math.sin(dist / 12)
+    if (s.place === 'pool') {
+      s.yaw = Math.atan2(centre[0] - s.x, s.z - centre[1]) - 0.071 + 0.18 * Math.sin(dist / 7)
+      s.pitch = 0.018 + 0.061 * Math.sin(dist / 4)
+    } else if (s.place === 'princess') {
+      s.yaw = Math.atan2(far.x - back.x, back.z - far.z) - 0.38 * Math.max(0, 1 - dist / 22)
+      s.pitch = 0.037
+    } else {
+      const turn =
+        s.place === 'canal' ? -0.26 - 0.31 * Math.sin(dist / 17) : 0.12 + 0.48 * Math.sin(dist / 21 - 0.96)
+      s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + turn
+      s.pitch = 0.051 + 0.045 * Math.sin(dist / 12)
+    }
     if (dist >= end) {
       stop()
       active = null

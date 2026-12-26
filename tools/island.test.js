@@ -13,7 +13,8 @@ test('Every light page is paired with features in the correct 80 m cell', () => 
   assert.ok(barriers.length > 3000)
   const actual = readdirSync(new URL('../public/island/tiles/', import.meta.url))
   assert.deepEqual(actual.sort(), keys.map((k) => k + '.bin').sort())
-  const groups = new Set()
+  const groups = new Set(),
+    styles = new Set()
   for (const key of keys) {
     const [i, j] = key.split('_').map(Number)
     const body = gunzipSync(read('island/tiles/' + key + '.bin'))
@@ -25,11 +26,16 @@ test('Every light page is paired with features in the correct 80 m cell', () => 
       }
     for (const [type, x, z, ...detail] of JSON.parse(body.subarray(16384))) {
       groups.add(type)
+      if (type === 'wall') {
+        assert.equal(detail.length, 8)
+        styles.add(detail.at(-1))
+      }
       assert.ok(Math.abs(x - 80 * i - 40) <= 40.001 && Math.abs(z - 80 * j - 40) <= 40.001)
       assert.ok(detail.every((v) => Number.isFinite(v) || typeof v === 'boolean'))
     }
   }
   assert.equal(groups.size, 7)
+  assert.deepEqual([...styles].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
 })
 test('Occlusion excludes objects behind complete walls and preserves silhouettes, nearby props and upper floors', () => {
   for (const [a, b] of [
@@ -44,22 +50,28 @@ test('Occlusion excludes objects behind complete walls and preserves silhouettes
     assert.ok(!hidden(walls, 19, 10, 2, 8))
   }
 })
-test('Blender furniture buffers contain four complete meshes with unit normals', () => {
-  const data = read('island/furniture.bin')
-  let i = 0
-  for (let g = 0; g < 4; g++) {
-    const count = data.readUInt32LE(i)
-    assert.ok(count > 100 && count % 3 === 0)
-    i += 4
-    for (let n = 0; n < count; n++, i += 24) {
-      const v = Array.from({ length: 6 }, (_, k) => data.readFloatLE(i + k * 4))
-      assert.ok(v.every(Number.isFinite))
-      assert.ok(Math.abs(Math.hypot(...v.slice(3)) - 1) < 0.005)
+for (const [file, total] of [
+  ['furniture', 4],
+  ['parasol', 1],
+])
+  test(file + ' Blender meshes are complete with unit normals', () => {
+    const data = read('island/' + file + '.bin')
+    let i = 0
+    for (let g = 0; g < total; g++) {
+      const count = data.readUInt32LE(i)
+      assert.ok(count > 100 && count % 3 === 0)
+      i += 4
+      for (let n = 0; n < count; n++, i += 24) {
+        const v = Array.from({ length: 6 }, (_, k) => data.readFloatLE(i + k * 4))
+        assert.ok(v.every(Number.isFinite))
+        assert.ok(Math.abs(Math.hypot(...v.slice(3)) - 1) < 0.005)
+      }
     }
-  }
-  assert.equal(i, data.byteLength)
-})
+    assert.equal(i, data.byteLength)
+  })
 for (const [key, minLength] of [
+  ['pool', 60],
+  ['princess', 49],
   ['canal', 520],
   ['kuhio-ave', 311],
 ]) {

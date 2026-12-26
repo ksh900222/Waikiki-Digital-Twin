@@ -1,3 +1,4 @@
+import { design, retailIds } from '../public/island/design.js'
 // Pre-index OSM geometry, not photos. Shared with both the simulator and CI tests.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -37,7 +38,7 @@ for (const { id, p, holes, h, n } of map.buildings) {
     )
       continue
     if (w > 5 && h > 6) barriers.push([x, z, a, b, 2 + h])
-    if (n < 3 || h < 8 || w < 5 || id === 14905727) continue
+    if (n < 3 || h < 8 || w < 5 || id === 14905727 || retailIds.has(id)) continue
     const dx = (a - x) / w,
       dz = (b - z) / w
     const sign = contains(p, (x + a) / 2 - dz * 0.08, (z + b) / 2 + dx * 0.08) ? -1 : 1
@@ -49,7 +50,19 @@ for (const { id, p, holes, h, n } of map.buildings) {
       const u = x + mid * dx,
         v = z + mid * dz
       if (map.roof(u - dz * sign * 0.82, v + dx * sign * 0.82) >= h + 1.95) continue
-      add('wall', u, v, angle, w / bays, span, h, n, classic ? (id === 61759072 ? 2 : 1) : 0, id % 7)
+      add(
+        'wall',
+        u,
+        v,
+        angle,
+        w / bays,
+        span,
+        h,
+        n,
+        classic ? (id === 61759072 ? 2 : 1) : 0,
+        id % 7,
+        design({ id, n, h }),
+      )
     }
   }
 }
