@@ -54,7 +54,7 @@ const walks = {
     [187.32, 64],
     [186.8, 68.43],
     [183, 73],
-    [181, 80],
+    [181, 82.43],
   ].map((p) => avenue(...p)),
   princess: [
     [53, -11.21],
@@ -223,7 +223,7 @@ export function controller(map, update) {
       const glance =
         s.place === 'passage'
           ? 0.18 * Math.sin(dist / 4)
-          : -0.35 * Math.sin(13 * t) * Math.sin(Math.PI * t) + 0.71 * Math.max(0, (t - 0.87) / 0.13)
+          : -0.35 * Math.sin(13 * t) * Math.sin(Math.PI * t) + 0.31 * Math.max(0, (t - 0.87) / 0.13)
       s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + glance
       s.pitch = s.place === 'passage' ? 0.06 + 0.19 * t : 0.055 + 0.053 * Math.sin(23 * t) - 0.16 * t ** 5
     } else if (s.place === 'princess') {

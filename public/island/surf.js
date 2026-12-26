@@ -173,7 +173,10 @@ const fragment =
    float lace=noise(bubbly*2.6)*.48+.52*fine;
    float crest=phase(coast,x,t)+warp.x*.66+fine*.67;
    float curl=smoothstep(.75,.985,sin(crest))*(.59+.41*sin(.21*coast.x+t*.28));
-   float line=abs(run+warp.y*.28);
+   // Fade the last few centimetres into the real sand mesh. Using the
+   // displaced height here also follows the retreating edge between peaks.
+   float film=d+world.y/.122+warp.y*.248+(fine-.5)*.278;
+   float line=abs(film-.283);
    float front=1.-smoothstep(.082,.29,line);
    float wash=1.-smoothstep(.1,1.96,run+warp.x*.93);
    float froth=wash*.62+curl*.85*(1.-smoothstep(3.,13.,d));
@@ -185,7 +188,7 @@ const fragment =
    vec3 white=vec3(.95,.987,1.)*(.56+.69*fine)*mix(.075,1.,light);
    col=mix(col,white,clamp(foam,0.,1.));
    col=mix(col,haze,smoothstep(380.,5400.,dist)*.95);
-   gl_FragColor=vec4(col,1.);
+   gl_FragColor=vec4(col,smoothstep(.042,.332,film));
    #include <colorspace_fragment>
  }
 `
@@ -197,6 +200,8 @@ export function shore(scene, map, assets, profile) {
   water.geometry.dispose()
   water.geometry = sections(map.beach, profile.name === 'desktop')
   const shader = water.material
+  shader.transparent = true
+  shader.forceSinglePass = true
   shader.uniforms.lightNet = { value: caustics }
   shader.uniforms.floorMap = { value: assets.sand }
   shader.vertexShader = vertex

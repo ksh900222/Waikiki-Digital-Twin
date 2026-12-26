@@ -35,7 +35,10 @@ export function contactPass(renderer, scene, camera, profile, map, radius = 1.45
         return clip.x*clip.y/(clip.y-d*(clip.y-clip.x));
       }
       float horizon(float diff,float radius){
-        return diff*inversesqrt(radius*radius+diff*diff)*(1.-smoothstep(.6,2.45,abs(diff)));
+        // Limit the depth neighbourhood to the contact footprint in the
+        // short-radius pass so moving figures do not darken distant sand.
+        float weight=1.-smoothstep(${radius < 1 ? '.34*radius,1.18*radius' : '.6,2.45'},abs(diff));
+        return diff*inversesqrt(radius*radius+diff*diff)*weight;
       }
       void main(){
         vec3 rgb=texture2D(src,tc).rgb;
@@ -46,7 +49,7 @@ export function contactPass(renderer, scene, camera, profile, map, radius = 1.45
           mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
           for(int i=0;i<18;i++){
             float r=.027+${radius.toFixed(2)}*pow((float(i)+.5)/18.,2.);
-            vec2 delta=dir*clamp(r*focal/z,1.2,86.)/viewport;
+            vec2 delta=dir*clamp(r*focal/z,1.2,${radius < 1 ? '34.' : '86.'})/viewport;
             float a=z-depth(tc+delta), b=z-depth(tc-delta);
             occ+=max(0.,horizon(a,r)+horizon(b,r)-.073);
             dir=turn*dir;
