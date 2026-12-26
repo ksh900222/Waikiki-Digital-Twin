@@ -3,18 +3,25 @@ import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { places } from '../public/navigation.js'
 const url = process.env.SIMULATOR_URL || 'http://127.0.0.1:5010/'
+const ipad = process.env.WK === 'ipad'
 const wk = !!process.env.WK
 const browser = wk
   ? await webkit.launch()
   : await chromium.launch({ channel: 'chrome', args: ['--enable-gpu'] })
 mkdirSync('previews', { recursive: true })
 try {
-  const page = await browser.newPage(wk ? devices['iPhone 14'] : { viewport: { width: 1280, height: 760 } })
+  const page = await browser.newPage(
+    wk ? devices[ipad ? 'iPad Pro 11 landscape' : 'iPhone 14'] : { viewport: { width: 1280, height: 760 } },
+  )
   const errors = []
   const capture = (key) =>
     page.screenshot({
       path:
-        'previews/' + (url.startsWith('https') ? 'live-' : 'local-') + (wk ? 'phone-' : '') + key + '.jpg',
+        'previews/' +
+        (url.startsWith('https') ? 'live-' : 'local-') +
+        (ipad ? 'ipad-' : wk ? 'phone-' : '') +
+        key +
+        '.jpg',
       quality: 90,
     })
   page.on('pageerror', (e) => errors.push(e.message))
@@ -29,6 +36,7 @@ try {
   await page.waitForSelector('#loading', { state: 'hidden' })
   await page.waitForTimeout(400)
   await capture('overview')
+  assert.equal(await page.getAttribute('body', 'data-profile'), ipad ? 'ipad' : wk ? 'phone' : 'desktop')
   const click = (selector) => (wk ? page.tap(selector) : page.click(selector))
   const active = async (id) => assert.equal(await page.getAttribute('#' + id, 'aria-pressed'), 'true', id)
   await active('air')
@@ -36,7 +44,7 @@ try {
   await page.waitForSelector('#mapButton.large')
   await click('#mapButton')
   for (const [id, , , , air] of places) {
-    if (wk && !['market', 'beach', 'bay', 'canal', 'west'].includes(id)) continue
+    if (wk && !['market', 'beach', 'bay', 'canal', 'panorama', 'west'].includes(id)) continue
     await click('#jump')
     await click('[data-key="' + id + '"]')
     await active(air ? 'air' : 'walk')
@@ -71,7 +79,11 @@ try {
     ),
   )
   assert.deepEqual(errors, [])
-  console.log(url, wk ? 'WebKit iPhone' : 'Chrome', 'render, navigation, tour, clock, controls passed')
+  console.log(
+    url,
+    ipad ? 'WebKit iPad' : wk ? 'WebKit iPhone' : 'Chrome',
+    'render, navigation, tour, clock, controls passed',
+  )
 } finally {
   await browser.close()
 }

@@ -1,0 +1,90 @@
+import * as T from './three.module.min.js'
+
+// Pack visible instances into a contiguous range for each shared mesh.
+// Cull tiles rather than individual props. The guard band covers nearby
+// shadow casters, the longest balconies and motion before the next refresh.
+export function visibility(scene) {
+  const batches = []
+  const projection = new T.Matrix4(),
+    frustum = new T.Frustum()
+  const origin = new T.Vector3(1e6, 0, 0),
+    look = new T.Vector3(),
+    direction = new T.Vector3()
+  let fov, aspect
+  function add(g, material, items) {
+    const object = new T.InstancedMesh(g, material, items.length)
+    object.name = g.name || g.type
+    object.frustumCulled = false
+    object.castShadow = object.receiveShadow = true
+    object.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    object.setColorAt(0, items[0][1])
+    object.instanceColor.setUsage(T.DynamicDrawUsage)
+    const cells = new Map()
+    for (const [m, c, distance] of items) {
+      const x = Math.floor(m.elements[12] / 48),
+        z = Math.floor(m.elements[14] / 48)
+      const key = x + ':' + z + ':' + distance
+      if (!cells.has(key))
+        cells.set(key, { center: new T.Vector3(x * 48 + 24, 14, z * 48 + 24), distance, items: [] })
+      cells.get(key).items.push([m, c])
+    }
+    const matrices = new Float32Array(items.length * 16),
+      colors = new Float32Array(items.length * 3)
+    let i = 0
+    for (const cell of cells.values()) {
+      cell.start = i
+      let radius = 36
+      const pos = new T.Vector3()
+      for (const [m, c] of cell.items) {
+        m.toArray(matrices, i * 16)
+        c.toArray(colors, i * 3)
+        radius = Math.max(
+          radius,
+          pos.setFromMatrixPosition(m).distanceTo(cell.center) + m.getMaxScaleOnAxis(),
+        )
+        i++
+      }
+      cell.end = i
+      cell.sphere = new T.Sphere(cell.center, radius + 30)
+      delete cell.items
+    }
+    batches.push({ object, cells: [...cells.values()], matrices, colors })
+    scene.add(object)
+  }
+  function update(camera) {
+    camera.getWorldDirection(direction)
+    if (
+      origin.distanceToSquared(camera.position) < 36 &&
+      direction.dot(look) > 0.9986 &&
+      fov === camera.fov &&
+      aspect === camera.aspect
+    )
+      return
+    origin.copy(camera.position)
+    look.copy(direction)
+    fov = camera.fov
+    aspect = camera.aspect
+    frustum.setFromProjectionMatrix(
+      projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+    )
+    for (const { object, cells, matrices, colors } of batches) {
+      let count = 0
+      for (const { sphere, center, distance, start, end } of cells) {
+        const range = distance + sphere.radius
+        if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
+        object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)
+        object.instanceColor.array.set(colors.subarray(3 * start, 3 * end), count * 3)
+        count += end - start
+      }
+      object.count = count
+      object.visible = count > 0
+      if (count)
+        for (const attr of [object.instanceMatrix, object.instanceColor]) {
+          attr.clearUpdateRanges()
+          attr.addUpdateRange(0, count * attr.itemSize)
+          attr.needsUpdate = true
+        }
+    }
+  }
+  return { add, update }
+}

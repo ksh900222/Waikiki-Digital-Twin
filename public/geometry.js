@@ -1,7 +1,11 @@
+import { visibility } from './visibility.js'
 import * as T from './three.module.min.js'
 export const { sin, cos, PI, hypot } = Math
 let seed = 42917
 export const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+export function reseed(n) {
+  seed = n
+}
 export const pick = (a) => a[Math.floor(rand() * a.length)]
 export const V = T.Vector3
 export function texture(tex, linear = false) {
@@ -76,17 +80,18 @@ export class Batch {
     return mesh(scene, this.geometry(), lambert({ vertexColors: true, ...options }), cast)
   }
 }
-export function instances(scene) {
+export function instances(scene, profile) {
+  const manager = visibility(scene)
   const groups = new Map(),
     dummy = new T.Object3D(),
     unit = new V(0, 1, 0)
   const shapes = {
     box: new T.BoxGeometry(),
-    pole: new T.CylinderGeometry(0.46, 0.54, 1, 8),
+    pole: new T.CylinderGeometry(0.46, 0.54, 1, profile.name === 'phone' ? 5 : 8),
     orb: new T.IcosahedronGeometry(0.5, 0),
     ball: new T.SphereGeometry(0.5, 10, 7),
   }
-  function put(shape, x, y, z, w, h, d, col, angle = 0, tilt = 0, roll = 0) {
+  function put(shape, x, y, z, w, h, d, col, angle = 0, tilt = 0, roll = 0, range = 0) {
     const g = shapes[shape] || shape
     if (!groups.has(g)) groups.set(g, [])
     dummy.position.set(x, y, z)
@@ -94,7 +99,18 @@ export function instances(scene) {
     if (angle.isQuaternion) dummy.quaternion.copy(angle)
     else dummy.rotation.set(tilt, angle, roll, 'YXZ')
     dummy.updateMatrix()
-    groups.get(g).push([dummy.matrix.clone(), new T.Color(col)])
+    const size = Math.max(w, h, d)
+    const limit =
+      range ||
+      g.distance ||
+      (size < 1.2
+        ? profile.detail * 0.65
+        : size < 5
+          ? profile.detail
+          : size < 10
+            ? profile.detail * 2.2
+            : 1450)
+    groups.get(g).push([dummy.matrix.clone(), new T.Color(col), limit])
   }
   function beam(a, b, r, color, shape = 'pole') {
     const start = new V(...a),
@@ -112,15 +128,9 @@ export function instances(scene) {
   }
   function flush() {
     for (const [g, items] of groups) {
-      const obj = new T.InstancedMesh(g, g.material || lambert(), items.length)
-      items.forEach(([m, c], i) => {
-        obj.setMatrixAt(i, m)
-        obj.setColorAt(i, c)
-      })
-      obj.castShadow = obj.receiveShadow = true
-      scene.add(obj)
+      manager.add(g, g.material || lambert(), items)
     }
     groups.clear()
   }
-  return { put, beam, flush }
+  return { put, beam, flush, update: manager.update }
 }

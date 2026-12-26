@@ -1,6 +1,9 @@
+import { visitors } from './visitors.js'
+import { groundLight } from './ground-light.js'
 import * as T from './three.module.min.js'
 import { makeMap } from './map.js'
-import { instances, texture } from './geometry.js'
+import { selectProfile, pixelRatio, resolutionController } from './profile.js'
+import { instances, texture, reseed } from './geometry.js'
 import { atmosphere, mountains } from './environment.js'
 import { shore } from './shore.js'
 import { buildings, roads } from './city.js'
@@ -10,7 +13,10 @@ import { $, minimap, bind, refresh } from './ui.js'
 
 async function start() {
   const query = new URLSearchParams(location.search)
-  const lite = query.has('lite') ? query.get('lite') === '1' : Math.min(innerWidth, innerHeight) < 600
+  const profile = selectProfile(navigator, query)
+  document.body.dataset.profile = profile.name
+  $('device').textContent = profile.label
+  const adaptive = resolutionController(profile)
   const renderer = new T.WebGLRenderer({
     canvas: $('world'),
     antialias: true,
@@ -28,30 +34,78 @@ async function start() {
     water: 'waternormals',
     bark: 'm-palm_tree_bark',
   }
-  const [data, terrain] = await Promise.all([
-    fetch('assets/waikiki.json').then((r) => r.json()),
-    fetch('assets/oahu.bin').then((r) => r.arrayBuffer()),
+  if (profile.compactSky || renderer.capabilities.maxTextureSize < 6144) {
+    files.sky = 'm-' + files.sky
+    files.sunset = 'm-' + files.sunset
+  }
+  if (profile.compactWater) files.water = 'm-' + files.water
+  files.normal = 'm-coast_sand_01_nor_gl'
+  const progress = $('loading').querySelector('progress')
+  async function loadFile(name, format) {
+    const response = await fetch('assets/' + name)
+    if (!response.ok) throw new Error(name + ' ' + response.status)
+    const data = await response[format]()
+    progress.value++
+    return data
+  }
+  const [data, terrain, ridge] = await Promise.all([
+    loadFile('waikiki.json', 'json'),
+    loadFile('oahu.bin', 'arrayBuffer'),
+    loadFile('diamond-head.bin', 'arrayBuffer'),
     ...Object.entries(files).map(async ([key, path]) => {
-      assets[key] = texture(await loader.loadAsync('assets/' + path + '.jpg'), key === 'water')
-      $('loading').querySelector('progress').value++
+      assets[key] = texture(
+        await loader.loadAsync('assets/' + path + '.jpg'),
+        key === 'water' || key === 'normal',
+      )
+      progress.value++
     }),
   ])
   const map = makeMap(data),
-    kit = instances(scene)
-  const sky = atmosphere(scene, renderer, assets, lite)
-  mountains(scene, new Int16Array(terrain), lite, map)
-  shore(scene, map, assets)
+    kit = instances(scene, profile)
+  map.lighting = groundLight(scene, map, profile)
+  const sky = atmosphere(scene, renderer, assets, profile)
+  mountains(scene, new Int16Array(terrain), profile, map, new Int16Array(ridge))
+  const reflect = shore(scene, map, assets, profile)
+  reseed(2891)
   roads(scene, map, kit, assets)
-  buildings(scene, map, kit, assets)
-  vegetation(map, kit, assets, lite)
-  beach(scene, map, kit)
+  buildings(scene, map, kit, assets, profile)
+  reseed(7394)
+  vegetation(map, kit, assets, profile)
+  reseed(619)
+  beach(scene, map, kit, profile)
+  reseed(5718)
+  const updateVisitors = visitors(scene, map, profile)
+  map.lighting.finish()
   kit.flush()
   const boats = sails(scene)
   const drawMap = minimap(map)
-  const nav = controller(map, refresh),
+  let previousView, previousFov
+  const nav = controller(map, (state) => {
+      if (previousView !== state.place) {
+        if (state.place === 'panorama') {
+          previousFov = $('fov').value
+          $('fov').value = '43'
+          resize()
+        } else if (previousView === 'panorama') {
+          $('fov').value = previousFov
+          resize()
+        }
+        previousView = state.place
+      }
+      refresh(state)
+    }),
     s = nav.s
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio, lite ? 1.4 : 1.5) * Number($('quality').value))
+    renderer.setPixelRatio(
+      pixelRatio(
+        profile,
+        innerWidth,
+        innerHeight,
+        devicePixelRatio,
+        Number($('quality').value),
+        adaptive.scale,
+      ),
+    )
     renderer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
     camera.fov = Number($('fov').value) + (camera.aspect < 0.85 ? 11 : 0)
@@ -66,7 +120,9 @@ async function start() {
   let last = performance.now(),
     seconds = 0
   function frame(now) {
-    const dt = Math.min(0.12, (now - last) / 1000)
+    const elapsed = (now - last) / 1000
+    if (adaptive.sample(elapsed)) resize()
+    const dt = Math.min(0.12, elapsed)
     seconds += dt
     last = now
     nav.tick(dt)
@@ -74,6 +130,9 @@ async function start() {
     camera.rotation.set(s.pitch, -s.yaw, 0, 'YXZ')
     sky(seconds, time(dt), camera)
     boats(seconds)
+    updateVisitors()
+    kit.update(camera)
+    reflect(renderer, camera, seconds)
     drawMap(s)
     renderer.render(scene, camera)
     requestAnimationFrame(frame)

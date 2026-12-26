@@ -3,8 +3,9 @@ import { Batch, rand, pick, mesh, paint, lambert, hypot, PI, cos, sin } from './
 import { env } from './environment.js'
 import { contains } from './map.js'
 
-function facade(classic, shops) {
-  return paint(1024, 1024, (c) => {
+function facade(classic, shops, size) {
+  return paint(size, size, (c) => {
+    c.scale(size / 1024, size / 1024)
     for (let y = 0; y < 8; y++)
       for (let x = 0; x < 8; x++) {
         c.save()
@@ -15,12 +16,12 @@ function facade(classic, shops) {
         }
         rect('#faf9f1', 0, 0, 128, 128)
         const margin = classic ? 22 : shops ? 4 : 8
-        const tint = pick(['#355668', '#638390', '#456478', '#3f6375', '#345363', '#829da4'])
+        const tint = pick(['#27384a', '#57768a', '#2e404e', '#264453', '#1b313c', '#446881'])
         rect('#505357', margin - 2, 8, 132 - margin * 2, 109)
         rect(tint, margin, 10, 128 - 2 * margin, 104)
         if (rand() < 0.68) {
-          rect('rgba(242,234,218,.54)', margin, 10, rand() * 56, 103)
-          rect('rgba(242,234,218,.42)', 128 - margin, 10, -rand() * 32, 103)
+          rect('rgba(242,234,218,.36)', margin, 10, rand() * 56, 103)
+          rect('rgba(242,234,218,.33)', 128 - margin, 10, -rand() * 32, 103)
         }
         rect('#d3dad8', 62, 10, 3, 104)
         rect('#cadae1', margin, 34, 128 - margin * 2, 2)
@@ -30,9 +31,20 @@ function facade(classic, shops) {
           rect('#ded9cf', margin, 65, 128 - margin * 2, 4)
         } else if (!shops) {
           rect('rgba(19,46,60,.55)', 0, 69, 128, 48)
-          rect('#dedfd7', 0, 72, 128, 4)
+          rect('#eae9e1', 0, 72, 128, 4)
+          rect('rgba(10,24,34,.46)', 0, 108, 128, 6)
           for (let k = 3; k < 128; k += 9) rect('#c5cbd0', k, 76, 1.6, 38)
           rect('#fcfbf4', 0, 114, 128, 14)
+        }
+        if (!shops) {
+          rect('rgba(35,30,25,.26)', 1, 0, 9, 115)
+          rect('rgba(250,246,238,.68)', 0, 0, 5, 117)
+        } else {
+          rect('rgba(22,27,33,.4)', 0, 5, 128, 105)
+          rect('#30424b', 0, 26, 128, 4)
+          for (const pos of [15, 105]) rect('rgba(245,195,114,.67)', pos, 38, 6, 3)
+          rect('rgba(32,41,49,.45)', 6, 89, 116, 19)
+          rect('#ded5c9', 4, 105, 120, 6)
         }
         const shadow = c.createLinearGradient(0, 0, 0, 78)
         shadow.addColorStop(0, 'rgba(20,26,34,.54)')
@@ -43,7 +55,7 @@ function facade(classic, shops) {
   })
 }
 
-export function buildings(scene, map, kit, assets) {
+export function buildings(scene, map, kit, assets, profile) {
   const walls = [new Batch(), new Batch(), new Batch()],
     roofs = new Batch()
   const { put } = kit
@@ -59,7 +71,7 @@ export function buildings(scene, map, kit, assets) {
     const col = royal
       ? 0xffac9e
       : hyatt
-        ? 0xf3ddbf
+        ? 0xe7d2bc
         : moana
           ? 0xfffdf5
           : pick([0xf1ede4, 0xfffaf0, 0xe0e3df, 0xffefd8, 0xeacfb2, 0xfff8ef])
@@ -94,10 +106,44 @@ export function buildings(scene, map, kit, assets) {
             columns / 8,
             Math.max(1, n - 1) / 8,
           )
+        if (h > 35 && w > 6 && Math.hypot(midX, midZ) < 750) {
+          // Vertical piers and recessed window bays break up the skyline.
+          const spacing = hyatt ? 1 : 2 + (id % 3)
+          for (let k = 0; k < columns; k += spacing) {
+            const f = k / columns
+            put(
+              'box',
+              a + (u - a) * f,
+              2 + h * 0.5,
+              c + (v - c) * f,
+              hyatt ? 0.42 : 0.58,
+              h,
+              1.23,
+              trim,
+              angle,
+            )
+          }
+          if (hyatt) {
+            put('box', midX, top - 1.2, midZ, w + 1, 2.8, 1.7, trim, angle)
+            put('box', midX, top + 0.3, midZ, w + 1.15, 0.18, 1.89, 0xfff7e5, angle)
+          }
+        }
         if (!nearby) continue
         put('box', midX, top + 0.27, midZ, w + 0.22, 0.62, 0.46, trim, angle)
         if (w > 3) {
           put('box', midX, bottom - 0.04, midZ, w + 0.18, 0.34, 1.55, trim, angle)
+          if (w > 8 && hypot(midX, midZ) < 510) {
+            const sign = contains(p, midX + sin(angle) * 0.4, midZ + cos(angle) * 0.4) ? -1 : 1
+            for (let j = 0; j < w / 10; j++) {
+              const f = (j + 0.5) / Math.ceil(w / 10)
+              map.lighting.lamp(
+                a + (u - a) * f + sign * sin(angle) * 0.8,
+                5.72,
+                c + (v - c) * f + sign * cos(angle) * 0.8,
+                8,
+              )
+            }
+          }
           if (w > 6 && hypot(midX, midZ) < 360) {
             for (let j = 0; j < columns; j++) {
               const f = j / columns
@@ -140,23 +186,36 @@ export function buildings(scene, map, kit, assets) {
   const roof = roofs.add(scene, { map: assets.concrete })
   roof.material.color.setScalar(1.7)
   walls.forEach((b, i) => {
-    const m = b.add(scene, { map: facade(i === 1, i === 2) }).material
+    const m = b.add(scene, { map: facade(i === 1, i === 2, profile.atlas) }).material
     m.onBeforeCompile = (s) => {
       s.uniforms.dayLight = env.light
+      s.uniforms.sunset = env.dusk
+      s.vertexShader =
+        'varying vec3 facadePos;\n' +
+        s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n facadePos=position;')
       s.uniforms.skyReflection = { value: assets.sky }
       s.fragmentShader =
-        'uniform float dayLight;uniform sampler2D skyReflection;\n' +
+        'varying vec3 facadePos; uniform float dayLight,sunset;uniform sampler2D skyReflection;\n' +
         s.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
         vec2 pane=floor(vMapUv*8.);
-        float lit=fract(sin(dot(pane,vec2(43.23,72.86)))*4524.);
+        vec2 offset=floor(facadePos.xz*.01);
+        float lit=fract(sin(dot(pane+offset*13.,vec2(43.23,72.86)))*4524.);
         float glass=1.-smoothstep(.21,.50,diffuseColor.r);
         vec3 ray=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
         vec3 cloud=texture2D(skyReflection,vec2(.21+atan(ray.z,ray.x)/6.28318,.51+asin(clamp(ray.y,-1.,1.))/3.14159)).rgb;
         float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
-        outgoingLight=mix(outgoingLight,cloud*vec3(.68,.8,.95),glass*dayLight*(.14+.38*fresnel));
-        outgoingLight+=vec3(1.,.53,.19)*(1.-dayLight)*glass*step(.59,lit)*.85;
+
+        vec3 reflected=mix(vec3(.031,.06,.077),cloud*vec3(.57,.74,.9),smoothstep(-.15,.35,ray.y));
+        reflected=mix(reflected,reflected*vec3(1.3,.75,.58),sunset);
+        outgoingLight*=mix(.67,1.,smoothstep(2.,15.,facadePos.y));
+        outgoingLight=mix(outgoingLight,reflected,glass*dayLight*(.22+.51*fresnel));
+        float lower=1.-smoothstep(4.,7.,facadePos.y);
+        vec3 hue=mix(vec3(1.,.48,.16),vec3(1.,.88,.63),fract(lit*33.1));
+        float curtains=.16+.84*smoothstep(.05,.52,fract(vMapUv.y*8.));
+        outgoingLight+=hue*(1.-dayLight)*glass*step(.68-lower*.44,lit)*(.06+.38*fract(lit*19.))*curtains;
+        outgoingLight+=vec3(.082,.037,.012)*(1.-dayLight)*lower;
         #include <opaque_fragment>`,
         )
     }
@@ -284,13 +343,14 @@ export function roads(scene, map, kit, assets) {
           for (let t = 3; t < l; t += 31) {
             const [px, , pz] = at(t, 7.7, 0)
             if (hypot(px, pz + 23) < 8) continue
+            map.lighting.lamp(px, 8.93, pz, 17)
             put('pole', px, 5.55, pz, 0.16, 7, 0.16, 0x44473e)
             put('box', px, 9.08, pz, 0.32, 0.21, 2.3, 0x414638, -Math.atan2(dz, dx))
           }
       }
     }
   }
-  street.add(scene, { map: assets.concrete }, false)
+  map.lighting.attach(street.add(scene, { map: assets.concrete }, false))
   marks.add(scene, {}, false)
-  walk.add(scene, { map: assets.concrete }, false)
+  map.lighting.attach(walk.add(scene, { map: assets.concrete }, false))
 }

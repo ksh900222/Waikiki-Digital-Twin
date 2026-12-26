@@ -113,8 +113,8 @@ function sprays(count) {
   return g
 }
 
-export function foliage() {
-  const g = sprays(14)
+export function foliage(profile) {
+  const g = sprays(profile.name === 'phone' ? 7 : profile.name === 'ipad' ? 10 : 14)
   g.material = new T.MeshLambertMaterial({
     map: sprayMap(),
     alphaTest: 0.37,

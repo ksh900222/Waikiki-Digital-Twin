@@ -6,7 +6,7 @@
 
 ## 둘러보기
 
-하단의 **위치 이동**에서 13개 시점 중 하나를 고르세요. **자동 투어**를 누르면 현재 모드에 따라 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
+하단의 **위치 이동**에서 14개 시점 중 하나를 고르세요. **자동 투어**를 누르면 현재 모드에 따라 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
 
 | 조작 | PC | 터치 화면 |
 | --- | --- | --- |
@@ -16,12 +16,26 @@
 | 비행 고도 | E 상승, Q 하강 또는 휠 | 오른쪽에서 두 손가락으로 확대·축소 |
 | 화면 안내 | H | 설정에서 숨기고 화면을 터치해 복원 |
 
-시계를 누르면 하와이 시각과 시간 배속을 바꿀 수 있습니다. 일조는 2026년 3월 21일을 기준으로 계산하며 초기 시각은 14시 30분입니다. 주소에 `?place=hyatt&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `lite=1`은 작은 화면용 설정입니다.
+시계를 누르면 하와이 시각과 시간 배속을 바꿀 수 있습니다. 일조는 2026년 3월 21일을 기준으로 계산하며 초기 시각은 14시 30분입니다. 주소에 `?place=hyatt&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `lite=1`은 휴대폰용 설정입니다.
+
+## 기기별 렌더링
+
+[셰러턴 쪽에서 다이아몬드 헤드 보기](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=panorama) · [수면에서 바라본 호텔](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=bay) · [야경](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=overlook&time=night)
+
+환경 설정에서 현재 기기 분류를 확인할 수 있습니다. 접속할 때 브라우저 정보와 멀티터치 지원 여부로 한 번 분류합니다. 가로·세로 전환이나 분할 화면에서도 같은 자산을 유지합니다. 안드로이드 태블릿은 아이패드 설정을 사용합니다. 기기별 링크를 열면 자동 판별을 건너뜁니다.
+
+| 설정 | 표준 화질 최대 픽셀 | 그림자 지도 한 변 | 다이아몬드 헤드 표본 간격 | 바다 반사 |
+| --- | ---: | ---: | ---: | --- |
+| [휴대폰](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=phone) | 76만 | 1,024 | 32m | 하늘과 햇빛 |
+| [아이패드](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=ipad) | 185만 | 2,048 | 16m | 주변 풍경을 가로 384픽셀로 반사 |
+| [컴퓨터](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=desktop) | 385만 | 3,072 | 8m | 주변 풍경을 가로 704픽셀로 반사 |
+
+휴대폰과 태블릿에는 작은 하늘 파노라마를 사용하고, 휴대폰에서는 물결 텍스처와 식생의 잎 수도 줄입니다. 높은 고도에서는 수면 반사를 단순화합니다. 장면이 복잡해져 프레임 속도가 낮아지면 내부 해상도를 한 변 기준 70%까지 낮추고, 속도가 회복되면 단계적으로 복원합니다. 위치 이동과 충돌 영역은 모든 기기에서 같습니다. 기존 주소의 `lite=1`과 `lite=0`은 각각 휴대폰과 컴퓨터 설정으로 연결됩니다.
 
 ## 표현 범위
 
 - [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 호텔과 상점 실내는 포함하지 않습니다.
-- 해안선과 도로 및 건물 윤곽은 공개 지도에서 가져왔습니다. 건물 높이는 기록된 높이와 층수를 우선 사용하고, 정보가 없는 경우 면적으로 추정했습니다. 해변 경사와 수심, 방파제, 조경, 차량, 건물 외장과 지붕은 단순화했습니다. 실시간 날씨나 조수는 반영하지 않습니다.
+- 해안선과 도로 및 건물 윤곽은 공개 지도에서 가져왔습니다. 건물 높이는 기록된 높이와 층수를 우선 사용하고, 정보가 없는 경우 면적으로 추정했습니다. 해변 경사와 수심, 방파제, 조경, 차량, 건물 외장과 지붕은 단순화했습니다. 해변 이용객과 수영객은 가상의 모형이며 해저의 색 분포도 시각적으로 추정했습니다. 실시간 날씨나 조수는 반영하지 않습니다.
 - 현지 좌표의 원점은 북위 21.277°, 서경 157.827°입니다. X축은 동쪽, Z축은 남쪽이며 단위는 미터입니다. 이동은 주요 건물과 운하 경계에서 제한됩니다. 가구와 식생 등 작은 물체는 통과할 수 있습니다.
 
 ## 실행 및 검증
@@ -34,13 +48,14 @@ npm test
 npm start
 ```
 
-[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
+[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 아이패드는 `WK=ipad npm run test:browser`로 확인합니다. `npm run test:devices`는 세 프로필에서 화면 회전 전후의 분류, 자산, 그림자 해상도, 반사 버퍼와 첫 화면의 렌더링 통계를 검사합니다. 브라우저 모사 결과로 실제 기기의 발열이나 프레임 속도를 판단할 수는 없습니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
 
 지도 데이터를 갱신할 경우 가상 환경에 numpy, pillow, shapely를 설치한 뒤 `python tools/prepare.py`를 실행합니다. Overpass 질의와 Mapzen 지형 타일 응답은 캐시를 우선 사용합니다. 캐시가 없으면 최신 자료를 받아 결과가 바뀔 수 있습니다.
 
 ## 데이터와 라이선스
 
 - [지도 데이터](public/assets/waikiki.json) © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공하며, [Overpass API](https://overpass-api.de/) 자료를 로컬 좌표로 변환했습니다.
+- 다이아몬드 헤드 지형은 [USGS 3DEP 1m DEM, HI_NOAAMauiOahu_2020_B20](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/HI_NOAAMauiOahu_2020_B20/TIFF/USGS_1M_4_x62y236_HI_NOAAMauiOahu_2020_B20.tif)에서 추출했습니다. numpy, tifffile, imagecodecs, pyproj를 설치한 후 `python tools/ridge.py`로 다시 생성합니다.
 - 오아후 배경 고도는 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)에서 추출했습니다. United States 3DEP (formerly NED), GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. [출처 안내](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - [Three.js r180 및 waternormals.jpg](https://github.com/mrdoob/three.js/tree/r180)와 [SunCalc](https://github.com/mourner/suncalc)의 라이선스는 각각 [three.LICENSE.txt](public/three.LICENSE.txt)와 [suncalc.LICENSE.txt](public/suncalc.LICENSE.txt)에 있습니다.
 - [Poly Haven CC0](https://polyhaven.com/license) 하늘 및 재질은 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [Qwantani](https://polyhaven.com/a/qwantani_sunset_puresky), [Coast Sand](https://polyhaven.com/a/coast_sand_01), [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), [Gravel Concrete](https://polyhaven.com/a/gravel_concrete_02)를 사용했습니다.

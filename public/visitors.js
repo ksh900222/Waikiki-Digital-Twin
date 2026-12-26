@@ -1,0 +1,140 @@
+// Small groups along the wet sand and in the surf. Each loft joins elliptical
+// sections of a garment or limb. Keep the tour line and swimming lane clear.
+import { Batch, rand, pick, PI, sin, cos } from './geometry.js'
+import { toWorld } from './map.js'
+import { env } from './environment.js'
+
+export function visitors(scene, map, profile) {
+  const shore = new Batch(),
+    water = new Batch()
+  const colors = [0x193750, 0xe8e5dc, 0xffb736, 0x317794, 0x145857, 0xd65847, 0x83aca7, 0xf0825a, 0x19333d]
+  const n = profile.name === 'phone' ? 5 : 7
+  function person(x, z, heading, floating) {
+    const batch = floating ? water : shore
+    const y = floating ? -0.99 - rand() * 0.24 : map.floor(x, z) - 0.035
+    const size = 0.92 + rand() * 0.16
+    const skin = pick([0x975839, 0xdb9366, 0xb57755, 0x77432c, 0xd69975, 0xe9b389])
+    const top = pick(colors),
+      shorts = pick([0x263044, 0x25456a, 0x233737, 0x944646, 0x1d242c])
+    function loft(color, sections) {
+      for (let j = 0; j < sections.length; j++) {
+        const [h, rx, rz = rx, ox = 0, oz = 0] = sections[j]
+        const start = batch.p.length / 3
+        for (let k = 0; k < n; k++) {
+          const a = (k * 2 * PI) / n
+          const u = (ox + rx * cos(a)) * size,
+            v = (oz + rz * sin(a)) * size
+          batch.point(
+            x + u * cos(heading) + v * sin(heading),
+            h * size + y,
+            z + v * cos(heading) - u * sin(heading),
+            color,
+          )
+          if (j) {
+            const b = start + k,
+              c = start + ((k + 1) % n)
+            batch.idx.push(b - n, b, c, c, c - n, b - n)
+          }
+        }
+      }
+    }
+    if (!floating) {
+      map.lighting.shade(x, z, 0.95, 0.63)
+      for (const side of [-1, 1]) {
+        const foot = side * (0.12 + 0.035 * rand()),
+          f = side * 0.095
+        loft(skin, [
+          [0.01, 0.047, 0.103, foot, f + 0.044],
+          [0.088, 0.039, 0.04, foot, f],
+          [0.27, 0.058, 0.059, foot, f - 0.016],
+          [0.47, 0.054, 0.06, side * 0.113, f * 0.55],
+          [0.66, 0.076, 0.084, side * 0.105, 0],
+        ])
+        loft(shorts, [
+          [0.56, 0.1, 0.109, side * 0.107],
+          [0.84, 0.107, 0.13, side * 0.097],
+          [0.98, 0.083, 0.119, side * 0.085],
+        ])
+      }
+    }
+    loft(top, [
+      [0.878, 0.187, 0.135],
+      [1.03, 0.162, 0.116],
+      [1.31, 0.208, 0.139],
+      [1.407, 0.215, 0.102],
+      [1.45, 0.085, 0.081],
+    ])
+    loft(skin, [
+      [1.41, 0.069],
+      [1.53, 0.064],
+      [1.552, 0.078, 0.098, 0, 0.025],
+      [1.64, 0.092, 0.11, 0, 0.01],
+      [1.723, 0.083, 0.09],
+      [1.75, 0.01],
+    ])
+    for (const s of [-1, 1]) {
+      const elbow = s * (0.265 + rand() * 0.066),
+        wrist = s * (0.205 + rand() * 0.072)
+      const bent = rand() < 0.39
+      loft(top, [
+        [1.216, 0.073, 0.082, elbow * 0.86],
+        [1.362, 0.077, 0.093, s * 0.193],
+        [1.413, 0.035, 0.061, s * 0.18],
+      ])
+      loft(skin, [
+        [bent ? 1.062 : 0.802, 0.026, 0.043, wrist, bent ? 0.32 : 0.135],
+        [bent ? 1.101 : 0.904, 0.037, 0.044, wrist, bent ? 0.256 : 0.104],
+        [1.019, 0.047, 0.056, elbow, 0.042],
+        [1.25, 0.057, 0.066, elbow * 0.86],
+      ])
+    }
+    const cap = rand() < 0.39
+    const hair = cap ? pick(colors) : pick([0x43271a, 0x1c1718, 0x231b18, 0x886544])
+    loft(hair, [
+      [1.647, 0.103, 0.103, 0, -0.021],
+      [1.711, 0.106, 0.118],
+      [1.758, 0.083, 0.094],
+      [1.786, 0.012],
+    ])
+    if (cap)
+      loft(hair, [
+        [1.674, 0.107, 0.088, 0, 0.094],
+        [1.689, 0.108, 0.091, 0, 0.095],
+      ])
+  }
+  for (let i = 0; i < 33; i++) {
+    const u = -185 + i * 15 + rand() * 12
+    if ((u > 233 && u < 310) || Math.abs(u + 45) < 17) continue
+    const d = map.beach(u) - (rand() < 0.26 ? 6.9 : rand() * 2.6 + 0.1)
+    person(...toWorld(u, d), -0.35 - rand(), false)
+    if (rand() < 0.78) {
+      person(...toWorld(u + 1.18, d - 0.52), -1.1 - rand(), false)
+      if (rand() < 0.35) person(...toWorld(u - 0.18, d - 1.03), 0.64 - rand(), false)
+    }
+  }
+  for (let i = 0; i < 73; i++) {
+    const u = -171 + rand() * 533,
+      d = map.beach(u) + 28 + rand() ** 2 * 114
+    const [x, z] = toWorld(u, d)
+    if ((u > 233 && u < 320) || map.distance(x, z) < 18) continue
+    person(x, z, rand() * PI * 2, true)
+    if (i % 3 === 0) person(x + 1.1, z + 0.94, rand() * PI * 2, true)
+  }
+  const still = shore.add(scene),
+    bobbing = water.add(scene, {}, false)
+  for (const mesh of [still, bobbing]) mesh.userData.skipMirror = true
+  bobbing.material.onBeforeCompile = (s) => {
+    s.uniforms.seconds = env.clock
+    s.vertexShader =
+      'uniform float seconds;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      transformed.y+=.08*sin(seconds*1.65+position.z*.34)+.056*sin(seconds*1.32+position.x*.14);`,
+      )
+  }
+  return () => {
+    still.visible = bobbing.visible = env.light.value > 0.52
+  }
+}

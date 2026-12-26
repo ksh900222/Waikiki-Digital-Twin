@@ -6,7 +6,10 @@
   "scripts": {
     "start": "python3 -m http.server 5010 -d public --bind 127.0.0.1",
     "test": "node --test tools/*.test.js",
-    "test:browser": "node tools/browser.js"
+    "test:browser": "node tools/browser.js",
+    "test:devices": "node tools/devices.js"
   },
-  "devDependencies": { "playwright-core": "1.66.0" }
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
 }
