@@ -4,6 +4,32 @@
 
 와이키키 베이와 쿠히오 비치에서 칼라카우아 거리, 인터내셔널 마켓 플레이스, 알라와이 운하까지 탐색하는 WebGL 2 시뮬레이터입니다. [괌 프로젝트](https://github.com/ksh900222/Guam-Digital-Twin)의 조작 방식과 일부 렌더링 자산을 활용했습니다.
 
+## 해변에서 운하까지
+
+[새 웹 버전 열기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html) · [하얏트](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arcade) · [해변 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=beach&auto=1) · [쿠히오 거리 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kuhio-ave&auto=1) · [알라와이 운하 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=canal&auto=1)
+
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 29개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+
+- 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
+- Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
+- 기본 건물과 지형, 공통 재질은 상주합니다. 80m 단위로 나눈 180개 파일에는 세부 형상 배치와 고해상도 지면 조명이 들어 있습니다. 카메라와 이동 방향을 따라 구역을 미리 읽고, 구역 중심에서 228m 이상 멀어지면 인스턴스 버퍼를 해제합니다. 높이 155m를 넘으면 기본 도시만 표시합니다. 화면 밖이거나 높은 외벽에 가려진 세부 물체는 생략합니다.
+- 색상, 조경, 간판, 매장 내부와 상품은 추정한 부분이 있습니다. 반복되는 외장과 실내는 공통 모형을 사용하며 개별 매장 입장이나 모든 거리에 대한 실측을 지원하지 않습니다. 수영과 비행, 기존 투어는 그대로 사용할 수 있습니다.
+
+### 새 버전 검증과 재생성
+
+저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 29개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+
+생성 자산이 포함되어 있어 실행에는 Blender가 필요하지 않습니다. 지형을 변경하거나 메시를 재생성할 때는 Mac용 Blender 5.2에서 다음을 실행합니다.
+
+```sh
+blender=/Applications/Blender.app/Contents/MacOS/Blender
+"$blender" -b --python-exit-code 1 -P tools/island_bake.py
+"$blender" -b --python-exit-code 1 -P tools/lanai.py
+"$blender" -b --python-exit-code 1 -P tools/island_furniture.py
+node tools/island_tiles.js
+npm test
+```
+
 ## 둘러보기
 
 [칼라카우아 100m 자동 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=block&auto=1&time=16:40&quality=high) · [직접 걷기](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&time=16:40&quality=high) · [아웃리거 현관](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=outrigger&quality=high)

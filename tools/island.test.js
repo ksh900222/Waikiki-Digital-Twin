@@ -1,0 +1,90 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
+import { contains, makeMap } from '../public/map.js'
+import { controller } from '../public/island/routes.js'
+import { occluders, hidden } from '../public/island/culling.js'
+
+const read = (path) => readFileSync(new URL('../public/' + path, import.meta.url))
+test('Every light page is paired with features in the correct 80 m cell', () => {
+  const base = gunzipSync(read('island/base.bin'))
+  const { keys, barriers } = JSON.parse(base.subarray(512 * 512))
+  assert.ok(barriers.length > 3000)
+  const actual = readdirSync(new URL('../public/island/tiles/', import.meta.url))
+  assert.deepEqual(actual.sort(), keys.map((k) => k + '.bin').sort())
+  const groups = new Set()
+  for (const key of keys) {
+    const [i, j] = key.split('_').map(Number)
+    const body = gunzipSync(read('island/tiles/' + key + '.bin'))
+    for (let y = 0; y < 32; y++)
+      for (let x = 0; x < 32; x++) {
+        let sum = 0
+        for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) sum += body[(4 * y + v) * 128 + 4 * x + u]
+        assert.equal(Math.round(sum / 16), base[((j + 8) * 32 + y) * 512 + (i + 8) * 32 + x])
+      }
+    for (const [type, x, z, ...detail] of JSON.parse(body.subarray(16384))) {
+      groups.add(type)
+      assert.ok(Math.abs(x - 80 * i - 40) <= 40.001 && Math.abs(z - 80 * j - 40) <= 40.001)
+      assert.ok(detail.every((v) => Number.isFinite(v) || typeof v === 'boolean'))
+    }
+  }
+  assert.equal(groups.size, 7)
+})
+test('Occlusion excludes objects behind complete walls and preserves silhouettes, nearby props and upper floors', () => {
+  for (const [a, b] of [
+    [-10, 10],
+    [10, -10],
+  ]) {
+    const walls = occluders([[a, 5, b, 5, 23]], 0, 0, 3.85)
+    assert.ok(hidden(walls, 0, 20, 1, 8))
+    assert.ok(!hidden(walls, 0, 20, 1, 30))
+    assert.ok(!hidden(walls, 0, 3, 1, 8))
+    assert.ok(!hidden(walls, 0, -20, 1, 8))
+    assert.ok(!hidden(walls, 19, 10, 2, 8))
+  }
+})
+test('Blender furniture buffers contain four complete meshes with unit normals', () => {
+  const data = read('island/furniture.bin')
+  let i = 0
+  for (let g = 0; g < 4; g++) {
+    const count = data.readUInt32LE(i)
+    assert.ok(count > 100 && count % 3 === 0)
+    i += 4
+    for (let n = 0; n < count; n++, i += 24) {
+      const v = Array.from({ length: 6 }, (_, k) => data.readFloatLE(i + k * 4))
+      assert.ok(v.every(Number.isFinite))
+      assert.ok(Math.abs(Math.hypot(...v.slice(3)) - 1) < 0.005)
+    }
+  }
+  assert.equal(i, data.byteLength)
+})
+for (const [key, minLength] of [
+  ['canal', 520],
+  ['kuhio-ave', 311],
+]) {
+  test(key + ' stays on its own route and resumes after manual input', () => {
+    const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+    const nav = controller(map, () => {})
+    nav.go(key)
+    nav.tour()
+    const s = nav.s
+    let length = 0
+    for (let k = 0; k < 8000 && s.tour; k++) {
+      if (k === 150) {
+        s.keys.add('ArrowLeft')
+        nav.tick(0.05)
+        assert.ok(!s.tour)
+        s.keys.clear()
+        nav.tour()
+      }
+      const { x, z } = s
+      nav.tick(0.05)
+      const d = Math.hypot(x - s.x, z - s.z)
+      assert.ok(d < 0.4)
+      length += d
+      assert.ok(!map.blocked(s.x, s.z) && !contains(map.canal, s.x, s.z))
+    }
+    assert.ok(!s.tour && length > minLength)
+  })
+}

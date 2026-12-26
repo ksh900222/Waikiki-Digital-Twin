@@ -1,0 +1,305 @@
+// This module decorates the imports of main.js only in island.html.
+import { beachLod } from './coast.js'
+import * as T from '../three.module.min.js'
+import * as city from '../city.js'
+import * as coast from '../beach.js'
+import * as ui from '../ui.js'
+import { visitors as populate } from '../visitors.js'
+import { contactPass as contact } from '../contact.js'
+import { coconut } from '../coconut.js'
+import { texture } from '../geometry.js'
+import { gore, pillow, pad, ceramic } from './models.js'
+import { indirect, stream } from './tiles.js'
+
+export { sails } from '../beach.js'
+export { $, minimap, refresh } from '../ui.js'
+const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
+lanai.anisotropy = 8
+let library, updateBeach
+const parked = []
+export function roads(scene, map, kit, assets) {
+  library = assets
+  assets.ceramic = ceramic
+  city.roads(
+    scene,
+    map,
+    {
+      ...kit,
+      put(shape, x, y, z, w, h, d, col, angle, ...other) {
+        if (shape.name !== 'Kenney car') return kit.put(shape, x, y, z, w, h, d, col, angle, ...other)
+        const model = assets.fleet[parked.length % assets.fleet.length]
+        const car = new T.Mesh(model, model.material)
+        car.position.set(x, y, z)
+        car.rotation.y = angle
+        car.userData.skipMirror = true
+        car.receiveShadow = true
+        scene.add(car)
+        parked.push({ car, model, shape })
+      },
+    },
+    assets,
+  )
+}
+function decorate(m, key, patch) {
+  const base = m.onBeforeCompile,
+    cache = m.customProgramCacheKey()
+  m.customProgramCacheKey = () => cache + '-' + key
+  m.onBeforeCompile = (s) => {
+    base.call(m, s)
+    patch(s)
+  }
+}
+export function buildings(scene, map, kit, assets, profile) {
+  const before = scene.children.length
+  city.buildings(scene, map, kit, assets, profile)
+  const walls = scene.children
+    .slice(before)
+    .filter(
+      (o) =>
+        o.material?.map?.image?.width === profile.atlas && o.material.map.image instanceof HTMLCanvasElement,
+    )
+  if (walls.length < 3) throw Error('Facade atlas missing')
+  const material = walls[0].material
+  material.map = lanai
+  decorate(material, 'rooms', (s) => {
+    s.fragmentShader = s.fragmentShader
+      .replace(
+        '#include <map_fragment>',
+        `
+      vec3 room=texture2D(map,vMapUv).rgb;
+      float paneEdge=smoothstep(.045,.17,room.r);
+      room*=mix(vec3(.63,.81,.89),vec3(1.13,1.11,1.07),paneEdge);
+      diffuseColor.rgb*=room;
+    `,
+      )
+      .replace('(.22+.51*fresnel)', '(.095+.39*fresnel)')
+  })
+}
+export function vegetation(map, kit, assets, profile) {
+  const near = coconut()
+  let far
+  const roots = []
+  coast.vegetation(
+    map,
+    {
+      ...kit,
+      beam(start, end, r, c, g) {
+        if (g?.material?.map === assets.bark && start[1] < 2.4) roots.push(start)
+        kit.beam(start, end, r, c, g)
+      },
+      put(g, ...p) {
+        if (g.name === 'Coconut leaflets') return
+        if (g.name === 'Coconut palms' && profile.name === 'desktop') {
+          if (!far) {
+            far = g.clone()
+            far.material = g.material
+            far.distance = g.distance
+            far.userData = { palmLOD: 'far' }
+          }
+          kit.put(near, ...p)
+          kit.put(far, ...p)
+          return
+        }
+        if (g === 'orb' && p[3] > 2 && p[3] < 9) {
+          p[3] *= 0.73
+          p[4] *= 0.8
+          p[5] *= 0.73
+        }
+        kit.put(g, ...p)
+      },
+    },
+    assets,
+    profile,
+  )
+  for (const [x, , z] of roots) if (z < -180) map.obstruct(x, z, 0.35)
+}
+export function beach(scene, map, kit, profile) {
+  const beachKit = beachLod(scene)
+  const begin = scene.children.length
+  const towel = new T.CylinderGeometry(0.085, 0.085, 0.52, 14)
+  towel.distance = 36
+  coast.beach(
+    scene,
+    map,
+    {
+      ...kit,
+      beam(start, end, r, c, g) {
+        if (r !== 0.026) kit.beam(start, end, r, c, g)
+      },
+      put(g, ...p) {
+        if (g === 'ball' && p[3] === 0.17 && p[4] === 0.19) {
+          const [x, y, z, , , , col] = p
+          for (let j = 0; j < 12; j++) {
+            const phi = (j * Math.PI) / 6 + 0.15 * Math.cos(x)
+            beachKit.put(gore, x, y - 2.49, z, 1, 1, 1, j % 2 || col === 0xd9ae7d ? col : 0xfffae5, phi)
+            const p = (t) => [
+              x + 1.57 * t * Math.cos(phi + 0.262),
+              y - 0.06 - 0.54 * t ** 1.86,
+              z - 1.57 * t * Math.sin(phi + 0.262),
+            ]
+            for (let i = 0; i < 3; i++) kit.beam(p(i / 3), p((i + 1) / 3), 0.019, 0x926c4b, 'box')
+          }
+        }
+        if (g === 'box' && p[3] === 0.68 && p[4] === 0.082) g = pad
+        if (g === 'box' && p[3] === 0.56 && p[5] === 0.211) {
+          g = pillow
+          const [x, y, z, , , , , a] = p
+          const turn = new T.Quaternion().setFromEuler(new T.Euler(0, a, Math.PI * 0.5, 'YXZ'))
+          kit.put(towel, x, y + 0.095, z, 1, 1, 1, 0xf9ecdc, turn)
+          for (const d of [-0.195, 0.195]) {
+            kit.put(
+              towel,
+              x + d * Math.cos(a),
+              y + 0.095,
+              z - d * Math.sin(a),
+              1.025,
+              0.063,
+              1.025,
+              0x538e99,
+              turn,
+            )
+          }
+        }
+        if (g === pad || g === pillow) beachKit.put(g, ...p)
+        else kit.put(g, ...p)
+      },
+    },
+    profile,
+  )
+  updateBeach = beachKit.finish()
+  // Replace the batch of flat umbrella panels. The poles and ribs use the base kit.
+  const old = scene.children[begin]
+  if (old?.isMesh && old.material.vertexColors) {
+    scene.remove(old)
+    old.material.dispose()
+    old.geometry.dispose()
+  }
+}
+export function visitors(scene, map, profile, people, tex) {
+  // Use the four textured bodies at storefronts throughout the city.
+  const list = map.streetPeople
+  const crowd = { ...map, streetPeople: list.slice(0, 42), queue: [...map.queue, ...list.slice(42)] }
+  return populate(scene, crowd, profile, people, tex)
+}
+function relight(scene) {
+  for (const o of scene.children) {
+    const m = o.material
+    if (!m?.isMaterial) continue
+    if (m.customProgramCacheKey().endsWith('-site')) {
+      const slabs = m.map?.image instanceof HTMLCanvasElement
+      if (slabs) {
+        m.normalMap = library.stoneNormal
+        m.normalScale.set(0.18, 0.18)
+        decorate(m, 'slabs', (s) => {
+          s.uniforms.stoneGrit = { value: library.concrete }
+          s.fragmentShader =
+            'uniform sampler2D stoneGrit;\n' +
+            s.fragmentShader.replace(
+              '#include <map_fragment>',
+              `
+            #include <map_fragment>
+            vec3 grit=texture2D(stoneGrit,siteUV*519.).rgb;
+            float age=texture2D(stoneGrit,siteUV*156.).r;
+            diffuseColor.rgb*=clamp(vec3(.49)+grit*.74+age*.65,vec3(.54),vec3(1.38));
+          `,
+            )
+        })
+      }
+      decorate(m, 'bounce', (s) => {
+        Object.assign(s.uniforms, indirect)
+        s.fragmentShader =
+          'uniform sampler2D wide,localSky; uniform vec2 anchor;\n' +
+          s.fragmentShader.replace(
+            'outgoingLight*=1.-mask.r*.87;',
+            `
+          vec2 tileUV=((siteUV-.5)*1280.-anchor)/400.;
+          float weight=1.-smoothstep(.29,.47,max(abs(tileUV.x-.5),abs(tileUV.y-.5)));
+          float fine=texture2D(localSky,tileUV).r;
+          float bounce=mix(texture2D(wide,siteUV).r,fine,weight*step(.001,fine));
+          vec3 indirectColor=mix(vec3(.48,.44,.39),vec3(1.07,1.06,1.03),bounce);
+          outgoingLight*=mix(vec3(1.),indirectColor,daylight);
+          outgoingLight*=1.-mask.r*.75;`,
+          )
+      })
+    }
+    if (m.map === library.shops || o.name === 'Showroom glass') {
+      decorate(m, 'lit-displays', (s) => {
+        s.fragmentShader = s.fragmentShader
+          .replace('(.56-.29*lightLevel)', '(.79-.21*lightLevel)')
+          .replace('(.26+.63*grazing)', '(.16+.62*grazing)')
+          .replace('.15+.49*grazing', '.095+.43*grazing')
+      })
+    }
+    if (o.userData.sky) m.fragmentShader = m.fragmentShader.replace('.15+.38*h', '.38+.46*h')
+    if (o.name === 'Leaf sprays') {
+      decorate(m, 'green', (s) => {
+        s.uniforms.variation = { value: library.leaf }
+        s.fragmentShader =
+          'uniform sampler2D variation;\n' +
+          s.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          float blotch=texture2D(variation,fract(vMapUv*vec2(3.12,4.17))).g;
+          float tip=smoothstep(.03,.49,abs(vMapUv.s-.5));
+          outgoingLight*=vec3(.77,1.,.95)*(.65+.38*tip+.78*blotch);
+          outgoingLight+=diffuseColor.rgb*vec3(.025,.039,.013);
+          #include <opaque_fragment>`,
+          )
+      })
+    }
+    if (m.map === library.water) {
+      decorate(m, 'canal', (s) => {
+        s.uniforms.buildingSky = { value: library.sky }
+        s.fragmentShader =
+          'uniform sampler2D buildingSky;\n' +
+          s.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          vec3 ray=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
+          vec3 clouds=texture2D(buildingSky,vec2(.21+atan(ray.z,ray.x)/6.28318,.515+asin(clamp(ray.y,-1.,1.))/3.14159)+n*.062).rgb;
+          float crest=smoothstep(.07,.49,ray.y+n.y*.18);
+          vec3 bank=mix(vec3(.021,.077,.056),clouds,crest);
+          outgoingLight=mix(outgoingLight,bank*(.23+.77*min(1.,outgoingLight.b*6.)),.49+.14*n.x);
+          #include <opaque_fragment>`,
+          )
+      })
+    }
+  }
+}
+export function contactPass(renderer, scene, camera, profile, map) {
+  relight(scene)
+  const world = stream(scene, map, library)
+  // Continue the ground-level contact pass out onto the beach and water.
+  const draw = contact(renderer, scene, camera, profile, { distance: () => -50 })
+  if (new URLSearchParams(location.search).has('metrics')) window.islandStats = world.stats
+  return () => {
+    world.update(camera)
+    updateBeach(camera.position)
+    for (const { car, model, shape } of parked) {
+      const d = car.position.distanceTo(camera.position)
+      car.visible = d < 142 && d > 2.55
+      if (!car.visible) continue
+      car.geometry = d < 41 ? model : shape
+      car.material = car.geometry.material
+      car.castShadow = d < 39
+    }
+    draw()
+  }
+}
+export function bind(nav, resize, query) {
+  if (!query.has('time')) query.set('time', '16:40')
+  const time = ui.bind(nav, resize, query)
+  const link = ui.$('original')
+  let last = ''
+  return (dt) => {
+    const minute = time(dt)
+    const params = nav.s.place + '|' + Math.floor(minute) + '|' + ui.$('quality').value
+    if (last !== params) {
+      const q = new URLSearchParams({ place: nav.s.place, time: ui.$('time').lastElementChild.textContent })
+      if (ui.$('quality').value === '1.5') q.set('quality', 'high')
+      link.href = './?' + q
+      last = params
+    }
+    return minute
+  }
+}
