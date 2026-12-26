@@ -90,6 +90,7 @@ export function rooms(s) {
      face*=mix(vec3(.56,.79,.88),trim*1.24,edge);
      if(kind==1.||kind==8.||kind==2.||kind==7.){
        vec3 panel=glazing*(.9-.48*y);
+       if(kind==1.||kind==8.)panel=vec3(.035,.158,.173)*(.77+.66*seed)*(1.-.34*y);
        float fabric=smoothstep(.79,.85,x+seed*.53)*step(.22,seed);
        panel=mix(panel,vec3(.53,.51,.465)*(.7+.18*cos(slot.x*127.)),fabric);
        panel=mix(panel,vec3(.62),seam*.62);

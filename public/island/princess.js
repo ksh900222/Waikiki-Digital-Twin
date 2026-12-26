@@ -1,4 +1,3 @@
-import { inscription } from '../finishes.js'
 import { landmarks as base } from '../landmarks.js'
 import { local } from '../avenue.js'
 import { parasol, pad, pillow } from './models.js'
@@ -60,7 +59,7 @@ function furniture(f) {
   const pair = (x, z, a, covered = true) => {
     const g = f.sub(x, z, a)
     if (covered) shade(g.sub(0, -0.82))
-    if ((x === 101.79 && z < -49) || (z === -60.18 && x > 83 && x < 90)) cabana(g)
+    if ((x === 74.23 && covered) || (x === 101.79 && z < -49) || (z === -60.18 && x > 83 && x < 90)) cabana(g)
     for (const side of [-1, 1]) lounger(g.sub(0.58 * side, 0, cos(n * 19) * 0.034), ++n)
     g.solid(disc, 0, 2.778, 0.565, 0.436, 0.048, 0.436, 0xc37539)
     g.pole(0, 2.55, 0.565, 0.055, 0.45, bronze)
@@ -72,7 +71,7 @@ function furniture(f) {
   }
   for (let i = 0; i < 5; i++) pair(80.6 + 3.61 * i, -60.18, 0, i !== 0 && i !== 4)
   for (let i = 0; i < 4; i++) pair(101.79, -55.13 + i * 3.34, -PI / 2, i !== 3)
-  for (let i = 0; i < 3; i++) pair(74.23, -53.89 + i * 3.25, PI / 2, false)
+  for (let i = 0; i < 3; i++) pair(74.23, -53.89 + i * 3.25, PI / 2, i !== 2)
   pair(79.1, -41.1, PI - 0.48)
   pair(90.76, -39.82, PI)
   pair(94.4, -40.9, PI + 0.29)
@@ -84,7 +83,7 @@ function rails(f) {
   f.beam([81.77, 2.302, -50 - end], [81.77, 2.302, -50 + end], 0.021, cream)
   for (let i = -21; i <= 21; i++)
     f.solid('ball', 81.77, 2.31, -50 + (i * end) / 22, 0.104, 0.11, 0.164, i % 2 ? 0xf3f4ef : 0x2065a3)
-  for (const a of [0.13, 2.97, -1.12]) {
+  for (const a of [-0.63, 2.97, -1.91]) {
     const [u, v] = rim(a)
     const g = f.sub(u, v, Math.atan2(-cos(a) * 6.95, -sin(a) * 10.1))
     for (const side of [-1, 1]) {
@@ -123,8 +122,10 @@ function plantBeds(f, map) {
     }
   }
   for (const [x, z, h] of [
-    [73, -43, 12],
-    [71.4, -56.7, 10.4],
+    [71.9, -43, 13.9],
+    [71.4, -56.7, 13.6],
+    [70.9, -50, 15.4],
+    [69.2, -39.3, 12.8],
     [79.3, -62.2, 13.4],
     [98, -61.4, 11],
     [99.5, -42, 12.6],
@@ -246,8 +247,27 @@ function lobby(f) {
     g.solid('ball', 0, 4.965, 1.11, 0.387, 0.36, 0.387, 0xffdb9b)
     g.lamp(0, 4.965, 1.11, 5)
   }
-  f.solid('koa', 1, 6.062, 1.862, 17, 0.887, 0.194, bronze)
-  inscription(f, 'SHERATON PRINCESS KAIULANI', 1, 6.074, 1.968, 11.9, 0.341, 0xffe3ae)
+  // The long white spandrel continues across the shaded ground floor.
+  f.box(0, 6.34, 1.823, 48, 1.21, 0.223, 0xfffdf8)
+  for (let j = -12; j <= 12; j++) f.box(j * 1.92, 6.34, 1.941, 0.026, 1.21, 0.029, 0xcbc6bd)
+  for (let j = -5; j <= 5; j++) {
+    const g = f.sub(j * 4.09, 1.81)
+    g.solid('plaster', 0, 5.49, 1.35, 4.068, 0.082, 2.776, cream, 0.161)
+    g.box(0, 5.23, 2.705, 4.075, 0.169, 0.051, cream)
+    for (const s of [-1, 1]) g.beam([s * 1.97, 4.97, 0.1], [s * 1.97, 5.21, 2.67], 0.035, 0xb9af9e)
+  }
+}
+function towerBase(f) {
+  for (const [y, h, z] of [
+    [6.41, 1.45, 3.55],
+    [10.56, 2.63, 2.92],
+    [14.32, 0.562, 1.27],
+  ]) {
+    f.box(0, y, z, 32.3, h, 0.43, 0xfffdf6)
+    f.box(0, y - h * 0.5, z / 2, 32.3, 0.201, z + 0.38, cream)
+    for (let i = -10; i <= 10; i++) f.box(i * 1.54, y, z + 0.224, 0.041, h, 0.034, 0xd6cebf)
+  }
+  for (let i = -4; i <= 4; i++) f.solid('shell', i * 3.94, 8.24, 1.38, 0.427, 11.96, 0.583, cream)
 }
 function gardens(f, map) {
   for (const [x, z, n] of [
@@ -345,6 +365,7 @@ export function landmarks(work, map) {
   const f = strip(0, 0)
   avenues(work)
   lobby(strip(85, -64.72))
+  towerBase(strip(59.9, -48.19).sub(0, 0, PI / 2))
   gardens(f, map)
   for (const [x, z] of deckLights) {
     f.solid('brass', x, 2.675, z, 0.14, 0.697, 0.14, bronze)

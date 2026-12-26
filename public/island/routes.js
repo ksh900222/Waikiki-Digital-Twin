@@ -4,13 +4,13 @@ import { contains } from '../map.js'
 
 const centre = avenue(88, -50)
 const circuit = Array.from({ length: 97 }, (_, i) => {
-  const a = 0.484 + (i * Math.PI) / 48
+  const a = 0.18 + (i * Math.PI) / 48
   return avenue(88 + 11.84 * Math.cos(a), -50 + 8.29 * Math.sin(a))
 })
 places.splice(
   2,
   0,
-  ['pool', '셰러턴 프린세스 카이울라니 수영장', ...circuit[0], 0, ...avenue(85, -51), 4.06],
+  ['pool', '셰러턴 프린세스 카이울라니 수영장', ...circuit[0], 0, ...avenue(81, -50), 3.82],
   ['pool-view', '셰러턴 객실 쪽 수영장 전망', ...avenue(88, -63.45), 28, ...avenue(88, -45.9), 3.1],
   ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],
 )
