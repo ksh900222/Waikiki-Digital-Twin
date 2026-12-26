@@ -1,3 +1,4 @@
+import { local } from '../avenue.js'
 import { PRINCESS, HYATT, OFFICE, BANDS, SCREEN, SLAB, OUTRIGGER, AINAHAU, ARCADE } from './design.js'
 import * as T from '../three.module.min.js'
 import { env } from '../environment.js'
@@ -227,6 +228,7 @@ export function buildTile(scene, map, assets, rows) {
             const u = x + (t + 1 / 12) * w,
               v = z(t + 1 / 12)
             box(u, y + 0.044, v - 0.19, len, 0.24, 0.487, 0xfaf9f5, a)
+            box(u, y + 0.711, v - 0.031, len, 0.801, 0.024, 0x68afbc, a)
             box(u, y + 1.138, v, len, 0.052, 0.075, 0xefeee9, a)
             box(u, y + 0.27, v, len, 0.04, 0.056, 0xeeeae2, a)
             box(x + t * w, y + 0.69, z(t), 0.038, 0.89, 0.046, 0xfdfbf2)
@@ -458,7 +460,10 @@ export function buildTile(scene, map, assets, rows) {
     seed = (x * 91393 + z * 883043) >>> 0
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
-    if (type === 'shop' && !args[3]) shop(args[0], args[2])
+    if (type === 'shop' && !args[3]) {
+      const [u, v] = local(x, z)
+      if (!(u > 110 && u < 136 && v < -54 && v > -140)) shop(args[0], args[2])
+    }
     if (type === 'sand') sand(...args)
     if (type === 'bank') bank(...args)
     if (type === 'road') road(...args)

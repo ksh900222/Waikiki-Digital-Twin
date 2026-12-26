@@ -20,9 +20,11 @@ async function meshes(path, names) {
   if (pos !== data.byteLength) throw Error('Blender mesh layout')
   return result
 }
-export const [[gore, pad, pillow, ceramic], [parasol]] = await Promise.all([
+export const [[gore, pad, pillow, ceramic], [hull, board, basalt], [parasol], [carving]] = await Promise.all([
   meshes('furniture', ['Beach canopy', 'Lounger cushion', 'Headrest', 'Stoneware']),
+  meshes('marine', ['Twin hull', 'Longboard', 'Basalt']),
   meshes('parasol', ['Pool parasol']),
+  meshes('carving', ['Courtyard figure']),
 ])
 const cloth = new T.MeshLambertMaterial({ side: T.DoubleSide })
 cloth.onBeforeCompile = (s) => {
@@ -44,3 +46,32 @@ cloth.onBeforeCompile = (s) => {
 for (const g of [gore, pad, pillow, parasol]) {
   g.material = cloth
 }
+
+board.material = new T.MeshStandardMaterial({ roughness: 0.26 })
+board.material.onBeforeCompile = (s) => {
+  s.vertexShader =
+    'varying vec2 deck;\n' +
+    s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ndeck=position.xy;')
+  s.fragmentShader =
+    'varying vec2 deck;\n' +
+    s.fragmentShader.replace(
+      '#include <color_fragment>',
+      `
+    #include <color_fragment>
+    if(abs(deck.x)<.016)diffuseColor.rgb=vec3(.65,.43,.27);
+    if(abs(deck.x)>.396 || abs(deck.y+.253)<.023 || abs(deck.y+.292)<.006)diffuseColor.rgb=vec3(.95,.913,.846);
+    if(abs(deck.x)<.161 && deck.y<-.341)diffuseColor.rgb*=.13;
+  `,
+    )
+}
+const stone = basalt.attributes.position
+const uv = new T.BufferAttribute(new Float32Array(stone.count * 2), 2)
+for (let i = 0; i < stone.count; i++)
+  uv.setXY(i, stone.getX(i) - 0.58 * stone.getY(i), stone.getZ(i) + 0.84 * stone.getY(i))
+basalt.setAttribute('uv', uv)
+
+const timber = carving.attributes.position
+const grain = new T.BufferAttribute(new Float32Array(timber.count * 2), 2)
+for (let i = 0; i < timber.count; i++)
+  grain.setXY(i, timber.getY(i) * 0.72, timber.getX(i) + 0.5 * timber.getZ(i))
+carving.setAttribute('uv', grain)

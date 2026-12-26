@@ -6,15 +6,21 @@
 
 ## 해변에서 운하까지
 
+[카이 프레시에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=passage&time=13:20&auto=1&quality=high) · [정원 입구](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=tiki&time=13:20) · [차량 진입로](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arrival&time=13:20) · [수영장에서 쿠히오 해변까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=to-sea&time=13:20&auto=1) · [파도와 모래](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=13:20)
+
+하단의 **속도** 버튼이나 **R** 키로 이동 속도를 1배, 2배, 4배, 8배 순으로 바꿉니다. Shift를 누르는 동안 최대 8배까지 가속합니다. 속도 조절은 직접 걷기, 수영, 비행과 자동 투어에 적용됩니다. 수영장부터 약 218m를 걷는 코스는 시뮬레이터용으로 설정한 경로입니다.
+
+[호텔과 상가의 위성 영상](https://earth.google.com/web/@21.2772167,-157.8259785,0a,236d,35y,0h,0t,0r), [호텔 입구와 수영장 보행 영상](https://www.youtube.com/watch?v=DPV5Tx5hfbw&t=17s), [현관 사진](https://milestomemories.com/review-sheraton-princess-kaiulani/), [모아나 앞 해변 영상](https://www.youtube.com/watch?v=DPV5Tx5hfbw&t=986s)을 대조했습니다. 촬영 시점은 서로 다릅니다. 목각상과 난간, 상점 진열, 서핑보드 보관 위치, 객실 마감은 장면에 맞춰 재구성했습니다. 바다는 해안선으로부터의 거리에 따라 물결, 포말, 모래와 빛의 산란을 표현하며 실제 조석 자료를 사용하지 않습니다. 선체, 보드, 바위, 목각상은 Blender에서 `tools/island_furniture.py`로 생성합니다.
+
 [새 웹 버전 열기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html) · [하얏트](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arcade) · [해변 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=beach&auto=1) · [쿠히오 거리 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kuhio-ave&auto=1) · [알라와이 운하 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=canal&auto=1)
 
 [수영장 수직 항공뷰](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-plan&quality=high&time=12:20) · [셰러턴 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&quality=high&time=12:20) · [상가에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=princess&quality=high&time=12:20&auto=1) · [객실 쪽 전망](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-view&quality=high&time=12:20)
 
 [코나 커피와 호놀룰루 쿠키](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kona) · [에비노미 안뜰](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=ebinomi) · [레이로우](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=laylow) · [와이키키 비즈니스 플라자](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=business) · [서클 호텔](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=circle)
 
-칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 열 곳의 새 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
+칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 43개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 50개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
@@ -31,7 +37,7 @@
 
 ### 새 버전 검증과 재생성
 
-저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 43개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 50개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
 
 생성 자산이 포함되어 있어 실행에는 Blender가 필요하지 않습니다. 지형을 변경하거나 메시를 재생성할 때는 Mac용 Blender 5.2에서 다음을 실행합니다.
 

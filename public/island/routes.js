@@ -1,7 +1,7 @@
 import { destinations } from './stops.js'
 import { avenue } from '../avenue.js'
 import { controller as original, places } from '../navigation.js'
-import { contains } from '../map.js'
+import { contains, toWorld } from '../map.js'
 
 import { centre, rim, poolPoint } from './pool.js'
 const circuit = Array.from({ length: 97 }, (_, i) => {
@@ -20,13 +20,49 @@ places.splice(
 // Sidewalk centre samples, in the same local metres as the base OSM map.
 const walks = {
   pool: circuit,
+  tiki: [avenue(84.6, -33.6), avenue(84.45, -37.3), ...circuit.slice(25, 96), ...circuit.slice(0, 26)],
+  garden: [avenue(98.25, -40.42), ...circuit.slice(9, 96), ...circuit.slice(0, 10)],
+  arrival: [
+    [133.4, -44.2],
+    [132.8, -50.2],
+    [127.25, -50.7],
+    [119.61, -50.65],
+    [119.62, -53.88],
+  ].map((p) => avenue(...p)),
+  passage: [
+    [84.38, -11.95],
+    [84.5, -17],
+    [84.56, -30],
+    [84.4, -37],
+    [84, -42.4],
+  ].map((p) => avenue(...p)),
+  'to-sea': [
+    [84.45, -39.3],
+    [84.5, -31],
+    [84.5, -16],
+    [84.7, -11],
+    [86, -6],
+    [86, 6],
+    [86, 10.9],
+    [106, 11.12],
+    [132, 11.3],
+    [158, 12.7],
+    [182, 14.3],
+    [188, 15.5],
+    [188, 26],
+    [188, 46],
+    [187.32, 64],
+    [186.8, 68.43],
+    [183, 73],
+    [181, 80],
+  ].map((p) => avenue(...p)),
   princess: [
     [53, -11.21],
     [78, -11.8],
     [81.64, -12.36],
     [83.9, -13.9],
     [84.53, -16.5],
-    [84.65, -31],
+    [84.12, -31],
     [84.3, -37],
     [84, -42.43],
   ].map((p) => avenue(...p)),
@@ -79,7 +115,7 @@ function guide(stops, map) {
         const change = Math.abs(last.shift - j)
         if (change > 2) continue
         const penalty = last.cost + change ** 2 * 2 + j * j * 0.03 + (margin ? 9 : 0)
-        if (penalty < cost) {
+        if (penalty < cost && (!margin || !map.blocked((u + last.x) * 0.5, (v + last.z) * 0.5))) {
           best = last
           cost = penalty
         }
@@ -101,9 +137,17 @@ function guide(stops, map) {
 export function controller(map, update) {
   const nav = original(map, update),
     s = nav.s
-  // Resolve both obstacle-aware paths during loading. Nothing expensive
-  // runs in the first animated frame or when a walk is resumed.
-  const routes = Object.fromEntries(Object.entries(walks).map(([id, via]) => [id, guide(via, map)]))
+  // Follow the local shoreline from each beach stop without resetting the
+  // visitor to the starting point of the main beach tour.
+  const strand = (u, offset) =>
+    Array.from({ length: 65 }, (_, i) => toWorld(u + i * 1.95, map.beach(u + i * 1.95) + offset))
+  // Keep routes local because the shoreline and collisions belong to this map.
+  const routes = Object.fromEntries(
+    Object.entries({ ...walks, surf: strand(76, -5.6), wash: strand(73, -2.4) }).map(([id, via]) => [
+      id,
+      guide(via, map),
+    ]),
+  )
   const stop = nav.stop,
     tour = nav.tour,
     tick = nav.tick
@@ -111,7 +155,7 @@ export function controller(map, update) {
     dist = 0,
     index = 0
   nav.tour = () => {
-    if (s.tour || s.air || !walks[s.place]) return tour()
+    if (s.tour || s.air || !routes[s.place]) return tour()
     const path = routes[s.place]
     if (path.length < 2) return
     let nearest = 0,
@@ -130,18 +174,28 @@ export function controller(map, update) {
     s.tour = true
     update(s)
   }
+  s.pace = 1
+  nav.cyclePace = () => (s.pace = s.pace === 8 ? 1 : s.pace * 2)
+  // Integrate translations in short steps so a slow frame at 8x cannot
+  // tunnel through the railings. Turning and the sun use real time.
   nav.tick = (dt) => {
+    const boost = s.keys.has('ShiftLeft') || s.keys.has('ShiftRight') ? 3 : 1
+    const speed = Math.min(8, s.pace * boost)
+    const steps = s.air ? 1 : Math.max(1, Math.ceil((dt * speed * 3.45) / 0.085))
+    for (let i = 0; i < steps; i++) advance(dt / steps, speed)
+  }
+  function advance(dt, speed) {
     if (!active || !s.tour) {
       active = null
-      return tick(dt)
+      return tick(dt, s.tour ? speed : s.pace)
     }
     if (s.joy.some(Boolean) || [...s.keys].some((k) => /^Key[WASD]|^Arrow/.test(k))) {
       stop()
       active = null
-      return tick(dt)
+      return tick(dt, s.pace)
     }
     const end = active.at(-1).d
-    dist = Math.min(end, dist + dt * 1.85)
+    dist = Math.min(end, dist + dt * 1.85 * speed)
     while (index < active.length - 2 && dist > active[index + 1].d) index++
     const p = active[index],
       q = active[index + 1],
@@ -150,10 +204,28 @@ export function controller(map, update) {
       back = active[Math.max(0, index - 20)]
     s.x = p.x + (q.x - p.x) * f
     s.z = p.z + (q.z - p.z) * f
-    s.y = 3.85
-    if (s.place === 'pool') {
+    s.y = s.place === 'to-sea' ? map.floor(s.x, s.z) + 1.76 : 3.85
+    if (s.place === 'surf' || s.place === 'wash') {
+      s.y = map.floor(s.x, s.z) + 1.76
+      const glance =
+        s.place === 'wash' ? 1.09 + 0.31 * Math.cos(dist / 11) : 0.196 + 0.21 * Math.sin(dist / 9)
+      s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + glance
+      s.pitch = s.place === 'wash' ? -0.183 - 0.087 * Math.cos(dist / 8) : -0.047
+    } else if (s.place === 'arrival') {
+      const [x, z] = avenue(119.5, -55.94)
+      s.yaw = Math.atan2(x - s.x, s.z - z)
+      s.pitch = 0.182 - (0.219 * dist) / end
+    } else if (s.place === 'pool' || s.place === 'tiki' || s.place === 'garden') {
       s.yaw = Math.atan2(centre[0] - s.x, s.z - centre[1]) - 0.071 + 0.18 * Math.sin(dist / 7)
       s.pitch = 0.018 + 0.061 * Math.sin(dist / 4)
+    } else if (s.place === 'to-sea' || s.place === 'passage') {
+      const t = dist / end
+      const glance =
+        s.place === 'passage'
+          ? 0.18 * Math.sin(dist / 4)
+          : -0.35 * Math.sin(13 * t) * Math.sin(Math.PI * t) + 0.71 * Math.max(0, (t - 0.87) / 0.13)
+      s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + glance
+      s.pitch = s.place === 'passage' ? 0.06 + 0.19 * t : 0.055 + 0.053 * Math.sin(23 * t) - 0.16 * t ** 5
     } else if (s.place === 'princess') {
       s.yaw = Math.atan2(far.x - back.x, back.z - far.z) - 0.38 * Math.max(0, 1 - dist / 22)
       s.pitch = 0.037

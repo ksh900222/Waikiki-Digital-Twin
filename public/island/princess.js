@@ -1,5 +1,7 @@
+import { oceanfront } from './oceanfront.js'
 import { district } from './district.js'
-import { storefront } from './shops.js'
+import { resort } from './resort.js'
+import { interior, storefront } from './shops.js'
 import { landmarks as base } from '../landmarks.js'
 import { local } from '../avenue.js'
 import { parasol, pad, pillow } from './models.js'
@@ -137,12 +139,11 @@ function plantBeds(f, map) {
     [88.4, -33, 9.4],
     [80, -32, 10.9],
     [69, -34, 11.9],
-    [82, -20, 17.6],
+
     [51.3, -12.95, 16.1],
     [63.4, -12.95, 17.2],
     [74.9, -12.95, 15.7],
     [98.8, -12.95, 16.7],
-    [87, -24, 13.6],
   ]) {
     map.streetTrees.push([...f.at(x, z), true, h])
     f.block(x, z, 0.4)
@@ -161,8 +162,7 @@ function plantBeds(f, map) {
     [89, -63, 17],
     [106, -49.1, 12.6, PI / 2],
     [98, -33.31, 17],
-    [81.22, -25, 14, PI / 2],
-    [87.85, -24, 14, PI / 2],
+
     [77.73, -35.7, 5],
     [102, -58.56, 6],
   ])
@@ -238,8 +238,8 @@ function lobby(f) {
     g.solid('glow', -2, 4.325, 1.55, 0.23, 0.46, 0.118, 0xffc980)
     g.block(-2, 1.3, 0.41)
     g.solid('koa', 0, 5.592, 0.84, 3.94, 0.262, 0.178, 0x634327)
-    if (j % 3 !== 1) {
-      g.display(0, 3.937, 0.04, 3.716, 3.15, j % 2 ? 3 : 1)
+    if ((j + 6) % 3 !== 2) {
+      if ((j + 6) % 3 === 0) interior(g, [5, 3, 7, 5][(j + 6) / 3], 2, 3.937, 0.04, 7.71, 3.15)
       for (let i = -1; i <= 1; i++) g.box(i * 0.926, 3.91, 0.14, 0.042, 3.31, 0.081, bronze)
     } else {
       g.solid('koa', 0, 3.99, 0, 3.77, 3.45, 0.207, 0x48271e)
@@ -380,7 +380,9 @@ export function landmarks(work, map) {
   furniture(f)
   rails(work.frame(...centre, bearing))
   plantBeds(f, map)
-  bar(strip(61.87, -49, PI / 2))
+  bar(strip(61.87, -49).sub(0, 0, PI / 2))
+  resort(work, map)
+  oceanfront(work, map)
   const desk = strip(105.3, -38.2, true)
   desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)
   desk.sign(0, 2.918, 0.547, 2.4, 0.38, 'POOL  DESK', '#325152')
@@ -400,7 +402,7 @@ export function landmarks(work, map) {
     [77, -60, 0.4],
     [104, -43, -1],
     [72.6, -40, 2.13],
-    [84.9, -29, 1.15],
+    [82.6, -23, 0.7],
     [65, -50, 2.69],
     [96, -38, 0.43],
   ])

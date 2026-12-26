@@ -153,7 +153,7 @@ export function controller(map, update) {
       s.y = clamp(s.y + d, Math.max(12, map.roof(s.x, s.z) + 5), 660)
     }
   }
-  function tick(dt) {
+  function tick(dt, pace = 1) {
     const k = (name) => Number(s.keys.has(name))
     const move = k('KeyW') - k('KeyS') + s.joy[1],
       strafe = k('KeyD') - k('KeyA') + s.joy[0]
@@ -162,14 +162,14 @@ export function controller(map, update) {
     const rise = k('KeyE') - k('KeyQ')
     if (move || strafe || turn || tilt || rise) stop()
     if (s.tour) {
-      stepTour(dt)
+      stepTour(dt * pace)
       return
     }
     s.yaw += turn * dt * 1.4
     s.pitch = clamp(s.pitch + tilt * dt * 1.14, -1.555, 1.47)
     const speed =
       (s.air ? Math.max(18, s.y * 0.37) : s.swim ? 2.25 : map.distance(s.x, s.z) < -32 ? 1.86 : 3.45) *
-      (k('ShiftLeft') || k('ShiftRight') ? 3 : 1)
+      Math.min(8, pace * (k('ShiftLeft') || k('ShiftRight') ? 3 : 1))
     if (rise) elevate(dt * rise * speed)
     if (!(move || strafe)) return
     const d = (dt * speed) / Math.max(1, Math.hypot(move, strafe))

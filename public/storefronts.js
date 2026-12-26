@@ -15,7 +15,9 @@ export function workshop(scene, map, kit, assets, profile) {
     wood = new Batch()
   const atlas = document.createElement('canvas')
   const scale = profile.name === 'phone' ? 0.5 : 1
-  atlas.width = 2048 * scale
+  const columns = assets.signColumns || 6,
+    atlasWidth = columns * 340 + 8
+  atlas.width = atlasWidth * scale
   atlas.height = 4096 * scale
   const ctx = atlas.getContext('2d')
   ctx.scale(scale, scale)
@@ -27,8 +29,8 @@ export function workshop(scene, map, kit, assets, profile) {
     const i = labels.size
     const h = 60,
       w = 340,
-      left = (i % 6) * 340,
-      top = Math.floor(i / 6) * 60
+      left = (i % columns) * w,
+      top = Math.floor(i / columns) * h
     if (top + h > 4096) throw Error('Sign atlas exhausted')
     ctx.fillStyle = bg
     ctx.fillRect(left, top, w, h)
@@ -41,7 +43,7 @@ export function workshop(scene, map, kit, assets, profile) {
     ctx.shadowOffsetY = scale * 2
     ctx.fillText(text, left + w / 2, top + h * 0.545, w * 0.91)
     ctx.shadowBlur = ctx.shadowOffsetY = 0
-    const rect = [(left + 2) / 2048, 1 - (top + h - 2) / 4096, (w - 4) / 2048, (h - 4) / 4096]
+    const rect = [(left + 2) / atlasWidth, 1 - (top + h - 2) / 4096, (w - 4) / atlasWidth, (h - 4) / 4096]
     labels.set(key, rect)
     return rect
   }

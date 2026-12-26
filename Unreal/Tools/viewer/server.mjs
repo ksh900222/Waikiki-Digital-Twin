@@ -1,8 +1,8 @@
-// Only serve the generated scene and its explicitly listed dependencies.
+// Only serve the generated scene, its dependencies and the Pages public tree.
 import { createServer } from 'node:http'
-import { createReadStream, readFileSync, statSync } from 'node:fs'
+import { createReadStream, readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { extname, resolve } from 'node:path'
+import { extname, resolve, relative } from 'node:path'
 const dir = fileURLToPath(new URL('.', import.meta.url))
 const project = resolve(dir, '../..'),
   art = resolve(project, 'SourceArt/Generated'),
@@ -21,7 +21,16 @@ add('walk.json', resolve(art, 'walk.json'))
 for (const { name } of manifest.assets) add(name + '.wkm', resolve(art, 'Blocks', name + '.wkm'))
 for (const [key, name] of Object.entries(manifest.textures))
   add('texture/' + key, name ? resolve(pub, 'assets', name) : resolve(art, key + '.png'))
+// Mount the same static public tree as Pages. Never follow links or serve previews.
+add('tour/', resolve(pub, 'index.html'))
+for (const f of readdirSync(pub, { recursive: true, withFileTypes: true })) {
+  if (!f.isFile()) continue
+  const path = resolve(f.parentPath, f.name)
+  const key = relative(pub, path)
+  if (!key.split('/').some((part) => part.startsWith('.'))) add('tour/' + key, path)
+}
 const types = {
+  '.css': 'text/css',
   '.json': 'application/json',
   '.js': 'text/javascript',
   '.html': 'text/html; charset=utf-8',

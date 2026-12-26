@@ -1,3 +1,4 @@
+import { board } from './models.js'
 import { PI } from '../geometry.js'
 import * as T from '../three.module.min.js'
 const white = 0xfff6e9,
@@ -30,7 +31,7 @@ function stock(f, w, type) {
       for (let k = -1; k <= 1; k++) {
         const x = size * 0.302 * k
         if (type === 'surf') {
-          g.solid('ball', x, 3.63, 0, 0.508, 2.54, 0.129, goods[4 + k], -0.077, 0.063 * k)
+          g.solid(board, x, 3.63, 0, 0.508, 2.54, 0.129, goods[4 + k], -0.077, 0.063 * k)
           g.box(x, 3.63, 0.059, 0.035, 2.28, 0.018, white, -0.077, 0.063 * k)
         } else {
           g.pole(x, 2.875, 0, 0.033, 1.25, metal)
@@ -154,6 +155,7 @@ function roof(g, w, d) {
     const side = g.sub(s * w * 0.5, 0, (s * PI) / 2)
     for (let i = 0; i < 26; i++)
       side.solid('koa', 0, 6.27 + i * 0.149, 0, face * 2 * (1 - i / 26), 0.156, 0.176, wood)
+    if ((w === 56 && s === 1) || (w === 28 && s === -1)) continue
     for (let i = 0; i < 3; i++)
       side.display(((i - 1) * d) / 3, 4, 0.037, d / 3 - 0.13, 3.36, s > 0 ? i : 5 - i)
   }

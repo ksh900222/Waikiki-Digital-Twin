@@ -45,6 +45,15 @@ try {
   console.log(info)
   assert.equal(info.width, 1920)
   assert.equal(info.height, 1080)
+  // Exercise keyboard and pointer input and time an entire fast resort tour.
+  const pace = p.locator('#pace')
+  assert.match(await pace.textContent(), /1×/)
+  await pace.click()
+  assert.match(await pace.textContent(), /2×/)
+  await p.keyboard.press('r')
+  assert.match(await pace.textContent(), /4×/)
+  await p.keyboard.press('r')
+  assert.match(await pace.textContent(), /8×/)
   const runs = [],
     checks = []
   const visit = async (key) => {
@@ -58,6 +67,12 @@ try {
       [key, comparison(key)],
     )
   }
+  await visit('passage')
+  await p.locator('#tour').click()
+  await p.waitForSelector('#tour[aria-pressed="false"]', { timeout: 15000 })
+  await pace.click()
+  assert.match(await pace.textContent(), /1×/)
+  await visit('block')
   if (process.argv.includes('--measure')) {
     for (const [key, seconds] of [
       ['block', 70],

@@ -55,6 +55,28 @@
     button:hover {
       background: #ffffff32;
     }
+    a {
+      position: absolute;
+      right: 20px;
+      top: 16px;
+      padding: 11px 16px;
+      border-radius: 26px;
+      background: #08252cdc;
+      color: inherit;
+      text-decoration: none;
+    }
+    @media (max-width: 580px) {
+      nav {
+        width: 94%;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      a {
+        top: 96px;
+        right: 12px;
+        font-size: 13px;
+      }
+    }
     #tour {
       background: #ffdc8d;
       color: #17383c;
@@ -89,7 +111,9 @@
     >
   </header>
   <div id="status">거리 준비 중</div>
+  <a href="/tour/island.html?place=passage&amp;time=13:20">셰러턴 · 해변 ↗</a>
   <nav hidden>
+    <button id="pace" title="속도 변경 R · 가속 Shift">속도 1×</button>
     <button id="tour">자동 산책</button><button id="begin">처음</button><button id="market">마켓</button
     ><button id="hotel">아웃리거</button><button id="full">전체 화면</button>
   </nav>

@@ -2,7 +2,7 @@ import * as T from './three.module.min.js'
 
 // Recover local curvature from depth. Opposite samples cancel on a plane, even
 // at a grazing angle. Falloff in metres prevents halos from the distant skyline.
-export function contactPass(renderer, scene, camera, profile, map) {
+export function contactPass(renderer, scene, camera, profile, map, radius = 1.45) {
   const direct = () => renderer.render(scene, camera)
   if (profile.name !== 'desktop') return direct
   const size = new T.Vector2()
@@ -45,7 +45,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
           vec2 dir=vec2(.866,.5);
           mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
           for(int i=0;i<18;i++){
-            float r=.027+1.45*pow((float(i)+.5)/18.,2.);
+            float r=.027+${radius.toFixed(2)}*pow((float(i)+.5)/18.,2.);
             vec2 delta=dir*clamp(r*focal/z,1.2,86.)/viewport;
             float a=z-depth(tc+delta), b=z-depth(tc-delta);
             occ+=max(0.,horizon(a,r)+horizon(b,r)-.073);

@@ -143,3 +143,113 @@ with out.with_name("parasol.bin").open("wb") as stream:
 with out.open("wb") as stream:
     for ob in [canopy(), pillow(0.68, 0.082, 1.49), pillow(0.56, 0.12, 0.211), pot()]:
         export(stream, ob)
+
+
+def loft(name, section, rows=36, cols=20):
+    """Closed transverse sections swept along the hull or surfboard."""
+    vs = [section(i / rows, 2*pi*j/cols) for i in range(rows+1) for j in range(cols)]
+    fs = [tuple(reversed(range(cols))), tuple(range(rows*cols, (rows+1)*cols))]
+    for i in range(rows):
+        for j in range(cols):
+            a, b = i*cols+j, i*cols+(j+1)%cols
+            fs.append((a, b, b+cols, a+cols))
+    ob = object_from(name, vs, fs)
+    for face in list(ob.data.polygons)[2:]:
+        face.use_smooth = True
+    return ob
+
+
+def hull(t, a):
+    # Shallow transom, tapered bow, rising gunwales and a rounded keel.
+    deck = .95 + .31*t**4
+    beam = .54*(.74+.38*sin(pi*t)-.70*t**3)
+    z = sin(a)
+    return (11.8*(t-.5)+.31*t*z, beam*cos(a)*(1+.24*z),
+            deck - (.74-.26*t**6)*(1-z))
+
+
+def longboard(t, a):
+    # Longitudinal axis maps to Y in the viewer. Upswept nose and a pinched tail.
+    beam = .5*(.004+sin(pi*t)**.72)**.51*(.96+.18*(t-.5))
+    return beam*cos(a), .36*beam*sin(a)+.54*t**7+.19*(1-t)**6, t-.5
+
+
+def basalt():
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3, radius=.49)
+    ob = bpy.context.object
+    for v in ob.data.vertices:
+        x, y, z = v.co
+        v.co *= 1 + .13*sin(11*x+6*y)*cos(8*z-4*y) + .07*sin(23*y+18*z+31*x)
+        v.co.z = min(.37+.09*x-.18*y, v.co.z)
+        v.co.y += .21*x
+    for face in ob.data.polygons:
+        face.use_smooth = True
+    return ob
+
+
+with out.with_name("marine.bin").open("wb") as stream:
+    for shape in [loft("Hulls", hull), loft("Rocker", longboard), basalt()]:
+        export(stream, shape)
+
+
+def carving():
+    """Carved timber figure beside the pool path, facing the +Z visitor."""
+    vs, fs = [], []
+
+    def spindle(rings, count=24):
+        start = len(vs)
+        for row, (x, z, h, w, d) in enumerate(rings):
+            for i in range(count):
+                a = 2*pi*i/count
+                vs.append((x+w*cos(a), -z+d*sin(a), h))
+                if row:
+                    j = start + (row-1)*count
+                    u, v = j+i, j+(i+1)%count
+                    fs.append((u, v, v+count, u+count))
+        j = len(vs)-count
+        fs.extend([tuple(reversed(range(start, start+count))), tuple(range(j, j+count))])
+
+    def relief(x, z, h, w, d, height, lean=0):
+        spindle([(x+lean*sin(a), z, h+height*sin(a), w*cos(a), d*cos(a))
+                 for a in [(i-5)*.305 for i in range(11)]], 14)
+
+    spindle([(0,0,h,r,d) for h,r,d in [
+        (0,.39,.313),(.07,.385,.311),(.095,.345,.296),(.125,.33,.28),
+        (.35,.134,.123),(.634,.18,.158),(.77,.188,.169),(.836,.167,.167),
+        (1.04,.198,.185),(1.169,.24,.197),(1.21,.243,.202),(1.28,.143,.132),
+        (1.353,.172,.16),(1.411,.231,.199),(1.547,.282,.246),
+        (1.695,.322,.241),(1.794,.307,.211),(1.84,.23,.182)]])
+    spindle([(0,-.132,h,r,d) for h,r,d in [
+        (.667,.176,.117),(1.36,.287,.18),(1.73,.359,.259),
+        (1.926,.343,.242),(2.096,.367,.194),(2.166,.341,.144)]])
+    for side in [-1,1]:
+        spindle([(side*x,z,h,r,d) for x,z,h,r,d in [
+            (.17,.079,.123,.131,.192),(.174,.058,.198,.093,.148),(.18,.11,.348,.112,.133),
+            (.17,.169,.476,.125,.145),(.152,.141,.552,.13,.156),(.118,0,.724,.113,.149)]])
+        spindle([(side*x,z,h,r,d) for x,z,h,r,d in [
+            (.235,.099,.67,.058,.066),(.239,.077,.745,.082,.094),(.267,-.013,.83,.077,.09),
+            (.283,-.05,.951,.064,.086),(.255,-.016,1.122,.081,.1),(.191,.009,1.209,.073,.088)]])
+        for i in range(4):
+            relief(side*(.077+i*.052),.238,.138,.026,.062,.039)
+            relief(side*(.191+i*.03),.166,.727,.016,.033,.047)
+        relief(side*.104,.173,1.112,.109,.077,.072)
+        relief(side*.156,.195,1.714,.078,.056,.039,side*.042)
+        relief(side*.155,.208,1.793,.094,.082,.071,side*.139)
+        for i in range(8):
+            relief(side*(.042+i*.044),.144-.002*i*i,1.92-.003*i*i,.031,.046,.147,side*(.008+i*.008))
+        for i in range(12):
+            relief(side*.308,-.029,1.349+i*.058,.045,.139,.032)
+    for i in range(-7,8):
+        for side in [-1,1]:
+            relief(i*.032,.251-.00137*i*i,1.506+.00139*i*i+side*(.058-.00079*i*i),.026,.044,.033)
+    relief(0,.197,1.436,.217,.114,.073)
+    relief(0,.26,1.653,.071,.107,.089)
+    relief(0,.245,1.723,.044,.058,.124)
+    ob = object_from('Poolside carving', vs, fs)
+    for face in ob.data.polygons:
+        face.use_smooth = len(face.vertices) == 4
+    return ob
+
+
+with out.with_name("carving.bin").open("wb") as stream:
+    export(stream, carving())

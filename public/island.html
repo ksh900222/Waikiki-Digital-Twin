@@ -8,6 +8,18 @@
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="style.css" />
     <style>
+      #pace b {
+        font-variant-numeric: tabular-nums;
+        color: var(--gold);
+      }
+      #pace.fast {
+        background: #195964;
+      }
+      @media (min-width: 566px) and (max-width: 720px) {
+        nav button {
+          padding: 0 8px;
+        }
+      }
       #original {
         display: flex;
         align-items: center;
@@ -33,12 +45,13 @@
       }
     </style>
     <!-- Only imports made by the original bootstrap are decorated. The old URL
-     still uses the unchanged base modules, styles, controls and assets. -->
+     keeps its base scene, appearance and controls. -->
     <script type="importmap">
       {
         "scopes": {
           "./streets.js": { "./landmarks.js": "./island/princess.js" },
           "./main.js": {
+            "./shore.js": "./island/surf.js",
             "./navigation.js": "./island/routes.js",
             "./city.js": "./island/app.js",
             "./beach.js": "./island/app.js",

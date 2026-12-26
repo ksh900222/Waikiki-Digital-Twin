@@ -54,6 +54,8 @@ test('Occlusion excludes objects behind complete walls and preserves silhouettes
 for (const [file, total] of [
   ['furniture', 4],
   ['parasol', 1],
+  ['marine', 3],
+  ['carving', 1],
 ])
   test(file + ' Blender meshes are complete with unit normals', () => {
     const data = read('island/' + file + '.bin')
@@ -93,6 +95,13 @@ test('Princess waterline matches the elongated NW-SE outline and the shallow-end
 })
 for (const [key, minLength] of [
   ['pool', 60],
+  ['passage', 29],
+  ['garden', 58],
+  ['tiki', 63],
+  ['arrival', 17],
+  ['surf', 120],
+  ['wash', 120],
+  ['to-sea', 212],
   ['princess', 49],
   ['canal', 520],
   ['kuhio-ave', 311],
@@ -141,4 +150,50 @@ test('District stops have clear ground and usable original tour destinations', a
       id,
     )
   }
+})
+
+test('Speed control accelerates travel, preserves yaw rate and stops at a thin obstacle', () => {
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  const nav = controller(map, () => {})
+  const { s } = nav
+  nav.go('passage')
+  assert.deepEqual(
+    Array.from({ length: 4 }, () => nav.cyclePace()),
+    [2, 4, 8, 1],
+  )
+  const { x, z } = s
+  const walk = () => {
+    nav.go('passage')
+    s.keys.add('KeyW')
+    nav.tick(0.12)
+    return Math.hypot(s.x - x, s.z - z)
+  }
+  const distance = walk()
+  for (let i = 0; i < 3; i++) nav.cyclePace()
+  assert.ok(Math.abs(walk() - 8 * distance) < 0.001)
+  s.keys.add('ShiftLeft')
+  assert.ok(Math.abs(walk() - 8 * distance) < 0.001)
+  s.keys.clear()
+  s.keys.add('ArrowRight')
+  const yaw = s.yaw
+  nav.tick(0.12)
+  assert.ok(Math.abs(s.yaw - yaw - 0.168) < 1e-5)
+  nav.go('passage')
+  map.blocked = (u) => u > x + 0.51 && u < x + 0.63
+  s.keys.clear()
+  s.keys.add('KeyW')
+  s.yaw = Math.PI / 2
+  for (let i = 0; i < 10; i++) nav.tick(0.12)
+  assert.ok(s.x > x + 0.38 && s.x <= x + 0.51)
+})
+
+test('The 8x resort walk reaches the swash in under 16 seconds and stops on dry sand', () => {
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  const nav = controller(map, () => {})
+  nav.go('to-sea')
+  nav.s.pace = 8
+  nav.tour()
+  for (let i = 0; i < 160 && nav.s.tour; i++) nav.tick(0.1)
+  const { x, z, tour } = nav.s
+  assert.ok(!tour && map.distance(x, z) > -6 && map.distance(x, z) < 0)
 })

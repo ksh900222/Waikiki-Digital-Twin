@@ -3,18 +3,33 @@ import { avenue, center, angle } from './avenue.js'
 // Small groups along the wet sand and in the surf. Each loft joins elliptical
 // sections of a garment or limb. Keep the tour line and swimming lane clear.
 import { Batch, rand, pick, PI, sin, cos } from './geometry.js'
-import { toWorld } from './map.js'
+import { along, toWorld } from './map.js'
 import { env } from './environment.js'
 
-export function visitors(scene, map, profile, people, texture) {
+export function visitors(scene, map, profile, people, texture, detailedBeach = false) {
   const detailed = pedestrians(people, texture)
   const range = profile.name === 'phone' ? 12 : profile.name === 'ipad' ? 17 : 32
+  const strand = []
   const shore = new Batch(),
     water = new Batch()
   const colors = [0x193750, 0xe8e5dc, 0xffb736, 0x317794, 0x145857, 0xd65847, 0x83aca7, 0xf0825a, 0x19333d]
   const n = profile.name === 'phone' ? 5 : 7
   let street = new Batch()
   function person(x, z, heading, floating, town = false) {
+    if (detailedBeach && !town) {
+      const id = strand.length
+      const stride = floating || id % 3 === 0 ? 0 : id % 2 === 0 ? 1 : -1
+      const body = detailed(id, stride !== 0)
+      body.clear() // the contact plane is horizontal, the beach is pitched
+      const height = body.geometry.boundingBox.max.y
+      body.scale.setScalar((1.692 + 0.073 * sin(id * 7.62)) / height)
+      body.position.set(x, floating ? -1.397 : map.floor(x, z) - 0.026, z)
+      if (!floating && !stride) map.lighting.shade(x, z, 0.87, 0.48)
+      body.rotation.y = heading
+      strand.push({ body, floating, stride, start: along(x, z), inset: 2.2 + (id % 4) * 0.81 })
+      scene.add(body)
+      return
+    }
     const batch = town ? street : floating ? water : shore
     const y = town ? 2.238 : floating ? -0.99 - rand() * 0.24 : map.floor(x, z) - 0.035
     const size = 0.92 + rand() * 0.16
@@ -196,20 +211,51 @@ export function visitors(scene, map, profile, people, texture) {
     scene.add(close)
     walkers.push({ walker, close, start: j * 16.87, side: j % 2 ? 1 : -1 })
   }
-  const still = shore.add(scene),
-    bobbing = water.add(scene, {}, false)
-  for (const mesh of [still, bobbing]) mesh.userData.skipMirror = true
-  bobbing.material.onBeforeCompile = (s) => {
-    s.uniforms.seconds = env.clock
-    s.vertexShader =
-      'uniform float seconds;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
+  function lowDetail() {
+    const still = shore.add(scene),
+      bobbing = water.add(scene, {}, false)
+    for (const mesh of [still, bobbing]) mesh.userData.skipMirror = true
+    bobbing.material.onBeforeCompile = (s) => {
+      s.uniforms.seconds = env.clock
+      s.vertexShader =
+        'uniform float seconds;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
       #include <begin_vertex>
       transformed.y+=.08*sin(seconds*1.65+position.z*.34)+.056*sin(seconds*1.32+position.x*.14);`,
-      )
+        )
+    }
+    return () => {
+      still.visible = bobbing.visible = env.light.value > 0.52
+    }
   }
+  const updateBeach = !detailedBeach
+    ? lowDetail()
+    : (camera) => {
+        for (const { body, floating, stride, start, inset } of strand) {
+          if (stride) {
+            const u = ((((start + 185 + stride * env.clock.value * 1.22) % 412) + 412) % 412) - 185
+            const [x, z] = toWorld(u, map.beach(u) - inset)
+            body.position.set(x, map.floor(x, z) - 0.067, z)
+            body.rotation.y =
+              Math.atan2(0.8, 0.6) -
+              Math.atan((map.beach(u + 1) - map.beach(u - 1)) * 0.5) +
+              (stride < 0 ? Math.PI : 0)
+          }
+          const d = body.position.distanceTo(camera.position)
+          body.visible = env.light.value > 0.32 && d < (floating ? 125 : 93) && d > 0.74
+          body.castShadow = !floating && d < 39 && profile.name === 'desktop'
+          if (floating && body.visible) {
+            const p = body.position
+            p.y =
+              -1.389 +
+              0.126 * sin(env.clock.value * 1.62 + p.x * 0.24) +
+              0.047 * sin(env.clock.value * 2.19 + p.z * 0.46)
+            body.rotation.z = 0.079 * sin(env.clock.value + p.z)
+          }
+        }
+      }
   return (camera) => {
     for (const group of crowds) group.visible = camera.position.y < 38 && env.light.value > 0.16
     for (const o of shoppers) {
@@ -223,14 +269,15 @@ export function visitors(scene, map, profile, people, texture) {
       const distance = Math.hypot(camera.position.x - x, camera.position.z - z)
       const visible = camera.position.y < 26 && distance < 96 && distance > 0.58 && !map.blocked(x, z)
       close.castShadow = profile.name === 'desktop' && distance < 38
-      close.visible = visible && distance < range && camera.position.y < 13
-      walker.visible = visible && !close.visible
+      close.visible =
+        visible && distance < (detailedBeach ? 65 : range) && camera.position.y < (detailedBeach ? 25 : 13)
+      walker.visible = visible && !close.visible && !detailedBeach
       if (visible) {
         const body = close.visible ? close : walker
         body.position.set(x, close.visible ? 2.238 : 0, z)
         body.rotation.y = angle + (side * PI) / 2 - Math.atan((center(u + 1) - center(u - 1)) / 2)
       }
     }
-    still.visible = bobbing.visible = env.light.value > 0.52
+    updateBeach(camera)
   }
 }

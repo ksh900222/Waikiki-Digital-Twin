@@ -11,10 +11,10 @@ import { visitors as populate } from '../visitors.js'
 import { contactPass as contact } from '../contact.js'
 import { coconut } from '../coconut.js'
 import { texture } from '../geometry.js'
-import { gore, pillow, pad, ceramic } from './models.js'
+import { gore, pillow, pad, ceramic, board, basalt, carving } from './models.js'
 import { indirect, stream } from './tiles.js'
 
-export { sails } from '../beach.js'
+export { sails } from './catamaran.js'
 export { $, minimap, refresh } from '../ui.js'
 const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
 lanai.anisotropy = 8
@@ -23,6 +23,13 @@ const parked = []
 export function roads(scene, map, kit, assets) {
   library = assets
   assets.ceramic = ceramic
+  assets.signColumns = 7
+  carving.material = new T.MeshStandardMaterial({
+    map: assets.wood,
+    normalMap: assets.woodNormal,
+    roughness: 0.43,
+    normalScale: new T.Vector2(0.32, 0.32),
+  })
   city.roads(
     scene,
     map,
@@ -107,6 +114,12 @@ export function vegetation(map, kit, assets, profile) {
   for (const [x, , z] of roots) if (z < -180) map.obstruct(x, z, 0.35)
 }
 export function beach(scene, map, kit, profile) {
+  basalt.material = new T.MeshStandardMaterial({
+    map: library.stone,
+    normalMap: library.stoneNormal,
+    normalScale: new T.Vector2(1.1, 1.1),
+    roughnessMap: library.stoneRough,
+  })
   const beachKit = beachLod(scene)
   const begin = scene.children.length
   const towel = new T.CylinderGeometry(0.085, 0.085, 0.52, 14)
@@ -120,6 +133,15 @@ export function beach(scene, map, kit, profile) {
         if (r !== 0.026) kit.beam(start, end, r, c, g)
       },
       put(g, ...p) {
+        if (g === 'ball' && p[3] === 0.51) {
+          g = board
+          // The Moana boards stand in a rack at the beach lane, not in open sand.
+          if (p[0] > 56 && p[0] < 60) return
+        }
+        if (g === 'orb') {
+          g = basalt
+          p[6] = new T.Color(p[6]).multiplyScalar(2.13)
+        }
         if (g === 'ball' && p[3] === 0.17 && p[4] === 0.19) {
           const [x, y, z, , , , col] = p
           for (let j = 0; j < 12; j++) {
@@ -172,7 +194,7 @@ export function visitors(scene, map, profile, people, tex) {
   // Use the four textured bodies at storefronts throughout the city.
   const list = map.streetPeople
   const crowd = { ...map, streetPeople: list.slice(0, 42), queue: [...map.queue, ...list.slice(42)] }
-  return populate(scene, crowd, profile, people, tex)
+  return populate(scene, crowd, profile, people, tex, true)
 }
 function relight(scene) {
   for (const o of scene.children) {
@@ -263,7 +285,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
   relight(scene)
   const world = stream(scene, map, library)
   // Continue the ground-level contact pass out onto the beach and water.
-  const draw = contact(renderer, scene, camera, profile, { distance: () => -50 })
+  const draw = contact(renderer, scene, camera, profile, { distance: () => -50 }, 0.49)
   if (new URLSearchParams(location.search).has('metrics')) window.islandStats = world.stats
   return () => {
     world.update(camera)
@@ -283,6 +305,33 @@ export function contactPass(renderer, scene, camera, profile, map) {
 export function bind(nav, resize, query) {
   if (!query.has('time')) query.set('time', '16:40')
   const time = ui.bind(nav, resize, query)
+  const pace = document.createElement('button')
+  pace.id = 'pace'
+  pace.title = '이동 속도 변경 (R) · Shift를 누르면 가속'
+  pace.setAttribute('aria-keyshortcuts', 'R')
+  pace.innerHTML = '속도 <b>1×</b>'
+  const change = () => {
+    const n = nav.cyclePace()
+    pace.lastElementChild.textContent = n + '×'
+    pace.classList.toggle('fast', n > 1)
+  }
+  pace.onclick = change
+  ui.$('air').after(pace)
+  window.addEventListener('keydown', (e) => {
+    if (
+      e.code === 'KeyR' &&
+      !e.repeat &&
+      !e.metaKey &&
+      !e.ctrlKey &&
+      !e.altKey &&
+      !e.target.matches?.('input,select,textarea')
+    )
+      change()
+  })
+  const hint = document.createElement('p')
+  hint.textContent =
+    'R 또는 속도 버튼으로 걷기, 수영, 항공뷰와 자동 투어 속도를 1·2·4·8배로 바꿉니다. Shift를 누르면 잠시 가속합니다.'
+  ui.$('controls').append(hint)
   const link = ui.$('original')
   let last = ''
   return (dt) => {

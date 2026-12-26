@@ -178,7 +178,14 @@ async function main() {
       step = 0
       pose(...view)
     }
+  let pace = 1
+  ui('pace').onclick = () => {
+    pace = pace === 8 ? 1 : pace * 2
+    ui('pace').textContent = '속도 ' + pace + '×'
+  }
   window.onkeydown = (e) => {
+    if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) ui('pace').click()
+    if (e.code.startsWith('Shift')) keys.add(e.code)
     if (e.code === 'Space') {
       e.preventDefault()
       start()
@@ -210,8 +217,9 @@ async function main() {
     const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.075)
     last = now
     seconds += dt
+    const speed = Math.min(8, pace * (pressed('ShiftLeft') || pressed('ShiftRight') ? 3 : 1))
     if (auto) {
-      step = Math.min(route.length - 1, step + 15.8 * dt)
+      step = Math.min(route.length - 1, step + 15.8 * dt * speed)
       const i = Math.floor(step),
         [x, z, a, p] = route[i].map((v, j) =>
           T.MathUtils.lerp(v, route[Math.min(i + 1, route.length - 1)][j], step - i),
@@ -224,12 +232,15 @@ async function main() {
       const f = pressed('KeyW') - pressed('KeyS'),
         s = pressed('KeyD') - pressed('KeyA')
       const r = T.MathUtils.degToRad(yaw),
-        v = (Math.min(0.06, dt) * 1.72) / Math.max(1, Math.hypot(f, s)),
+        n = Math.max(1, Math.ceil((dt * 1.72 * speed) / 0.08)),
+        v = (dt * 1.72 * speed) / n / Math.max(1, Math.hypot(f, s)),
         pos = cam.position
-      const x = pos.x + v * (Math.cos(r) * f - Math.sin(r) * s),
-        z = pos.z + v * (Math.sin(r) * f + Math.cos(r) * s)
-      if (clear(x, pos.z)) pos.x = x
-      if (clear(pos.x, z)) pos.z = z
+      for (let i = 0; i < n; i++) {
+        const x = pos.x + v * (Math.cos(r) * f - Math.sin(r) * s),
+          z = pos.z + v * (Math.sin(r) * f + Math.cos(r) * s)
+        if (clear(x, pos.z)) pos.x = x
+        if (clear(pos.x, z)) pos.z = z
+      }
       pos.y = 1.616 - 0.12 * T.MathUtils.clamp((6.99 - Math.abs(pos.z - 0.4)) / 0.35, 0, 1)
     }
     cam.rotation.set(T.MathUtils.degToRad(pitch), -Math.PI / 2 - T.MathUtils.degToRad(yaw), 0, 'YXZ')
