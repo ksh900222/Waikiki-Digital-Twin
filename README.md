@@ -6,7 +6,11 @@
 
 ## 둘러보기
 
-하단의 **위치 이동**에서 14개 시점 중 하나를 고르세요. **자동 투어**를 누르면 현재 모드에 따라 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
+첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 22개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
+
+[마켓 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&auto=1) · [바다 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=center&auto=1) · [모아나 정문](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=portico) · [하얏트 아케이드](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=arcade) · [듀크스 레인](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=dukes) · [쿠히오 거리](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=kuhio-ave)
+
+**자동 투어**를 누르면 현재 위치에 따라 칼라카우아 양쪽 보도, 해안 상공, 물가 또는 바다의 정해진 경로를 따라갑니다. 도심 골목에서는 칼라카우아 산책로로 이동합니다. 직접 조작하면 투어가 끝납니다. 수심이 깊어지면 자동으로 수영을 시작합니다. 미니맵을 누르면 전체 지도가 열립니다.
 
 | 조작 | PC | 터치 화면 |
 | --- | --- | --- |
@@ -34,7 +38,9 @@
 
 ## 표현 범위
 
-- [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 호텔과 상점 실내는 포함하지 않습니다.
+- [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 마켓 입구와 안뜰은 걸어서 통과할 수 있습니다. 쇼윈도 너머의 진열과 실내는 생성 이미지로 연출했으며 실제 매장 내부로 들어가는 기능은 없습니다.
+- Google 어스와 현장 사진을 눈으로 참고해 칼라카우아 주요 건물의 입구와 보도를 모델링했습니다. 원본 영상이나 Google의 3D 데이터는 제공하지 않습니다. 주변 블록의 점포는 지도 지점과 가까운 외벽에 배치했습니다. 실제 점포의 영업 여부, 입점 층, 간판, 차선 수 및 가로 시설물 위치와 다를 수 있습니다.
+- 자동차와 보행자는 주변 분위기를 위한 모형입니다. 신호 주기와 실제 교통 흐름, 차량 충돌은 모사하지 않습니다. 가까운 차량에는 Kenney 모델을, 멀리 있는 차량과 버스에는 간략한 자체 모델을 씁니다. 데스크톱 거리 시점에는 깊이 정보를 이용한 접촉부 그림자를 적용합니다.
 - 해안선과 도로 및 건물 윤곽은 공개 지도에서 가져왔습니다. 건물 높이는 기록된 높이와 층수를 우선 사용하고, 정보가 없는 경우 면적으로 추정했습니다. 해변 경사와 수심, 방파제, 조경, 차량, 건물 외장과 지붕은 단순화했습니다. 해변 이용객과 수영객은 가상의 모형이며 해저의 색 분포도 시각적으로 추정했습니다. 실시간 날씨나 조수는 반영하지 않습니다.
 - 현지 좌표의 원점은 북위 21.277°, 서경 157.827°입니다. X축은 동쪽, Z축은 남쪽이며 단위는 미터입니다. 이동은 주요 건물과 운하 경계에서 제한됩니다. 가구와 식생 등 작은 물체는 통과할 수 있습니다.
 
@@ -48,14 +54,19 @@ npm test
 npm start
 ```
 
-[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 아이패드는 `WK=ipad npm run test:browser`로 확인합니다. `npm run test:devices`는 세 프로필에서 화면 회전 전후의 분류, 자산, 그림자 해상도, 반사 버퍼와 첫 화면의 렌더링 통계를 검사합니다. 브라우저 모사 결과로 실제 기기의 발열이나 프레임 속도를 판단할 수는 없습니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
+[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 아이패드는 `WK=ipad npm run test:browser`로 확인합니다. `npm run test:devices`는 세 프로필에서 화면 회전 전후의 분류, 자산, 그림자 해상도, 반사 버퍼와 전경 렌더링 통계, 보도 양쪽의 투어 경로, 차량 이동 및 마켓 안뜰 진입을 검사합니다. 브라우저 모사 결과로 실제 기기의 발열이나 프레임 속도를 판단할 수는 없습니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
 
 지도 데이터를 갱신할 경우 가상 환경에 numpy, pillow, shapely를 설치한 뒤 `python tools/prepare.py`를 실행합니다. Overpass 질의와 Mapzen 지형 타일 응답은 캐시를 우선 사용합니다. 캐시가 없으면 최신 자료를 받아 결과가 바뀔 수 있습니다.
 
+거리 데이터를 재생성하려면 osmium과 Shapely 2를 설치하고 [하와이 OSM 추출 파일](https://download.geofabrik.de/north-america/us/hawaii.html)을 `previews/hawaii.osm.pbf`로 저장한 후 `python tools/streets.py`를 실행합니다. 차량은 [Carve 자동차 묶음](https://www.getcarve.app/assets/collections/car.zip)을 `previews/kenney.zip`으로 저장한 뒤 `python tools/cars.py`로 다시 생성할 수 있습니다.
+
 ## 데이터와 라이선스
+
+- [거리 데이터](public/assets/streets.json) © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright), ODbL 1.0. 점포, 횡단보도, 가로등, 정류장, 도로와 건물 형상을 가공했습니다.
+- [Kenney Car Kit](https://kenney.nl/assets/car-kit) · [Carve 배포본](https://www.getcarve.app/assets/car-sedan) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 차체 비율과 색상을 조정하고 정점과 재질 정보를 묶어 저장했습니다.
 
 - [지도 데이터](public/assets/waikiki.json) © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright). [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)으로 제공하며, [Overpass API](https://overpass-api.de/) 자료를 로컬 좌표로 변환했습니다.
 - 다이아몬드 헤드 지형은 [USGS 3DEP 1m DEM, HI_NOAAMauiOahu_2020_B20](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/HI_NOAAMauiOahu_2020_B20/TIFF/USGS_1M_4_x62y236_HI_NOAAMauiOahu_2020_B20.tif)에서 추출했습니다. numpy, tifffile, imagecodecs, pyproj를 설치한 후 `python tools/ridge.py`로 다시 생성합니다.
 - 오아후 배경 고도는 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)에서 추출했습니다. United States 3DEP (formerly NED), GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. [출처 안내](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - [Three.js r180 및 waternormals.jpg](https://github.com/mrdoob/three.js/tree/r180)와 [SunCalc](https://github.com/mourner/suncalc)의 라이선스는 각각 [three.LICENSE.txt](public/three.LICENSE.txt)와 [suncalc.LICENSE.txt](public/suncalc.LICENSE.txt)에 있습니다.
-- [Poly Haven CC0](https://polyhaven.com/license) 하늘 및 재질은 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [Qwantani](https://polyhaven.com/a/qwantani_sunset_puresky), [Coast Sand](https://polyhaven.com/a/coast_sand_01), [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), [Gravel Concrete](https://polyhaven.com/a/gravel_concrete_02)를 사용했습니다.
+- [Poly Haven CC0](https://polyhaven.com/license) 하늘 및 재질은 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [Qwantani](https://polyhaven.com/a/qwantani_sunset_puresky), [Coast Sand](https://polyhaven.com/a/coast_sand_01), [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), [Brown Planks](https://polyhaven.com/a/brown_planks_04), [Coral Stone Wall](https://polyhaven.com/a/coral_stone_wall), [Gravel Concrete](https://polyhaven.com/a/gravel_concrete_02)를 사용했습니다.

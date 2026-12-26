@@ -1,0 +1,203 @@
+import * as T from './three.module.min.js'
+import { Batch, cos, sin, PI, rand, pick, texture } from './geometry.js'
+import { env } from './environment.js'
+import { avenue, angle } from './avenue.js'
+
+export function workshop(scene, map, kit, assets, profile) {
+  const glass = new Batch(),
+    signs = new Batch(),
+    stone = new Batch(),
+    wood = new Batch()
+  const atlas = document.createElement('canvas')
+  const scale = profile.name === 'phone' ? 0.5 : 1
+  atlas.width = 2048 * scale
+  atlas.height = 4096 * scale
+  const ctx = atlas.getContext('2d')
+  ctx.scale(scale, scale)
+  const labels = new Map()
+  // Reserve the first row for the curved marquee. Cache repeated street signs.
+  function label(text, bg, fg, font) {
+    const key = [text, bg, fg, font].join('/')
+    if (labels.has(key)) return labels.get(key)
+    const i = labels.size
+    const h = i ? 60 : 144,
+      w = i ? 340 : 2048,
+      x = ((i - 1) % 6) * 340,
+      y = 144 + Math.floor((i - 1) / 6) * 60
+    const left = i ? x : 0,
+      top = i ? y : 0
+    if (top + h > 4096) throw Error('Sign atlas exhausted')
+    ctx.fillStyle = bg
+    ctx.fillRect(left, top, w, h)
+    ctx.fillStyle = fg
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = font.replace('SIZE', i ? '37px' : '97px')
+    ctx.shadowColor = 'rgba(0,0,0,.68)'
+    ctx.shadowBlur = scale * 2.5
+    ctx.shadowOffsetY = scale * 2
+    ctx.fillText(text, left + w / 2, top + h * 0.545, w * 0.91)
+    ctx.shadowBlur = ctx.shadowOffsetY = 0
+    const rect = [(left + 2) / 2048, 1 - (top + h - 2) / 4096, (w - 4) / 2048, (h - 4) / 4096]
+    labels.set(key, rect)
+    return rect
+  }
+  function panel(batch, points, [u, v, w, h]) {
+    const i = batch.p.length / 3
+    for (const [k, a, b] of [
+      [0, 0, 0],
+      [1, 1, 0],
+      [2, 1, 1],
+      [3, 0, 1],
+    ])
+      batch.point(...points[k], 0xffffff, u + a * w, v + b * h)
+    batch.idx.push(i, i + 1, i + 2, i, i + 2, i + 3)
+  }
+  function frame(x, z, a) {
+    const pos = (u, y, v) => [x + u * cos(a) + v * sin(a), y, z - u * sin(a) + v * cos(a)]
+    const at = (u, v) => {
+      const [xx, , zz] = pos(u, 0, v)
+      return [xx, zz]
+    }
+    const solid = (shape, u, y, v, w, h, d, col, tilt = 0, roll = 0, turn = 0, range = 0) =>
+      kit.put(shape, ...pos(u, y, v), w, h, d, col, a + turn, tilt, roll, range)
+    const box = (...args) => solid('box', ...args)
+    const pole = (u, y, v, r, h, col) => solid('pole', u, y, v, r, h, r, col)
+    const beam = (from, to, r, col, shape = 'pole') => kit.beam(pos(...from), pos(...to), r, col, shape)
+    const rect = (u, y, v, w, h) => [
+      pos(u - w / 2, y - h / 2, v),
+      pos(u + w / 2, y - h / 2, v),
+      pos(u + w / 2, y + h / 2, v),
+      pos(u - w / 2, y + h / 2, v),
+    ]
+    function sign(
+      u,
+      y,
+      v,
+      w,
+      h,
+      text,
+      bg = '#223b38',
+      fg = '#fff3da',
+      font = 'bold SIZE Georgia',
+      start = 0,
+      end = 1,
+    ) {
+      const [s, t, du, dv] = label(text, bg, fg, font)
+      panel(signs, rect(u, y, v, w, h), [s + start * du, t, du * (end - start), dv])
+    }
+    function display(u, y, v, w, h, tile) {
+      panel(glass, rect(u, y, v, w, h), [
+        (tile % 2) * 0.5 + 0.004,
+        1 - (1 + Math.floor(tile / 2)) / 3 + 0.006,
+        0.492,
+        0.322,
+      ])
+    }
+    function cladding(u, y, v, w, h, timber = false) {
+      const b = timber ? wood : stone
+      b.quad(...rect(u, y, v, w, h), 0xffffff, w / 3, h / 3)
+    }
+    function sub(u, v, turn = 0) {
+      return frame(...at(u, v), a + turn)
+    }
+    const block = (u, v, r) => map.obstruct(...at(u, v), r)
+    const shade = (u, v, r, alpha) => map.lighting.shade(...at(u, v), r, alpha)
+    const lamp = (u, y, v, r) => map.lighting.lamp(...pos(u, y, v), r)
+    return { at, pos, sub, box, pole, beam, solid, sign, display, cladding, block, shade, lamp }
+  }
+  const strip = (u, v, reverse = false) => frame(...avenue(u, v), angle + (reverse ? PI : 0))
+  function shop(f, width, title, tile, height = 4.1, style = 0) {
+    const { box, sign, display, cladding, beam, shade, lamp } = f
+    const h = height - 0.23,
+      w = width - 0.24,
+      y = 2.23
+    const trim = [0x383734, 0xe2c28c, 0xf1eee3, 0x77462b, 0x22433e, 0xc8d0cb][tile] || 0x444b4e
+    const bg = ['#252627', '#254539', '#414745', '#6a3e28', '#194042', '#1e4264'][tile] || '#46433e'
+    const cream = style === 1 ? '#ded2be' : bg
+    const face = style === 1 ? '#28251f' : '#fff3d9'
+    box(0, y + h / 2, 0.17, width, h, 0.32, 0x373b3c)
+    if (tile >= 0) display(0, y + (h - 0.73) / 2, 0.345, w, h - 0.73, tile)
+    else cladding(0, y + h / 2, 0.345, w, h)
+    for (const side of [-1, 1]) {
+      box((side * w) / 2, y + h / 2, 0.42, 0.29, h, 0.46, style === 1 ? 0xede3d2 : 0xd7c7ab)
+      box((side * w) / 2, y + 0.17, 0.46, 0.33, 0.34, 0.51, 0x82796b)
+      box(side * 1.02, y + (h - 0.73) / 2, 0.48, 0.085, h - 0.73, 0.14, trim)
+      box(side * 0.048, y + 1.21, 0.51, 0.055, 2.42, 0.11, trim)
+      beam([side * 0.17, y + 0.85, 0.643], [side * 0.17, y + 1.48, 0.643], 0.039, 0xd9cba8)
+      if (w > 7.4) box(side * w * 0.32, y + (h - 0.73) / 2, 0.44, 0.061, h - 0.73, 0.118, trim)
+    }
+    if (tile < 0) {
+      box(0, y + 1.22, 0.39, 2.1, 2.44, 0.086, 0x23333a)
+      for (let k = 0; k < 6; k++) box(0, y + 0.22 + k * 0.39, 0.45, 1.98, 0.025, 0.08, trim)
+    }
+    box(0, y + 0.085, 0.46, w, 0.16, 0.24, trim)
+    box(0, y + 2.43, 0.49, 2.12, 0.095, 0.13, trim)
+    box(0, y + h - 0.38, 0.46, w, 0.78, 0.35, style === 1 ? 0xe0d7c5 : Number('0x' + bg.slice(1)))
+    box(0, y + h - 0.775, 0.495, w, 0.069, 0.44, trim)
+    if (title)
+      sign(
+        0,
+        y + h - 0.38,
+        0.648,
+        Math.min(w - 0.12, Math.max(3, title.length * 0.335 + 0.8)),
+        0.665,
+        title === 'ABC' ? 'ABC STORES' : title,
+        cream,
+        face,
+        tile === 0 || tile === 4 ? 'bold SIZE Arial' : 'bold SIZE Georgia',
+      )
+    shade(0, 0.3, w * 0.65, 0.43)
+    if (style === 2) {
+      const col = pick([0x294a41, 0x8a3d2b, 0x224561, 0x957154])
+      box(0, y + h - 0.72, 1.09, w, 0.095, 1.56, col, 0.27)
+      box(0, y + h - 1, 1.84, w, 0.26, 0.069, col)
+      for (const side of [-1, 1])
+        beam(
+          [side * (w / 2 - 0.17), y + h - 1.28, 0.54],
+          [side * (w / 2 - 0.17), y + h - 0.946, 1.8],
+          0.04,
+          trim,
+        )
+    }
+    if (title) lamp(0, y + h - 0.84, 0.84, 6)
+  }
+  function finish() {
+    const glassMesh = glass.add(scene, { map: assets.shops }, false)
+    const signMesh = signs.add(scene, { map: texture(new T.CanvasTexture(atlas)) }, false)
+    for (const m of [
+      glassMesh,
+      signMesh,
+      stone.add(scene, { map: assets.stone }),
+      wood.add(scene, { map: assets.wood }),
+    ])
+      m.userData.skipMirror = true
+    for (const [m, window] of [
+      [glassMesh, true],
+      [signMesh, false],
+    ]) {
+      m.material.customProgramCacheKey = () => (window ? 'shops' : 'signage')
+      m.material.onBeforeCompile = (s) => {
+        s.uniforms.lightLevel = env.light
+        s.uniforms.clouds = { value: assets.sky }
+        s.fragmentShader =
+          'uniform float lightLevel; uniform sampler2D clouds;\n' +
+          s.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            (window
+              ? `
+          vec3 ray=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
+          vec3 sky=texture2D(clouds,vec2(.21+atan(ray.z,ray.x)/6.28318,.51+asin(clamp(ray.y,-1.,1.))/3.14159)).rgb;
+          vec3 reflection=mix(vec3(.043,.072,.075),sky,smoothstep(-.08,.46,ray.y));
+          float grazing=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
+          outgoingLight=mix(diffuseColor.rgb*(.57-.29*lightLevel)+outgoingLight*.16,reflection,(.17+.68*grazing)*lightLevel);
+        `
+              : `
+          outgoingLight+=diffuseColor.rgb*(.79-.53*lightLevel);
+        `) + '\n#include <opaque_fragment>',
+          )
+      }
+    }
+  }
+  return { frame, strip, shop, finish }
+}

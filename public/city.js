@@ -1,3 +1,4 @@
+import { avenue } from './avenue.js'
 import * as T from './three.module.min.js'
 import { Batch, rand, pick, mesh, paint, lambert, hypot, PI, cos, sin } from './geometry.js'
 import { env } from './environment.js'
@@ -77,8 +78,19 @@ export function buildings(scene, map, kit, assets, profile) {
           : pick([0xf1ede4, 0xfffaf0, 0xe0e3df, 0xffefd8, 0xeacfb2, 0xfff8ef])
     const trim = royal ? 0xf69c92 : moana ? 0xffffff : col
     const top = h + 2
+    const roofRing =
+      id === 14905727 && holes.length
+        ? [
+            ...p.slice(0, 3),
+            avenue(-25, -13.5),
+            avenue(-25, -23),
+            avenue(-4, -23),
+            avenue(-4, -13.57),
+            ...p.slice(3),
+          ]
+        : p
     roofs.flat(
-      p,
+      roofRing,
       top,
       classic ? (royal ? 0xc76545 : 0x716961) : pick([0xd4d1c5, 0xbdbfbc, 0xebe7dc]),
       holes,
@@ -90,6 +102,13 @@ export function buildings(scene, map, kit, assets, profile) {
           [u, v] = ring[(i + 1) % ring.length]
         const w = hypot(u - a, v - c)
         if (w < 0.05) continue
+        // The market has a recessed arcade instead of a continuous glass wall.
+        if (
+          id === 14905727 &&
+          holes.length &&
+          ((ring === p && i === 2) || (ring === holes.at(-1) && i >= 13 && i <= 14))
+        )
+          continue
         const midX = (a + u) / 2,
           midZ = (c + v) / 2,
           angle = -Math.atan2(v - c, u - a)
@@ -249,12 +268,7 @@ export function buildings(scene, map, kit, assets, profile) {
     put('pole', x, 8.85, z, 0.56, 13.7, 0.56, 0xfffdf0)
     put('box', x, 15.8, z, 3.85, 0.6, 3.85, 0xffffff, 0.785)
   }
-  for (const [x, z, h, w, angle, title, bg] of [
-    [173, 119, 9, 27, -0.85, 'HYATT REGENCY', '#493c2f'],
-    [16.55, -48.35, 6.65, 13.25, -0.05, 'INTERNATIONAL MARKET PLACE', '#304b43'],
-    [38, 28, 6.2, 16, 2.37, 'MOANA SURFRIDER', '#494d4a'],
-    [-245, 36, 6.4, 18, 0.16, 'THE ROYAL HAWAIIAN', '#9b5852'],
-  ]) {
+  for (const [x, z, h, w, angle, title, bg] of [[-245, 36, 6.4, 18, 0.16, 'THE ROYAL HAWAIIAN', '#9b5852']]) {
     const sign = paint(1024, 96, (c, w, h) => {
       c.fillStyle = bg
       c.fillRect(0, 0, w, h)
@@ -300,8 +314,8 @@ export function roads(scene, map, kit, assets) {
       } else if (w < 3) stripe(walk, 0, w, 2.072, 0xededdb)
       else {
         if (w >= 6) stripe(walk, 0, w + (main ? 9 : 4), 2.04, main ? 0xf3dac6 : 0xe8e7df, -1, l + 1)
-        stripe(street, 0, w, 2.08 + w * 0.002, 0x777c80, -0.85, l + 0.85)
-        if (w >= 8) {
+        stripe(street, 0, w, 2.08 + w * 0.002, 0x95999e, -0.85, l + 0.85)
+        if (w >= 8 && !(main && hypot(x, z) < 535)) {
           for (const s of [-1, 1]) {
             stripe(marks, s * (w / 2 - 0.42), 0.14, 2.13, 0xfff6dc)
             if (main || w >= 12) {
@@ -317,36 +331,14 @@ export function roads(scene, map, kit, assets) {
           const r = (rand() < 0.5 ? -1 : 1) * (w / 2 - 1.92)
           const [cx, , cz] = at(t, r, 2.1),
             angle = -Math.atan2(dz, dx)
-          const color = pick([0xfcfaf5, 0x57667a, 0xb64939, 0xedcf54, 0x86afb9, 0xfdf9ee, 0x323c42])
-          put('box', cx, 2.74, cz, 4.32, 0.74, 1.88, color, angle)
-          put('box', cx, 3.29, cz, 2.56, 0.57, 1.68, 0x344e59, angle)
-          put('box', cx, 3.61, cz, 2.43, 0.12, 1.72, color, angle)
-          for (const k of [-1, 1]) {
-            const [tx, , tz] = at(t + k * 1.45, r, 0)
-            put('box', tx, 3.25, tz, 0.52, 0.59, 1.64, 0x344e59, angle, 0, -k * 0.56)
-            const [fx, , fz] = at(t + k * 2.16, r, 0)
-            put('box', fx, 2.56, fz, 0.08, 0.13, 1.91, 0x363d42, angle)
-            put('box', fx, 2.75, fz, 0.095, 0.19, 0.42, 0xf3eee7, angle)
-            for (const m of [-1, 1]) {
-              const [lx, , lz] = at(t + k * 2.16, r + 0.64 * m, 0)
-              put('box', lx, 2.92, lz, 0.08, 0.18, 0.47, k === 1 ? 0xe34735 : 0xfff8df, angle)
-            }
-          }
-          put('box', cx, 3.29, cz, 0.105, 0.61, 1.696, color, angle)
-          for (const s of [-1, 1])
-            for (const k of [-1, 1]) {
-              const [wx, , wz] = at(t + 1.38 * s, r + 0.87 * k, 0)
-              put('pole', wx, 2.46, wz, 0.65, 0.21, 0.65, 0x242733, angle, PI / 2)
-            }
+          if (main && hypot(cx, cz) < 515) continue
+          if (map.streets.junctions.some(([x, z]) => hypot(cx - x, cz - z) < 5.6)) continue
+          const heading = name === 'Ala Wai Boulevard' || (r > 0 && !main) ? angle + PI : angle
+          put(pick(assets.cars), cx, 2.103, cz, 1, 1, 1, 0xffffff, heading, 0, 0, 95)
+          map.lighting.shade(cx, cz, 3, 0.83)
+          map.obstruct(cx, cz, 1.03)
+          for (const d of [-1.38, 1.38]) map.obstruct(cx + dx * d, cz + dz * d, 1.06)
         }
-        if (main)
-          for (let t = 3; t < l; t += 31) {
-            const [px, , pz] = at(t, 7.7, 0)
-            if (hypot(px, pz + 23) < 8) continue
-            map.lighting.lamp(px, 8.93, pz, 17)
-            put('pole', px, 5.55, pz, 0.16, 7, 0.16, 0x44473e)
-            put('box', px, 9.08, pz, 0.32, 0.21, 2.3, 0x414638, -Math.atan2(dz, dx))
-          }
       }
     }
   }

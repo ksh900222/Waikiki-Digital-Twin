@@ -58,3 +58,36 @@ test('walk into ocean, swim back, switch to air and restore original position', 
   assert.ok(map.blocked(155, 56))
   assert.ok(map.blocked(100, -590))
 })
+
+test('promenade follows the avenue on foot and can be interrupted', () => {
+  const { go, tour, tick, s } = create()
+  go('center')
+  tour()
+  const start = [s.x, s.z]
+  let steps = 0
+  while (s.tour && steps++ < 5000) {
+    tick(0.04)
+    assert.ok(!s.air && !s.swim && !map.blocked(s.x, s.z))
+  }
+  assert.ok(steps < 5000 && Math.hypot(s.x - start[0], s.z - start[1]) > 390)
+  go('walk')
+  tour()
+  tick(0.1)
+  s.keys.add('KeyW')
+  tick(0.1)
+  assert.equal(s.tour, false)
+})
+
+test('the covered market arcade is open at eye level while the roof remains solid', () => {
+  const { go, s, tick } = create()
+  go('market')
+  s.keys.add('KeyW')
+  const start = [s.x, s.z]
+  let covered = false
+  for (let i = 0; i < 240; i++) {
+    tick(0.1)
+    if (map.roof(s.x, s.z) > 6) covered = true
+  }
+  assert.ok(covered && !map.roof(s.x, s.z))
+  assert.ok(Math.hypot(s.x - start[0], s.z - start[1]) > 44)
+})

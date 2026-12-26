@@ -1,12 +1,22 @@
+import { avenue, local, center, promenade } from './avenue.js'
 import { clamp, toWorld } from './map.js'
 // key, label, X, Z, eye altitude (0 = surface), target X, Z, altitude
+const onStreet = (u, v, a, b, h) => [...avenue(u, v), 0, ...avenue(a, b), h]
 export const places = [
+  ['walk', '칼라카우아 보도', ...onStreet(-36, -9.67, -11, -10.14, 6.86)],
+  ['market', '인터내셔널 마켓 플레이스', ...onStreet(-14.48, 10.64, -14.48, -14, 8.16)],
+  ['courtyard', '마켓 반얀트리 안뜰', ...onStreet(-14.5, -30.8, -17, -47, 6.92)],
+  ['portico', '모아나 정문', ...onStreet(86.23, -10.6, 86.23, 23, 12.4)],
+  ['center', '로열 하와이안 센터', ...onStreet(-114, 10.52, -75, 14.4, 6.2)],
+  ['biki', '프린세스 카이울라니 상가', ...onStreet(39, -10.32, 71, -9.83, 6.71)],
+  ['arcade', '하얏트 아케이드', ...onStreet(222.7, 18.58, 224, -6, 10.1)],
+  ['kuhio-ave', '쿠히오 거리', 76, -273, 0, 101, -263, 6.5],
+  ['dukes', '듀크스 레인', -86.5, -136.4, 0, -66, -152.6, 5.06],
   ['overlook', '와이키키 전경', -161, 142, 61, 112, 197, 10],
   ['beach', '와이키키 비치', -109, 66, 0, 80, 123, 3],
   ['moana', '모아나 서프라이더', 10, 109, 0, 29, 51, 11],
   ['royal', '로열 하와이안', -231, 45, 0, -249, 9, 9],
-  ['kalakaua', '칼라카우아 거리', 55, 9, 0, 148, 103, 6],
-  ['market', '인터내셔널 마켓 플레이스', -1, -23, 0, 15, -51, 7],
+  ['kalakaua', '칼라카우아 거리', ...onStreet(1, 10.55, 84, 11.5, 10)],
   ['hyatt', '하얏트 리젠시', 164, 175, 0, 185, 93, 44],
   ['kuhio', '쿠히오 비치', 265, 313, 0, 127, 168, 7],
   ['bay', '와이키키 베이', -75, 110, 0, 42, 47, 10],
@@ -32,11 +42,13 @@ export function controller(map, update) {
   }
   let saved,
     pathT = 0,
+    streetStart,
+    inland,
     offset = 0
   function surface() {
     const floor = map.floor(s.x, s.z)
     s.swim = !s.air && floor < -1.22
-    if (!s.air) s.y = Math.max(0.41, floor + 1.76)
+    if (!s.air) s.y = Math.max(0.41, floor + (map.distance(s.x, s.z) < -32 ? 1.85 : 1.76))
   }
   function aim(x, z, y) {
     s.yaw = Math.atan2(x - s.x, s.z - z)
@@ -62,7 +74,7 @@ export function controller(map, update) {
       Object.assign(s, saved, { air: false, tour: false })
       surface()
       update(s)
-    } else go('beach')
+    } else go('walk')
   }
   function stop() {
     if (s.tour) {
@@ -76,6 +88,14 @@ export function controller(map, update) {
       return
     }
     pathT = 0
+    const [u, v] = local(s.x, s.z)
+    inland = v < center(u) && v > -40
+    streetStart =
+      !s.air && !s.swim && (Math.abs(v - center(u)) < 28 || v < -45 || s.place === 'courtyard')
+        ? u < -155 || u > 245 || v < -55
+          ? -143
+          : u
+        : null
     offset = s.air ? 0 : s.swim ? 22 : -4.6
     s.tour = true
     stepTour(0)
@@ -91,6 +111,16 @@ export function controller(map, update) {
       s.y = 126 + 56 * Math.sin(t * Math.PI)
       aim(112 - 275 * t, 102 - 145 * t, 19)
       if (t >= 1) stop()
+    } else if (streetStart !== null) {
+      const u = Math.min(284, streetStart + pathT * 2.24)
+      const {
+        point: [x, z],
+        yaw,
+        pitch,
+      } = promenade(u, inland)
+      Object.assign(s, { x, z, yaw, pitch })
+      surface()
+      if (u >= 284) stop()
     } else {
       const u = -171 + pathT * (s.swim ? 3 : 3.9)
       ;[s.x, s.z] = toWorld(u, map.beach(u) + offset)
@@ -120,7 +150,8 @@ export function controller(map, update) {
     s.yaw += turn * dt * 1.4
     s.pitch = clamp(s.pitch + tilt * dt * 1.14, -1.555, 1.47)
     const speed =
-      (s.air ? Math.max(18, s.y * 0.37) : s.swim ? 2.25 : 3.45) * (k('ShiftLeft') || k('ShiftRight') ? 3 : 1)
+      (s.air ? Math.max(18, s.y * 0.37) : s.swim ? 2.25 : map.distance(s.x, s.z) < -32 ? 1.86 : 3.45) *
+      (k('ShiftLeft') || k('ShiftRight') ? 3 : 1)
     if (rise) elevate(dt * rise * speed)
     if (!(move || strafe)) return
     const d = (dt * speed) / Math.max(1, Math.hypot(move, strafe))

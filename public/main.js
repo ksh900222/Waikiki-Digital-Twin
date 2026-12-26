@@ -1,3 +1,6 @@
+import { contactPass } from './contact.js'
+import { carKit } from './traffic.js'
+import { streets } from './streets.js'
 import { visitors } from './visitors.js'
 import { groundLight } from './ground-light.js'
 import * as T from './three.module.min.js'
@@ -32,6 +35,9 @@ async function start() {
     sand: 'm-coast_sand_01',
     concrete: 'm-gravel_concrete_02',
     water: 'waternormals',
+    shops: 'showrooms',
+    wood: 'm-brown_planks_04',
+    stone: 'm-coral_stone_wall',
     bark: 'm-palm_tree_bark',
   }
   if (profile.compactSky || renderer.capabilities.maxTextureSize < 6144) {
@@ -48,10 +54,12 @@ async function start() {
     progress.value++
     return data
   }
-  const [data, terrain, ridge] = await Promise.all([
+  const [data, terrain, ridge, streetData, vehicles] = await Promise.all([
     loadFile('waikiki.json', 'json'),
     loadFile('oahu.bin', 'arrayBuffer'),
     loadFile('diamond-head.bin', 'arrayBuffer'),
+    loadFile('streets.json', 'json'),
+    loadFile('vehicles.bin', 'arrayBuffer'),
     ...Object.entries(files).map(async ([key, path]) => {
       assets[key] = texture(
         await loader.loadAsync('assets/' + path + '.jpg'),
@@ -62,6 +70,8 @@ async function start() {
   ])
   const map = makeMap(data),
     kit = instances(scene, profile)
+  map.streets = streetData
+  assets.cars = carKit(vehicles, assets)
   map.lighting = groundLight(scene, map, profile)
   const sky = atmosphere(scene, renderer, assets, profile)
   mountains(scene, new Int16Array(terrain), profile, map, new Int16Array(ridge))
@@ -69,6 +79,8 @@ async function start() {
   reseed(2891)
   roads(scene, map, kit, assets)
   buildings(scene, map, kit, assets, profile)
+  reseed(832)
+  const streetView = streets(scene, map, streetData, assets, profile)
   reseed(7394)
   vegetation(map, kit, assets, profile)
   reseed(619)
@@ -77,6 +89,7 @@ async function start() {
   const updateVisitors = visitors(scene, map, profile)
   map.lighting.finish()
   kit.flush()
+  const render = contactPass(renderer, scene, camera, profile, map)
   const boats = sails(scene)
   const drawMap = minimap(map)
   let previousView, previousFov
@@ -115,7 +128,10 @@ async function start() {
   resize()
   window.addEventListener('resize', resize)
   const time = bind(nav, resize, query)
-  nav.go(query.get('place') || (query.get('time') === 'sunset' ? 'west' : 'overlook'))
+  nav.go(
+    query.get('place') ||
+      (query.get('time') === 'sunset' ? 'west' : query.get('auto') === '1' ? 'overlook' : 'walk'),
+  )
   if (query.get('auto') === '1') nav.tour()
   let last = performance.now(),
     seconds = 0
@@ -130,11 +146,12 @@ async function start() {
     camera.rotation.set(s.pitch, -s.yaw, 0, 'YXZ')
     sky(seconds, time(dt), camera)
     boats(seconds)
-    updateVisitors()
+    updateVisitors(camera)
+    streetView(camera, seconds)
     kit.update(camera)
     reflect(renderer, camera, seconds)
     drawMap(s)
-    renderer.render(scene, camera)
+    render()
     requestAnimationFrame(frame)
   }
   frame(last)

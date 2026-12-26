@@ -33,10 +33,10 @@ for (const [mode, config] of [
       assert.ok(js.includes('frame(last)'))
       await route.fulfill({
         response,
-        body: js.replace('frame(last)', 'window.inspect={renderer,scene,nav,camera};frame(last)'),
+        body: js.replace('frame(last)', 'window.inspect={renderer,scene,nav,camera,map};frame(last)'),
       })
     })
-    await p.goto(url)
+    await p.goto(url + '?place=overlook')
     await p.waitForSelector('#loading', { state: 'hidden' })
     const profile = selectProfile({}, new URLSearchParams('profile=' + mode))
     assert.equal(await p.getAttribute('body', 'data-profile'), mode)
@@ -82,12 +82,62 @@ for (const [mode, config] of [
       })
     }
     await capture('overlook')
-    for (const key of ['beach', 'bay', 'panorama', 'west']) {
+    for (const key of [
+      'beach',
+      'bay',
+      'panorama',
+      'west',
+      'walk',
+      'portico',
+      'market',
+      'arcade',
+      'kuhio-ave',
+    ]) {
       await p.evaluate((id) => window.inspect.nav.go(id), key)
       const s = await stats()
       assert.equal(s.fov, (key === 'panorama' ? 43 : 60) + (mode === 'phone' ? 11 : 0))
-      if (mode === 'desktop' || key === 'beach') await capture(key)
+      if (mode === 'desktop' || ['beach', 'walk', 'market'].includes(key)) await capture(key)
     }
+    const walk = await p.evaluate(async () => {
+      const { nav, scene } = window.inspect
+      const { places } = await import('./navigation.js')
+      const { map } = window.inspect
+      const blocked = places
+        .filter(([key, label, x, z, air]) => !air && map.blocked(x, z))
+        .map((row) => row[0])
+      for (const start of ['center', 'walk']) {
+        nav.go(start)
+        nav.tour()
+        for (let i = 0; nav.s.tour && i < 5000; i++) {
+          nav.tick(0.04)
+          if (map.blocked(nav.s.x, nav.s.z)) blocked.push('promenade')
+        }
+        if (nav.s.tour) blocked.push(start)
+      }
+      const finished = !nav.s.tour
+      nav.go('market')
+      nav.s.keys.add('KeyW')
+      const { x, z } = nav.s
+      for (let i = 0; i < 240; i++) nav.tick(0.1)
+      nav.s.keys.clear()
+      const distance = Math.hypot(nav.s.x - x, nav.s.z - z)
+      nav.go('walk')
+      for (let n = 0; n < 5; n++) await new Promise(requestAnimationFrame)
+      const cars = scene.children.filter(
+        (o) => o.visible && o.name === 'Kenney traffic' && o.geometry.name === 'Kenney car',
+      )
+      const start = cars.map((o) => o.position.clone())
+      for (let n = 0; n < 4; n++) await new Promise(requestAnimationFrame)
+      return {
+        blocked,
+        finished,
+        distance,
+        moving: cars.some((o, i) => o.position.distanceTo(start[i]) > 0.01),
+      }
+    })
+    console.log('Street checks', walk)
+    assert.deepEqual(walk.blocked, [])
+    assert.ok(walk.finished && walk.distance > 44 && walk.moving)
     const before = requests.length
     for (const [width, height] of [
       [420, 780],

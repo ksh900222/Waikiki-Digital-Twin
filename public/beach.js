@@ -1,3 +1,4 @@
+import { local, center } from './avenue.js'
 import { foliage } from './foliage.js'
 import * as T from './three.module.min.js'
 import { pick, rand, PI, cos, sin, hypot, paint, mesh, lambert, Batch } from './geometry.js'
@@ -35,13 +36,13 @@ function palmCrown(profile) {
       const t = j / profile.segments,
         l = r * t
       for (const s of [-1, 1]) {
-        const w = 0.92 * s * (1 - m * 0.28)
+        const w = 0.69 * s * (1 - m * 0.28)
         const k = crown.p.length / 3
         crown.point(
           l * cos(a) - w * sin(a),
           t * (1.95 + 5.9 * m) - t * t * (4.7 - m * 0.5),
           l * sin(a) + w * cos(a),
-          i < 6 ? 0x77966e : 0xc7e5a5,
+          i < 6 ? 0x719978 : 0x9fcf95,
           (s + 1) / 2,
           t,
         )
@@ -67,9 +68,15 @@ export function vegetation(map, kit, assets, profile) {
   trunk.distance = 975
   trunk.material = lambert({ map: assets.bark })
   const spots = []
-  function plant(x, z, palm = true, h = 7 + rand() * 8) {
+  function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
+    const [u, v] = local(x, z)
+    if (!custom && u > -290 && u < 305 && Math.abs(v - center(u)) < 17) return
     if (x > 7 && x < 24 && z < -33 && z > -49) return
-    if (map.blocked(x, z) || map.distance(x, z) > -6 || spots.some(([a, b]) => hypot(a - x, b - z) < 3.1))
+    if (
+      (!custom && map.blocked(x, z)) ||
+      map.distance(x, z) > -6 ||
+      spots.some(([a, b]) => hypot(a - x, b - z) < 3.1)
+    )
       return
     spots.push([x, z])
     map.lighting.shade(x, z, palm ? 2.15 : 5, 0.53)
@@ -102,6 +109,7 @@ export function vegetation(map, kit, assets, profile) {
       }
     }
   }
+  for (const tree of map.streetTrees) plant(...tree, true)
   for (let u = -294; u < 510; u += 5 + rand() * 9) {
     const v = map.beach(u)
     plant(...toWorld(u, v - 16 - rand() * 6), true, 8 + rand() * 9)

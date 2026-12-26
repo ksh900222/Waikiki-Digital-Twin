@@ -80,8 +80,8 @@ export class Batch {
     return mesh(scene, this.geometry(), lambert({ vertexColors: true, ...options }), cast)
   }
 }
-export function instances(scene, profile) {
-  const manager = visibility(scene)
+export function instances(scene, profile, close = false) {
+  const manager = visibility(scene, close)
   const groups = new Map(),
     dummy = new T.Object3D(),
     unit = new V(0, 1, 0)
@@ -102,6 +102,7 @@ export function instances(scene, profile) {
     const size = Math.max(w, h, d)
     const limit =
       range ||
+      (close && (size < 1.4 ? 32 : size < 6 ? 68 : 118)) ||
       g.distance ||
       (size < 1.2
         ? profile.detail * 0.65

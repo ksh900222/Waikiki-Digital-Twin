@@ -1,3 +1,4 @@
+import { inPassage } from './avenue.js'
 // Local metres: X east, Z south. Rotated coordinates follow the beach.
 export const toWorld = (u, v) => [0.8 * u - 0.6 * v, 0.6 * u + 0.8 * v]
 export const along = (x, z) => 0.8 * x + 0.6 * z
@@ -50,10 +51,21 @@ export function makeMap(data) {
     }
     return h
   }
+  const obstacles = new Map()
+  function obstruct(x, z, r) {
+    for (let i = Math.floor((x - r) / 4); i <= Math.floor((x + r) / 4); i++)
+      for (let j = Math.floor((z - r) / 4); j <= Math.floor((z + r) / 4); j++) {
+        const k = cell(i, j)
+        if (!obstacles.has(k)) obstacles.set(k, [])
+        obstacles.get(k).push([x, z, r * r])
+      }
+  }
   function blocked(x, z) {
     if (x < bounds[0] || z < bounds[1] || x > bounds[2] || z > bounds[3]) return true
     if (z < x - 490 && contains(data.canal, x, z)) return true
-    return roof(x, z) > 0
+    for (const [u, v, r] of obstacles.get(cell(Math.floor(x / 4), Math.floor(z / 4))) || [])
+      if ((x - u) ** 2 + (z - v) ** 2 < r) return true
+    return roof(x, z) > 0 && !inPassage(x, z)
   }
-  return { ...data, beach, distance, floor, blocked, roof }
+  return { ...data, beach, distance, floor, obstruct, blocked, roof }
 }

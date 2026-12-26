@@ -39,6 +39,8 @@ try {
   assert.equal(await page.getAttribute('body', 'data-profile'), ipad ? 'ipad' : wk ? 'phone' : 'desktop')
   const click = (selector) => (wk ? page.tap(selector) : page.click(selector))
   const active = async (id) => assert.equal(await page.getAttribute('#' + id, 'aria-pressed'), 'true', id)
+  await active('walk')
+  await click('#air')
   await active('air')
   await click('#mapButton')
   await page.waitForSelector('#mapButton.large')

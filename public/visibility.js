@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 // Pack visible instances into a contiguous range for each shared mesh.
 // Cull tiles rather than individual props. The guard band covers nearby
 // shadow casters, the longest balconies and motion before the next refresh.
-export function visibility(scene) {
+export function visibility(scene, close) {
   const batches = []
   const projection = new T.Matrix4(),
     frustum = new T.Frustum()
@@ -19,6 +19,7 @@ export function visibility(scene) {
     object.instanceMatrix.setUsage(T.DynamicDrawUsage)
     object.setColorAt(0, items[0][1])
     object.instanceColor.setUsage(T.DynamicDrawUsage)
+    object.userData.skipMirror = close
     const cells = new Map()
     for (const [m, c, distance] of items) {
       const x = Math.floor(m.elements[12] / 48),
@@ -70,7 +71,7 @@ export function visibility(scene) {
     for (const { object, cells, matrices, colors } of batches) {
       let count = 0
       for (const { sphere, center, distance, start, end } of cells) {
-        const range = distance + sphere.radius
+        const range = distance + sphere.radius - (close ? 23 : 0)
         if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
         object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)
         object.instanceColor.array.set(colors.subarray(3 * start, 3 * end), count * 3)

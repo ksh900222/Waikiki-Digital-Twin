@@ -1,3 +1,4 @@
+import { avenue, center, angle } from './avenue.js'
 // Small groups along the wet sand and in the surf. Each loft joins elliptical
 // sections of a garment or limb. Keep the tour line and swimming lane clear.
 import { Batch, rand, pick, PI, sin, cos } from './geometry.js'
@@ -9,9 +10,10 @@ export function visitors(scene, map, profile) {
     water = new Batch()
   const colors = [0x193750, 0xe8e5dc, 0xffb736, 0x317794, 0x145857, 0xd65847, 0x83aca7, 0xf0825a, 0x19333d]
   const n = profile.name === 'phone' ? 5 : 7
-  function person(x, z, heading, floating) {
-    const batch = floating ? water : shore
-    const y = floating ? -0.99 - rand() * 0.24 : map.floor(x, z) - 0.035
+  let street = new Batch()
+  function person(x, z, heading, floating, town = false) {
+    const batch = town ? street : floating ? water : shore
+    const y = town ? 2.238 : floating ? -0.99 - rand() * 0.24 : map.floor(x, z) - 0.035
     const size = 0.92 + rand() * 0.16
     const skin = pick([0x975839, 0xdb9366, 0xb57755, 0x77432c, 0xd69975, 0xe9b389])
     const top = pick(colors),
@@ -38,8 +40,21 @@ export function visitors(scene, map, profile) {
         }
       }
     }
+    if (town) {
+      for (const f of [-1, 1]) {
+        loft(0x31302f, [
+          [0.005, 0.062, 0.137, f * 0.13, f * 0.095 + 0.049],
+          [0.06, 0.061, 0.14, f * 0.13, f * 0.095 + 0.049],
+          [0.1, 0.037, 0.059, f * 0.13, f * 0.095],
+        ])
+        loft(0x2c2927, [
+          [1.624, 0.041, 0.023, f * 0.043, 0.105],
+          [1.663, 0.048, 0.023, f * 0.043, 0.105],
+        ])
+      }
+    }
     if (!floating) {
-      map.lighting.shade(x, z, 0.95, 0.63)
+      if (x || z) map.lighting.shade(x, z, 0.95, 0.63)
       for (const side of [-1, 1]) {
         const foot = side * (0.12 + 0.035 * rand()),
           f = side * 0.095
@@ -58,8 +73,8 @@ export function visitors(scene, map, profile) {
       }
     }
     loft(top, [
-      [0.878, 0.187, 0.135],
-      [1.03, 0.162, 0.116],
+      [0.838, 0.211, 0.153],
+      [1.03, 0.187, 0.127],
       [1.31, 0.208, 0.139],
       [1.407, 0.215, 0.102],
       [1.45, 0.085, 0.081],
@@ -120,6 +135,42 @@ export function visitors(scene, map, profile) {
     person(x, z, rand() * PI * 2, true)
     if (i % 3 === 0) person(x + 1.1, z + 0.94, rand() * PI * 2, true)
   }
+  const crowds = []
+  for (const [x, z, heading] of map.streetPeople) {
+    person(x, z, heading, false, true)
+    if (street.p.length > 15000) {
+      crowds.push(street.add(scene, {}, false))
+      street = new Batch()
+    }
+  }
+  if (street.p.length) crowds.push(street.add(scene, {}, false))
+  for (const group of crowds) group.userData.skipMirror = true
+  // Walk in local +Z, swing opposite arms and legs and lift the returning foot.
+  const walkers = []
+  for (let j = 0; j < 26; j++) {
+    street = new Batch()
+    person(0, 0, 0, false, true)
+    const walker = street.add(scene, {}, false)
+    walker.userData.skipMirror = true
+    walker.material.onBeforeCompile = (s) => {
+      s.uniforms.elapsed = env.clock
+      s.vertexShader =
+        'uniform float elapsed;\n' +
+        s.vertexShader.replace(
+          '#include <begin_vertex>',
+          `
+        #include <begin_vertex>
+        float h=position.y-2.238;
+        float stride=elapsed*5.6 + modelMatrix[3].x*.025;
+        float leg=1.-smoothstep(0.,.87,h);
+        float arm=smoothstep(.19,.257,abs(position.x))*smoothstep(.72,.86,h)*(1.-smoothstep(.89,1.39,h));
+        transformed.z+=sign(position.x)*((.32*sin(stride)-.1)*leg-arm*.185*sin(stride));
+        transformed.y+=.10*leg*max(0.,sign(position.x)*cos(stride))+.024*sin(2.*stride);
+      `,
+        )
+    }
+    walkers.push({ walker, start: j * 16.87, side: j % 2 ? 1 : -1 })
+  }
   const still = shore.add(scene),
     bobbing = water.add(scene, {}, false)
   for (const mesh of [still, bobbing]) mesh.userData.skipMirror = true
@@ -134,7 +185,18 @@ export function visitors(scene, map, profile) {
       transformed.y+=.08*sin(seconds*1.65+position.z*.34)+.056*sin(seconds*1.32+position.x*.14);`,
       )
   }
-  return () => {
+  return (camera) => {
+    for (const group of crowds) group.visible = camera.position.y < 38 && env.light.value > 0.16
+    for (const { walker, start, side } of walkers) {
+      const u = ((start + side * env.clock.value * 1.22 + 4400) % 440) - 163
+      const [x, z] = avenue(u, center(u) + (side > 0 ? 9.33 : -9.18))
+      const distance = Math.hypot(camera.position.x - x, camera.position.z - z)
+      walker.visible = camera.position.y < 26 && distance < 96 && distance > 0.85 && !map.blocked(x, z)
+      if (walker.visible) {
+        walker.position.set(x, 0, z)
+        walker.rotation.y = angle + (side * PI) / 2 - Math.atan((center(u + 1) - center(u - 1)) / 2)
+      }
+    }
     still.visible = bobbing.visible = env.light.value > 0.52
   }
 }
