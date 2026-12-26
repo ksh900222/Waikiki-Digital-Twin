@@ -1,0 +1,10 @@
+/Binaries/
+/Build/
+/Intermediate/
+/Saved/
+/DerivedDataCache/
+/Content/Walk/
+/SourceArt/Generated/
+*.xcworkspace
+*.xcodeproj
+__pycache__/
