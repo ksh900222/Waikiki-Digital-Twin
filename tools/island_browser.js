@@ -1,3 +1,4 @@
+import { comparison, stops } from '../public/island/stops.js'
 import assert from 'node:assert/strict'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright-core'
@@ -50,12 +51,11 @@ try {
     await p.locator('#jump').click()
     await p.locator('[data-key="' + key + '"]').click()
     await p.waitForFunction(
-      (key) =>
+      ([key, original]) =>
         document.querySelector('[data-key="' + key + '"]').classList.contains('selected') &&
-        new URL(document.querySelector('#original').href).searchParams.get('place') ===
-          (['pool', 'pool-plan', 'pool-view', 'princess'].includes(key) ? 'biki' : key) &&
+        new URL(document.querySelector('#original').href).searchParams.get('place') === original &&
         window.islandStats.pending === 0,
-      key,
+      [key, comparison(key)],
     )
   }
   if (process.argv.includes('--measure')) {
@@ -119,6 +119,7 @@ try {
     if (key === 'town') assert.equal(stats.resident, 0)
     if (
       [
+        ...stops.map(([key]) => key),
         'pool',
         'pool-plan',
         'pool-view',

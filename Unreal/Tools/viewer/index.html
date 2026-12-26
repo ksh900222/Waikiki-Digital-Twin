@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," /><title>칼라카우아 100m · WebGL</title>
+  <style>
+    body {
+      margin: 0;
+      background: #102c36;
+      font: 15px system-ui;
+      color: white;
+      overflow: hidden;
+    }
+    [hidden] {
+      display: none;
+    }
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+    header {
+      position: absolute;
+      top: 22px;
+      left: 24px;
+      text-shadow: 0 2px 6px #000;
+      pointer-events: none;
+      font-size: 14px;
+    }
+    strong {
+      font-size: 23px;
+      display: block;
+      letter-spacing: 1.1px;
+    }
+    nav {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #08252cdc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 30px;
+      padding: 6px;
+      white-space: nowrap;
+    }
+    button {
+      background: none;
+      border: 0;
+      border-radius: 26px;
+      color: inherit;
+      cursor: pointer;
+      font: inherit;
+      padding: 10px 16px;
+    }
+    button:hover {
+      background: #ffffff32;
+    }
+    #tour {
+      background: #ffdc8d;
+      color: #17383c;
+      font-weight: 650;
+    }
+    #status {
+      position: absolute;
+      inset: 45% 0 auto;
+      text-align: center;
+      line-height: 2;
+    }
+    small {
+      display: block;
+      margin-top: 6px;
+    }
+    @media (max-width: 640px) {
+      nav {
+        gap: 0;
+      }
+      button {
+        font-size: 13px;
+        padding: 11px 9px;
+      }
+      small {
+        display: none;
+      }
+    }
+  </style>
+  <header>
+    <strong>KALĀKAUA　100 m</strong>Unreal 프로젝트 원본 장면 · WebGL 미리보기<small
+      >W A S D 이동　/　드래그로 시선 이동　/　스페이스바로 다시 걷기</small
+    >
+  </header>
+  <div id="status">거리 준비 중</div>
+  <nav hidden>
+    <button id="tour">자동 산책</button><button id="begin">처음</button><button id="market">마켓</button
+    ><button id="hotel">아웃리거</button><button id="full">전체 화면</button>
+  </nav>
+  <script type="module" src="walk.js"></script>
+</html>

@@ -331,41 +331,31 @@ export function buildTile(scene, map, assets, rows) {
       }
     }
   }
-  function shop(w, t, h, named) {
+  function shop(w, h) {
     const width = w - 0.55,
       top = 1.97 + h
     group(81, top + 1, w * 0.57 + 1)
-    if (!named) {
-      const shopWindow = rand() > 0.38
-      if (shopWindow) {
-        part(displayCases(assets), 0, 3.88, 0.235, width, 2.81, 1, 0xffffff)
-        box(0, 5.287, 0.38, width, 0.145, 0.49, oak)
-        box(0, 5.18, 0.43, width - 0.08, 0.02, 0.067, 0xffd695)
-        for (const sign of [-1, 1]) box(0.5 * sign * width, 3.88, 0.308, 0.167, 2.95, 0.41, stone)
-      }
-      const spacing = width / Math.ceil(width / 2.25)
-      for (let i = 0; i < Math.ceil(width / 2.25); i++) {
-        const x = (i + 0.5) * spacing - width * 0.5
-        if (!shopWindow) box(x, 3.88, 0.145, spacing - 0.045, 2.91, 0.14, glass[Math.floor(rand() * 7)])
-        box(x - spacing / 2, 3.88, 0.29, 0.079, 2.99, 0.2, bronze)
-        box(x, 4.92, 0.29, spacing, 0.071, 0.118, bronze)
-        if (i % 2 === 1) box(x, 3.88, 0.23, 0.045, 2.86, 0.063, bronze)
-      }
-      box(0, top - 0.39, 0.25, width, 0.38, 0.44, stone)
-      box(0, 2.4, 0.26, width, 0.23, 0.44, bronze)
-    } else {
-      box(0, top + 0.018, 0.535, width + 0.16, 0.079, 0.61, bronze)
-      box(0, top - 0.793, 0.672, width, 0.034, 0.162, oak)
-      if (t !== 3) {
-        box(0, top + 0.126, 0.927, width, 0.11, 1.44, shade[Math.floor(rand() * 5)], 0, 0.076)
-        for (let i = -1; i <= 1; i++) box(i * width * 0.34, top + 0.032, 1.13, 0.29, 0.036, 0.12, 0xffd399)
-      }
+    const shopWindow = rand() > 0.38
+    if (shopWindow) {
+      part(displayCases(assets), 0, 3.88, 0.235, width, 2.81, 1, 0xffffff)
+      box(0, 5.287, 0.38, width, 0.145, 0.49, oak)
+      box(0, 5.18, 0.43, width - 0.08, 0.02, 0.067, 0xffd695)
+      for (const sign of [-1, 1]) box(0.5 * sign * width, 3.88, 0.308, 0.167, 2.95, 0.41, stone)
     }
+    const spacing = width / Math.ceil(width / 2.25)
+    for (let i = 0; i < Math.ceil(width / 2.25); i++) {
+      const x = (i + 0.5) * spacing - width * 0.5
+      if (!shopWindow) box(x, 3.88, 0.145, spacing - 0.045, 2.91, 0.14, glass[Math.floor(rand() * 7)])
+      box(x - spacing / 2, 3.88, 0.29, 0.079, 2.99, 0.2, bronze)
+      box(x, 4.92, 0.29, spacing, 0.071, 0.118, bronze)
+      if (i % 2 === 1) box(x, 3.88, 0.23, 0.045, 2.86, 0.063, bronze)
+    }
+    box(0, top - 0.39, 0.25, width, 0.38, 0.44, stone)
+    box(0, 2.4, 0.26, width, 0.23, 0.44, bronze)
     group(37, top + 1, w * 0.57 + 1)
-    // Store type comes from streets.json. Merchandise uses the same local
-    // origin as the shop windows so that displays remain behind the sidewalk.
+
     const trim = shade[Math.floor(rand() * shade.length)]
-    if (!named) {
+    {
       const style = Math.floor(rand() * 6)
       if (style === 0) {
         for (let j = 0; j < Math.floor(width / 0.19); j++)
@@ -387,86 +377,6 @@ export function buildTile(scene, map, assets, rows) {
       } else if (style === 3) {
         box(0, top - 0.18, 0.91, width + 0.08, 0.074, 1.31, 0x799295)
         for (let i = -1; i <= 1; i++) box(i * width * 0.37, top - 0.21, 0.91, 0.067, 0.13, 1.346, iron)
-      }
-    } else if (t === 3) {
-      const count = Math.max(2, Math.floor(width / 1.52))
-      for (let k = 0; k < count; k++) {
-        const x = ((k + 0.5) / count - 0.5) * width
-        part(tube, x, top - 0.14, 0.99, 0.026, 0.63, 0.026, bronze)
-        part(tube, x, top - 0.566, 0.99, 0.287, 0.305, 0.287, trim)
-        part(tube, x, top - 0.74, 0.99, 0.251, 0.083, 0.251, 0xffd778)
-      }
-      for (const s of [-1, 1]) {
-        if (width < 5) continue
-        const x = s * (width / 2 - 0.54)
-        box(x, 3.78, 0.684, 0.669, 0.978, 0.082, oak)
-        box(x, 3.78, 0.733, 0.604, 0.892, 0.023, 0x302f2c)
-        for (let j = 0; j < 8; j++)
-          box(
-            x,
-            4.079 - 0.086 * j,
-            0.746,
-            0.264 + rand() * 0.211,
-            j === 0 ? 0.046 : 0.017,
-            0.012,
-            j === 0 ? 0xeac081 : cream,
-          )
-      }
-    } else if (t === 2 || t === 0) {
-      for (const s of [-1, 1]) {
-        if (width < 4.42) continue
-        const x = s * (width * 0.25 + 0.483)
-        const color = [0x3a6672, 0x9cad9b, 0xeed3b1, 0xb55539, 0x2b3242][Math.floor(rand() * 5)]
-        part(tube, x, 3.24, 0.716, 0.038, 1.88, 0.038, bronze)
-        part(tube, x, 4.07, 0.716, 0.419, 0.624, 0.221, color)
-        part(leaf, x, 4.586, 0.716, 0.218, 0.294, 0.242, 0xb68a6a)
-        for (const j of [-1, 1]) box(x + j * 0.217, 4.212, 0.716, 0.177, 0.263, 0.178, color, 0, 0, j * 0.63)
-        for (let j = 0; j < 3; j++) box(x, 3.898 + j * 0.067, 0.823, 0.259, 0.017, 0.02, cream)
-      }
-    } else if (t === 5) {
-      for (const s of [-1, 1])
-        for (let j = 0; j < 3; j++) {
-          if (width < 5) continue
-          const x = s * (1.234 + j * 0.266)
-          part(
-            leaf,
-            x,
-            3.67,
-            0.729,
-            0.251,
-            2.065,
-            0.136,
-            [0xf4d88c, 0x4897a3, 0xb96042][j],
-            0,
-            -0.049,
-            s * 0.09,
-          )
-        }
-    }
-    if (named && t >= 0 && t !== 2 && t !== 0) {
-      for (const s of [-1, 1]) {
-        const field = width * 0.5 - 1.19
-        if (field < 0.65) continue
-        const mid = s * (1.1 + field * 0.5)
-        box(mid, 2.51, 0.45, field - 0.09, 0.34, 0.181, bronze)
-        for (let i = 0; i < 2; i++) {
-          const y = 2.724 + i * 1.09
-          box(mid, y, 0.493, field - 0.08, 0.045, 0.22, oak)
-          box(mid, y - 0.046, 0.554, field - 0.14, 0.023, 0.053, 0xffd591)
-          for (let k = 0; k < Math.floor(field / 0.3); k++) {
-            const x = s * (1.29 + k * 0.297)
-            const tall = 0.105 + 0.25 * rand()
-            const c = [0xb8986d, 0x534032, 0xedd7b2, 0x866645, 0x38322b, 0xa34126][Math.floor(rand() * 6)]
-            if (t === 3 || t === 4) {
-              part(tube, x, y + tall * 0.5, 0.45, 0.146, tall, 0.139, c)
-              part(tube, x, y + tall + 0.055, 0.45, 0.062, 0.111, 0.062, 0xb99965)
-            } else {
-              box(x, y + tall * 0.5, 0.436, 0.219, tall, 0.134, c)
-              box(x, y + tall * 0.63, 0.506, 0.148, 0.06, 0.012, 0xddcbaa)
-              box(x, y + tall, 0.435, 0.23, 0.022, 0.146, 0xcdb9a0)
-            }
-          }
-        }
       }
     }
     if (w > 4.8 && rand() > 0.5) {
@@ -547,7 +457,8 @@ export function buildTile(scene, map, assets, rows) {
     a = angle
     seed = (x * 91393 + z * 883043) >>> 0
     if (type === 'wall') wall(...args)
-    if (type === 'shop') shop(...args)
+    // Named units are fitted separately in shops.js.
+    if (type === 'shop' && !args[3]) shop(args[0], args[2])
     if (type === 'sand') sand(...args)
     if (type === 'bank') bank(...args)
     if (type === 'road') road(...args)

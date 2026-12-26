@@ -49,3 +49,17 @@ python3 Unreal/Tools/validate.py --pack
 ## 출처
 
 거리와 건물 데이터 © [OpenStreetMap 기여자](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Mint 및 Kenney 차량, Mint 보행자, Poly Haven 식생과 재질은 CC0입니다. 간판 글자 윤곽에는 Montserrat(SIL OFL 1.1)를 사용했습니다. 각 원본과 이용 조건은 [저장소 데이터와 라이선스](../README.md#데이터와-라이선스)에 정리되어 있습니다.
+
+## 내부망에서 100m 장면 살펴보기
+
+맥의 프로젝트 루트에서 실행합니다. Node.js가 필요합니다.
+
+```sh
+test -f Unreal/SourceArt/Generated/walk.json || ditto -x -k Unreal/SourceArt/Street.zip Unreal/SourceArt/Generated
+python3 Unreal/Tools/validate.py
+node Unreal/Tools/viewer/server.mjs
+```
+
+기본 주소는 `0.0.0.0:8797`이며 `PORT`로 포트를 바꿀 수 있습니다. 맥에서 `http://localhost:8797/`, 같은 네트워크에서는 맥의 IPv4 주소와 같은 포트를 사용합니다. 서버는 루프백과 사설 IPv4 요청에만 장면에 필요한 파일을 전송합니다. 로그인 기능이 없어 같은 내부망의 다른 사람도 자산을 다운로드할 수 있습니다. 신뢰하는 네트워크에서만 사용하고 종료할 때는 Ctrl+C를 누르세요.
+
+브라우저에서 Three.js가 WK01 메시와 재질 목록, 보행 경로, 충돌 그리드를 직접 읽습니다. WASD로 걷고 마우스를 드래그하거나 방향키로 시선을 옮깁니다. 스페이스바로 산책을 처음부터 다시 시작합니다. 조명과 그림자, 유리는 WebGL에서 근사합니다. 이 모드에서는 UE의 Lumen·TSR 또는 Pixel Streaming이 실행되지 않으며 프레임 속도는 접속한 장치 성능에 달려 있습니다.

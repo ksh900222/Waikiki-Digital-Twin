@@ -126,3 +126,19 @@ for (const [key, minLength] of [
     assert.ok(!s.tour && length > minLength)
   })
 }
+
+test('District stops have clear ground and usable original tour destinations', async () => {
+  const { comparison, destinations } = await import('../public/island/stops.js')
+  const { places } = await import('../public/navigation.js')
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  assert.equal(new Set(places.map(([id]) => id)).size, places.length)
+  for (const [id, , x, z, y, u, v] of destinations) {
+    assert.equal(y, 0)
+    assert.ok(!map.blocked(x, z), id)
+    assert.ok(Math.hypot(u - x, v - z) > 2, id)
+    assert.ok(
+      places.some(([key]) => key === comparison(id) && key !== id),
+      id,
+    )
+  }
+})

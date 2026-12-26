@@ -1,3 +1,5 @@
+import { district } from './district.js'
+import { storefront } from './shops.js'
 import { landmarks as base } from '../landmarks.js'
 import { local } from '../avenue.js'
 import { parasol, pad, pillow } from './models.js'
@@ -345,6 +347,7 @@ function avenues({ strip }) {
 }
 export function landmarks(work, map) {
   const { strip } = work
+  const districtWork = { ...work, clear: map.clearOfRoad }
   // Keep the base walking routes, replacing only the two retail wings.
   base(
     {
@@ -356,11 +359,12 @@ export function landmarks(work, map) {
       shop(f, ...args) {
         const [u, v] = local(...f.at(0, 0))
         if (u > 24 && u < 118 && Math.abs(v + 16.93) < 0.05) return
-        work.shop(f, ...args)
+        storefront(districtWork, f, ...args)
       },
     },
     map,
   )
+  district(work)
   retail(work, map)
   const f = strip(0, 0)
   avenues(work)

@@ -1,3 +1,4 @@
+import { destinations } from './stops.js'
 import { avenue } from '../avenue.js'
 import { controller as original, places } from '../navigation.js'
 import { contains } from '../map.js'
@@ -14,6 +15,7 @@ places.splice(
   ['pool-plan', '셰러턴 수영장 수직 항공뷰', centre[0], centre[1] + 0.34, 24, ...centre, 2.274],
   ['pool-view', '셰러턴 객실 쪽 수영장 전망', ...avenue(88, -63.45), 28, ...avenue(88, -45.9), 3.1],
   ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],
+  ...destinations,
 )
 // Sidewalk centre samples, in the same local metres as the base OSM map.
 const walks = {

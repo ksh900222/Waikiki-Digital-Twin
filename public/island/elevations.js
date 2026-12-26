@@ -1,5 +1,5 @@
 import * as T from '../three.module.min.js'
-import { design, retailIds, OFFICE, BANDS, ARCADE } from './design.js'
+import { design, replaced, retailIds, OFFICE, BANDS, ARCADE } from './design.js'
 import { buildings } from '../city.js'
 
 // Match the base wall quads to the same building identities as the streamed
@@ -8,15 +8,30 @@ const key = (x, z, u, v, h) => [x, z, u, v, h].map((t) => Math.round(t * 10)).jo
 export function elevations(scene, map, kit, assets, profile) {
   const edges = new Map()
   let kind
+  const tones = new Map([
+    [152432226, 0xf9f8ef],
+    [311287598, 0xe5d8be],
+    [1112613120, 0xfbfbf4],
+    [49428623, 0xfdfaf2],
+    [311592340, 0xe8c3a8],
+    [320736536, 0xeaf4fa],
+    [321218132, 0xf3aea5],
+    [1115017063, 0xf9f9f5],
+    [477059432, 0xf4eada],
+    [502084732, 0xe6d2b6],
+    [1117562091, 0xadc9dc],
+    [497168005, 0xfdf7ee],
+    [1465139002, 0xe5d6bd],
+  ])
   function* shells() {
     for (const b of map.buildings) {
-      if (retailIds.has(b.id)) continue
+      if (retailIds.has(b.id) || replaced(b)) continue
       kind = design(b)
       for (const ring of [b.p, ...b.holes])
         for (let i = 0; i < ring.length; i++) {
           const a = ring[i],
             c = ring[(i + 1) % ring.length]
-          edges.set(key(...a, ...c, 2 + b.h), [kind, (b.id % 53) / 53])
+          edges.set(key(...a, ...c, 2 + b.h), [kind, (b.id % 53) / 53, tones.get(b.id)])
         }
       yield b
     }
@@ -43,10 +58,14 @@ export function elevations(scene, map, kit, assets, profile) {
     const p = g.attributes.position
     const attr = new T.BufferAttribute(new Float32Array(p.count * 2), 2)
     for (let i = 0; i < p.count; i += 4) {
-      const [style, id] = edges.get(
+      const [style, id, tone] = edges.get(
         key(p.getX(i), p.getZ(i), p.getX(i + 1), p.getZ(i + 1), p.getY(i + 2)),
       ) || [0, 0.5]
-      for (let j = 0; j < 4; j++) attr.setXY(i + j, style, id)
+      const paint = tone && new T.Color(tone)
+      for (let j = 0; j < 4; j++) {
+        attr.setXY(i + j, style, id)
+        if (paint) g.attributes.color.setXYZ(i + j, paint.r, paint.g, paint.b)
+      }
     }
     g.setAttribute('design', attr)
   }
@@ -98,6 +117,12 @@ export function rooms(s) {
        face*=.99-.53*y*y;
      }
    }
+   // Narrow sill shadows, water streaks under the glazing and partial
+   // blinds vary per bay while retaining the common building finish.
+   float dirt=.5+.5*sin(slot.x*131.+seed*11.);
+   float drip=smoothstep(.69,.78,x)*(1.-smoothstep(.78,.9,x))*(1.-smoothstep(.04,.4,y));
+   face*=1.-drip*(.08+.085*dirt);
+   face*=1.-.18*smoothstep(.91,.995,y);
    diffuseColor.rgb*=face;
  `,
       )
