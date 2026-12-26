@@ -464,13 +464,13 @@ function courtyard(f) {
   for (let i = 0; i < 23; i++)
     k.box(0.325 * sin(i * 0.273), 2.88, 0.325 * cos(i * 0.273), 0.015, 1.018, 0.017, iron)
   k.block(0, 0, 0.54)
-  const desk = f.sub(105.3, -38.2, PI)
-  desk.solid('plaster', 0, 5.148, 1.146, 5.034, 0.118, 5.686, ivory, 0.085)
+  const desk = f.sub(101.26, -45.273, -1.304)
+  desk.solid('plaster', 0, 5.148, 1.146, 5.034, 0.118, 4.92, ivory, 0.085)
   for (let i = -8; i <= 8; i++)
-    desk.solid('plaster', i * 0.306, 4.965, 1.211, 0.078, 0.112, 5.866, ivory, 0.085)
+    desk.solid('plaster', i * 0.306, 4.965, 1.211, 0.078, 0.112, 4.987, ivory, 0.085)
   for (const side of [-1, 1]) {
-    desk.pole(2.399 * side, 3.59, 3.638, 0.056, 2.663, iron)
-    desk.block(2.399 * side, 3.638, 0.19)
+    desk.pole(2.399 * side, 3.59, 3.36, 0.056, 2.663, iron)
+    desk.block(2.399 * side, 3.36, 0.19)
     desk.box(2 * side, 2.87, 0.567, 0.086, 0.97, 0.063, ivory)
   }
 }

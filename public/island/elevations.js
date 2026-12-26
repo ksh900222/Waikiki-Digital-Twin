@@ -1,5 +1,5 @@
 import * as T from '../three.module.min.js'
-import { design, replaced, retailIds, OFFICE, BANDS, ARCADE } from './design.js'
+import { design, replaced, retailIds, PRINCESS, AINAHAU, OFFICE, BANDS, ARCADE } from './design.js'
 import { buildings } from '../city.js'
 
 // Match the base wall quads to the same building identities as the streamed
@@ -45,7 +45,7 @@ export function elevations(scene, map, kit, assets, profile) {
       put(shape, x, y, z, w, h, d, ...args) {
         // Recessed strips and curtain walls don't have projecting balcony slabs.
         if (
-          (kind === OFFICE || kind === BANDS || kind === ARCADE) &&
+          (kind === PRINCESS || kind === AINAHAU || kind === OFFICE || kind === BANDS || kind === ARCADE) &&
           ((h === 0.18 && d === 1.21) || (w === 0.58 && d === 1.23))
         )
           return
@@ -126,6 +126,16 @@ export function rooms(s) {
    face*=1.-.18*smoothstep(.91,.995,y);
    diffuseColor.rgb*=face;
  `,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `
+   if((kind==1.||kind==8.) && lampPower>.001){
+     float litWindow=step(.37,seed)*smoothstep(.06+.62*fract(seed*12.),.92,lampPower);
+     vec3 lamp=mix(vec3(1.,.56,.22),vec3(1.,.87,.59),fract(seed*28.));
+     outgoingLight+=lamp*litWindow*glass*shade*curtains*(.16+.61*fract(seed*15.));
+   }
+   #include <opaque_fragment>`,
       )
       .replace('(.22+.51*fresnel)', '(.087+.41*fresnel)')
 }

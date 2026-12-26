@@ -4,8 +4,11 @@ import { angle, avenue } from '../avenue.js'
 import { env } from '../environment.js'
 
 export const deckLights = [
-  [72.1, -45],
-  [72.1, -54],
+  [70.67, -44.61],
+  [75.86, -38.35],
+  [91.6, -39.85],
+  [99.69, -57.63],
+  [70.86, -54],
   [79.6, -61.6],
   [96.4, -61.9],
   [105.2, -52],
@@ -19,18 +22,18 @@ export const deckLights = [
 ]
 export const sconces = [65, 73, 81, 89, 97, 105]
 export const palms = [
-  [71.9, -43, 13.9],
-  [71.4, -56.7, 13.6],
-  [70.9, -50, 15.4],
-  [69.2, -39.3, 12.8],
+  [70.41, -43, 13.9],
+  [70.08, -56.7, 13.6],
+  [70.1, -50, 15.4],
+  [68.14, -38.67, 10.6],
   [79.3, -62.2, 13.4],
-  [98, -61.4, 11],
+  [102, -61.4, 10.3],
   [99.5, -42, 12.6],
   [106.3, -48.8, 9.6],
   [109, -55, 8.7],
-  [96, -35, 11.8],
+  [96, -35, 14.43],
   [88.4, -33, 9.4],
-  [80, -32, 10.9],
+  [80, -32, 15.9],
   [69, -34, 11.9],
 ]
 const field = { value: null }
@@ -59,14 +62,25 @@ function irradiance() {
     g.fillStyle = grad
     g.fillRect(x - r, z - r, r * 2, r * 2)
   }
-  for (const [x, z] of deckLights) add(x, z, 6.8, 0.97, '255,0,0')
+  for (const [x, z] of deckLights) add(x, z, 8.85, 1, '255,0,0')
+  for (const x of [68, 71, 74]) add(x, -35.5, 4.7, 0.8, '255,0,0')
+  for (const [x, z] of [
+    [76, -50],
+    [82, -42],
+    [91, -41],
+    [96, -43],
+    [80, -58],
+    [94, -58],
+    [98, -52],
+  ])
+    add(x, z, 5.6, 0.48, '255,0,0')
   for (const x of sconces) add(x, -61.3, 6, 0.35, '0,255,0')
   for (let z = -57; z <= -39; z += 4) add(65, z, 10, 0.53, '0,255,0')
   for (let x = 63; x <= 107; x += 4) add(x, -65, 5, 0.56, '0,255,0')
-  for (const [x, z] of palms) add(x, z, 3.9, 0.62, '0,0,255')
+  for (const [x, z] of palms) add(x, z, 4.56, 0.84, '0,0,255')
   for (const [x, z] of [
     [101, -40],
-    [105, -38],
+    [100, -45],
     [79, -36],
     [84, -30],
     [96, -39],
@@ -109,6 +123,20 @@ export function courtyardFinish(m) {
         '#include <opaque_fragment>',
         `
       vec2 deckUV=(courtP.xz-vec2(54.,-78.))/64.;
+      // The warm light from the open sliding doors reaches the railing.
+      if(courtPower>.001 && courtP.y>17. && courtP.z< -31. && courtP.y<39. && courtP.x<104.){
+        vec3 roomDist=vec3(length(courtP-vec3(56.37,32.44,-37.39)),
+                            length(courtP-vec3(86.57,34.91,-65.35)),
+                            length(courtP-vec3(99.04,25.76,-65.35)));
+        float glow=max(0.,1.-min(min(roomDist.x,roomDist.y),roomDist.z)*.238);
+        outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.91,1.19,.645)*glow*glow;
+      }
+      // Warm spill on the projecting, street-facing Moana verandas.
+      if(courtPower>.001 && courtP.z>6. && courtP.z<30. && courtP.x>49. && courtP.x<182. && courtP.y<30.){
+        float lamp=1.-smoothstep(0.,2.6,abs(mod(courtP.x-1.4,6.31)-3.155));
+        float rise=smoothstep(4.,12.,courtP.y)*(1.-smoothstep(21.,30.,courtP.y));
+        outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.,.61,.29)*(.082+.24*lamp)*rise;
+      }
       if(courtPower>.001 && courtP.y<26. && all(lessThan(abs(deckUV-.5),vec2(.5)))){
         vec3 spill=texture2D(courtLights,deckUV).rgb;
         float height=courtP.y-2.32;
@@ -118,7 +146,7 @@ export function courtyardFinish(m) {
         float shade=smoothstep(-63.,-59.,courtP.z)*smoothstep(76.,80.,courtP.x);
         lobby*=1.-.64*shade*(1.-smoothstep(2.,3.2,height));
         lobby+=.048*smoothstep(1.,6.,height)*(1.-smoothstep(7.,23.,height));
-        float pools=spill.r*exp(-.52*abs(height-.62));
+        float pools=spill.r*1.43*exp(-.43*abs(height-.62));
         float foliage=spill.b*(1.05+.28*smoothstep(1.,3.,height))*exp(-.169*max(0.,height-2.));
         float fade=1.-smoothstep(.35,.5,max(abs(deckUV.x-.5),abs(deckUV.y-.5)));
         // Scallops cast by the fixtures above the continuous white fascia.
@@ -126,11 +154,11 @@ export function courtyardFinish(m) {
         float dx=mod(courtP.x-61.,8.)-4.;
         float cone=(1.-smoothstep(.05,.35,abs(courtP.z+62.78)))*
           (1.-smoothstep(.3,1.,abs(dx)/(.23+max(drop,0.)*1.3)))*smoothstep(0.,.28,drop);
-        vec3 warm=vec3(1.,.57,.25)*(pools+lobby)+vec3(1.,.89,.54)*foliage;
+        vec3 warm=vec3(1.,.53,.22)*(pools+lobby)+vec3(1.,.89,.54)*foliage;
         warm+=vec3(1.,.81,.53)*cone*.48;
         float rimLight=exp(-.56*abs(courtP.y-2.5))*exp(-.32*abs(courtP.z+50.));
         warm+=vec3(1.,.52,.17)*spill.b*exp(-1.4*abs(height));
-        outgoingLight+=diffuseColor.rgb*courtPower*fade*(warm+vec3(.076,.24,.53)*rimLight);
+        outgoingLight+=diffuseColor.rgb*courtPower*fade*(warm+vec3(.024,.144,.197)*rimLight);
       }
       #include <opaque_fragment>`,
       )
@@ -157,7 +185,7 @@ export function courtyard(scene, trunks) {
   for (const x of sconces) bulb(x, 7.06, -62.46, 1.93, 0xffedce)
   for (let x = 63; x <= 107; x += 4) bulb(x, 4.97, -63.38, 0.67)
   for (const [x, z] of deckLights) bulb(x, 3.09, z, 0.47)
-  for (const x of [103.7, 106.7]) bulb(x, 4.73, -39, 0.95, 0xfff4db)
+  for (const x of [100.3, 99.63]) bulb(x, 4.73, -45, 0.95, 0xfff4db)
   const post = [72.1, 6.36, -44.2],
     post2 = [71.7, 6.58, -56.3]
   function strand(a, b, sag) {

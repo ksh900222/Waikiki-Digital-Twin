@@ -1,4 +1,5 @@
 import { destinations } from './stops.js'
+import { roomPlaces, onBalcony } from './balconies.js'
 import { avenue } from '../avenue.js'
 import { controller as original, places } from '../navigation.js'
 import { contains, toWorld } from '../map.js'
@@ -13,7 +14,7 @@ places.splice(
   0,
   ['pool', '셰러턴 프린세스 카이울라니 수영장', ...circuit[0], 0, ...poolPoint(-7, 0), 3.82],
   ['pool-plan', '셰러턴 수영장 수직 항공뷰', centre[0], centre[1] + 0.34, 24, ...centre, 2.274],
-  ['pool-view', '셰러턴 객실 쪽 수영장 전망', ...avenue(88, -63.45), 28, ...avenue(88, -45.9), 3.1],
+  ...roomPlaces,
   ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],
   ...destinations,
 )
@@ -154,7 +155,9 @@ export function controller(map, update) {
   let active = null,
     dist = 0,
     index = 0
+  const balcony = onBalcony(nav, update)
   nav.tour = () => {
+    if (balcony.tour()) return
     if (s.tour || s.air || !routes[s.place]) return tour()
     const path = routes[s.place]
     if (path.length < 2) return
@@ -179,6 +182,7 @@ export function controller(map, update) {
   // Integrate translations in short steps so a slow frame at 8x cannot
   // tunnel through the railings. Turning and the sun use real time.
   nav.tick = (dt) => {
+    if (balcony.move(dt)) return
     const boost = s.keys.has('ShiftLeft') || s.keys.has('ShiftRight') ? 3 : 1
     const speed = Math.min(8, s.pace * boost)
     const steps = s.air ? 1 : Math.max(1, Math.ceil((dt * speed * 3.45) / 0.085))

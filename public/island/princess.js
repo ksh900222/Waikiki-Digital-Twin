@@ -1,3 +1,6 @@
+import { streetscape, borders } from './kalakaua.js'
+import { veranda } from './veranda.js'
+import { fittings } from './lanai.js'
 import { oceanfront } from './oceanfront.js'
 import { district } from './district.js'
 import { resort } from './resort.js'
@@ -63,8 +66,8 @@ function furniture(f) {
   let n = 0
   const pair = (x, z, a, covered = true) => {
     const g = f.sub(x, z, a)
-    if (covered) shade(g.sub(0, -0.82))
-    if ((x === 74.23 && covered) || (x === 101.79 && z < -49) || (z === -59.38 && x > 83 && x < 90)) cabana(g)
+    if (covered === 'cabana') cabana(g)
+    else if (covered) shade(g.sub(0, -0.82))
     for (const side of [-1, 1]) lounger(g.sub(0.58 * side, 0, cos(n * 19) * 0.034), ++n)
     g.solid(disc, 0, 2.778, 0.565, 0.436, 0.048, 0.436, 0xc37539)
     g.pole(0, 2.55, 0.565, 0.055, 0.45, bronze)
@@ -74,13 +77,20 @@ function furniture(f) {
       g.pole(0.12, 3.032, 0.56, 0.011, 0.109, cream)
     }
   }
-  for (let i = 0; i < 5; i++) pair(80.6 + 3.61 * i, -59.38, 0, i !== 0 && i !== 4)
-  for (let i = 0; i < 4; i++) pair(101.79, -55.13 + i * 3.34, -PI / 2, i !== 3)
-  for (let i = 0; i < 3; i++) pair(74.23, -53.89 + i * 3.25, PI / 2, i !== 2)
-  pair(79.1, -41.1, PI - 0.48)
-  pair(90.76, -40.62, PI)
-  pair(94.4, -40.9, PI + 0.29)
-  for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) shade(f.sub(62.82 + j * 4.58, -56.23 + i * 4.92))
+  for (let i = 0; i < 5; i++) pair(79.73 + 3.405 * i, -59.38, 0, i !== 4)
+  for (const [x, z, a] of [
+    [98.9, -59.53, -0.48],
+    [100.96, -56.81, -1.12],
+    [101.68, -53.47, -1.5],
+    [101.74, -50.1, -1.61],
+  ])
+    pair(x, z, a)
+  pair(72.44, -58.11, 1.32)
+  pair(72.69, -54.58, PI / 2, 'cabana')
+  pair(72.69, -51.24, PI / 2, 'cabana')
+  for (let i = 0; i < 5; i++) lounger(f.sub(73.1, -47.634 + 1.284 * i, PI / 2), ++n)
+  pair(77.97, -40.07, PI - 0.145)
+  pair(81.36, -40.15, PI - 0.05)
 }
 function rails(f) {
   // Separate the shallow steps at the west end from the main basin.
@@ -145,22 +155,16 @@ function plantBeds(f, map) {
       )
   }
   for (const args of [
-    [71.1, -49.42, 11.5, PI / 2],
+    [70.48, -46.4, 9.17, PI / 2, 0.19],
     [89, -63, 17],
     [106, -49.1, 12.6, PI / 2],
     [98, -33.31, 17],
 
     [77.73, -35.7, 5],
-    [102, -58.56, 6],
+    [104.24, -56.57, 6.53, PI / 2],
   ])
     bed(...args)
-  // Raised semicircular Lavarock stage.
-  const g = f.sub(71.28, -30.84, PI)
-  g.solid(disc, 0, 2.63, 0, 10.9, 0.68, 10.9, 0x654335)
-  g.solid(disc, 0, 2.988, 0, 10.6, 0.05, 10.6, 0x54663a)
-  g.block(0, 0, 5.54)
-  for (let i = -7; i <= 7; i++)
-    bed(71.28 + 5.31 * sin(i * 0.197), -30.84 - 5.31 * cos(i * 0.197), 1.06, -i * 0.197, 0.24)
+  veranda(f)
 }
 function bar(f) {
   f.box(0, 5.93, 0, 18, 0.53, 5.08, 0xf0e3ce)
@@ -201,9 +205,14 @@ function bar(f) {
 }
 // Pleated valances and tied sun curtains on the poolside cabanas.
 function cabana(f) {
+  for (let k = -9; k <= 9; k++) f.solid('koa', k * 0.161, 4.645, 0, 0.125, 0.081, 2.959, bronze)
+  for (const side of [-1, 1]) {
+    f.solid('koa', 0, 4.542, 1.364 * side, 3.141, 0.168, 0.133, bronze)
+    for (const s of [-1, 1]) f.solid('koa', s * 1.439, 3.446, 1.364 * side, 0.119, 2.276, 0.138, bronze)
+  }
   for (let s of [-1, 1]) {
     f.solid('koa', s * 1.49, 3.46, 0, 0.085, 2.3, 0.081, wood)
-    f.box(s * 1.49, 4.543, -0.82, 0.098, 0.116, 1.65, cream)
+    f.box(s * 1.49, 4.543, -0.82, 0.098, 0.116, 1.65, bronze)
     f.block(s * 1.49, 0, 0.29)
     for (let j = -6; j <= 6; j++) {
       const z = j * 0.117
@@ -260,13 +269,13 @@ function towerBase(f) {
 }
 function gardens(f, map) {
   for (const [x, z, n] of [
-    [73, -36.9, 11],
+    [74, -33.18, 10],
     [93.52, -34.87, 7],
     [101, -34.8, 6],
     [109, -51, 13],
     [112, -45, 11],
     [68, -62, 10],
-    [73, -59, 6],
+    [71, -61, 5],
     [101, -61, 5],
     [96, -63, 6],
     [65, -38, 8],
@@ -283,9 +292,9 @@ function gardens(f, map) {
   for (const [u, v, h] of [
     [114, -45, 8.8],
     [107, -38, 7],
-    [73, -37, 6.5],
+    [79.46, -38.4, 4.17],
     [109, -52, 7.5],
-    [66, -36, 7],
+    [65.67, -33.84, 5.26],
     [66, -61, 6.2],
     [102, -62, 6.1],
   ])
@@ -355,8 +364,11 @@ export function landmarks(work, map) {
   retail(work, map)
   const f = strip(0, 0)
   avenues(work)
+  fittings(f)
+  streetscape(work, map)
+  borders(f)
   lobby(strip(85, -64.72))
-  towerBase(strip(59.9, -48.19).sub(0, 0, PI / 2))
+  towerBase(strip(56.21, -48.19).sub(0, 0, PI / 2))
   gardens(f, map)
   for (const [x, z] of deckLights) {
     f.solid('brass', x, 2.675, z, 0.14, 0.697, 0.14, bronze)
@@ -372,10 +384,10 @@ export function landmarks(work, map) {
   furniture(f)
   rails(work.frame(...centre, bearing))
   plantBeds(f, map)
-  bar(strip(61.87, -49).sub(0, 0, PI / 2))
+  bar(strip(59.74, -49).sub(0, 0, PI / 2))
   resort(work, map)
   oceanfront(work, map)
-  const desk = strip(105.3, -38.2, true)
+  const desk = strip(101.26, -45.273).sub(0, 0, -1.304)
   desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)
   desk.sign(0, 2.918, 0.547, 2.4, 0.38, 'POOL  DESK', '#325152')
   desk.box(0, 4.88, 0, 5, 0.22, 2.6, cream)
@@ -392,10 +404,10 @@ export function landmarks(work, map) {
   }
   for (const [x, z, a] of [
     [77, -60, 0.4],
-    [104, -43, -1],
-    [72.6, -40, 2.13],
+    [102.5, -41.25, -1],
+    [75.6, -40.5, 2.13],
     [82.6, -23, 0.7],
-    [65, -50, 2.69],
+    [64.69, -48.7, 2.69],
     [96, -38, 0.43],
   ])
     map.streetPeople.push([...f.at(x, z), a])

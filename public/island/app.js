@@ -1,3 +1,7 @@
+import { roomPlaces } from './balconies.js'
+import { roofscape, hedges } from './kalakaua.js'
+import { stageFloor } from './veranda.js'
+import { hotel } from './lanai.js'
 import { persistent } from './continuity.js'
 import { courtyard, courtyardFinish } from './courtyard.js'
 import { comparison } from './stops.js'
@@ -19,7 +23,15 @@ import { gore, pillow, pad, ceramic, board, basalt, carving } from './models.js'
 import { indirect, stream } from './tiles.js'
 
 export { sails } from './catamaran.js'
-export { $, minimap, refresh } from '../ui.js'
+export { $, minimap } from '../ui.js'
+export function refresh(s) {
+  ui.refresh(s)
+  if (roomPlaces.some(([id]) => id === s.place)) {
+    ui.$('air').ariaPressed = false
+    ui.$('walk').lastElementChild.textContent = '정원으로'
+    ui.$('tour').lastElementChild.textContent = s.tour ? '투어 정지' : '전망 투어'
+  }
+}
 const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
 lanai.anisotropy = 8
 let library, updateBeach, reflectPool
@@ -74,6 +86,10 @@ function decorate(m, key, patch) {
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
   shoreline(scene, map, assets)
+  hotel(scene)
+  stageFloor(scene)
+  roofscape(scene, assets)
+  hedges(scene)
   reflectPool = basin(scene, map, assets, profile)
   const before = scene.children.length
   const identify = elevations(scene, map, kit, assets, profile)
@@ -90,6 +106,21 @@ export function buildings(scene, map, kit, assets, profile) {
   decorate(material, 'rooms', rooms)
   courtyardFinish(material)
   walls[0].userData.poolMirror = true
+  decorate(walls[1].material, 'banyan', (s) => {
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+    // The illuminated arches of the historic wing are visible through
+    // the railings after dusk. Keep lit rooms separate from the wash.
+    if(facadePos.x> -45.){
+     float level=smoothstep(3.,6.,facadePos.y);
+     outgoingLight+=lampPower*level*vec3(1.,.63,.32)*(
+      diffuseColor.rgb*(.27+.155*pow(abs(sin(facadePos.x*.83)),4.))+
+      glass*(.089+1.38*occupied)*curtains*shade);
+    }
+    #include <opaque_fragment>`,
+    )
+  })
 }
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
@@ -109,8 +140,10 @@ export function vegetation(map, kit, assets, profile) {
           // Keep the hanging sprays above the retail arcade.
           if (u > 74 && u < 112 && v > -22 && v < 4) {
             if (g === 'orb') return
-            p[1] = Math.max(10.8, p[1])
-            p[4] *= 0.67
+            p[1] = Math.max(9.5, p[1])
+            p[4] *= 0.52
+            p[3] *= 0.72
+            p[5] *= 0.72
           }
         }
         if (g.name === 'Coconut palms' && profile.name === 'desktop') {
@@ -330,6 +363,23 @@ export function contactPass(renderer, scene, camera, profile, map) {
 }
 export function bind(nav, resize, query) {
   if (!query.has('time')) query.set('time', '16:40')
+  // Frame the foreground waterline and the horizon together, then
+  // restore the visitor's own lens when leaving the balcony.
+  const go = nav.go
+  let lens
+  nav.go = (key) => {
+    if (lens !== undefined) {
+      ui.$('fov').value = lens
+      lens = undefined
+      resize()
+    }
+    go(key)
+    if (key === 'pool-view') {
+      lens = ui.$('fov').value
+      ui.$('fov').value = '80'
+      resize()
+    }
+  }
   const time = ui.bind(nav, resize, query)
   if (query.get('hud') === '0') ui.$('hud').hidden = true
   const pace = document.createElement('button')
@@ -357,7 +407,7 @@ export function bind(nav, resize, query) {
   })
   const hint = document.createElement('p')
   hint.textContent =
-    'R 또는 속도 버튼으로 걷기, 수영, 항공뷰와 자동 투어 속도를 1·2·4·8배로 바꿉니다. Shift를 누르면 잠시 가속합니다.'
+    '객실에서는 발코니 안에서 움직입니다. 자동 투어로 전망을 둘러보고 걷기로 정원에 내려가세요. 지상에서는 R 또는 속도 버튼으로 1·2·4·8배를 선택하고 Shift로 가속합니다.'
   ui.$('controls').append(hint)
   const link = ui.$('original')
   let last = ''

@@ -32,7 +32,7 @@
 
 칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 55개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 60개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 셰러턴 발코니와 수영장 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
@@ -51,6 +51,18 @@
 
 ### 프린세스 카이울라니
 
+[프린세스 윙에서 본 수영장과 모아나](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-view&time=13:05&speed=0) · [밤에 내려다보는 정원](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-corner&time=20:16&speed=0) · [아이나하우 9층 바다 전망](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=lanai&time=13:05&speed=0) · [발코니에 앉아서 보는 저녁](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=lanai-seat&time=19:12&speed=0)
+
+발코니 안에서는 조이스틱이나 WASD로 움직이고 화면을 끌어 시선을 돌립니다. **전망 투어**는 그 자리에서 좌우와 아래를 보여 줍니다. **정원으로**를 누르면 수영장 옆 산책로로 내려갑니다. 공중에서 보이는 중심 시점은 바다와 수면이 한 화면에 들어오도록 시야각을 넓힙니다. 다른 장소로 이동하면 이전 시야각이 복원됩니다.
+
+[객실 영상의 난간과 하얏트 방향](https://www.youtube.com/watch?v=yInoQhrxr1w&t=150s), [해질 무렵 난간 너머 모아나](https://www.youtube.com/watch?v=yInoQhrxr1w&t=187s), [풀사이드에서 본 두 동](https://www.youtube.com/watch?v=DPV5Tx5hfbw&t=100s)을 대조했습니다. 두 외벽의 길이와 방향은 지도상의 윤곽에서 잡고 발코니 돌출 폭, 층고, 촬영 위치는 영상에 나타나는 건물 간 겹침으로 추정했습니다. 특정 호실이나 치수를 실측한 모델은 아닙니다.
+
+[호텔 상공](https://earth.google.com/web/@21.2771445,-157.8260556,0a,115d,35y,0h,0t,0r)의 타원형 수면과 정원 경계를 기준으로 무대, 바 앞 식사 공간, 수건 데스크의 위치를 정했습니다. [최근 영상의 카바나와 야간 수면](https://www.youtube.com/watch?v=yInoQhrxr1w&t=202s)을 참고해 목재 차양을 배치했습니다. 촬영 시기에 따라 달라지는 의자와 파라솔 배열은 한 가지 배치로 고정했습니다.
+
+[셰러턴 상가 앞](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=biki-row&time=13:05&speed=0) · [로열 하와이안 센터 맞은편](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=bakery&time=13:05&speed=0)
+
+[대로를 걷는 영상](https://www.youtube.com/watch?v=ZQfNQLNVCKc&t=249s)과 [식당 외관](https://www.youtube.com/watch?v=ZQfNQLNVCKc&t=411s)을 보고 상가 앞 생울타리와 돌 화단, 식당 위의 단차와 청록색 장식을 추가했습니다. 모아나의 세 돌출부와 지붕, 하얏트의 모서리와 발코니는 객실에서 보이는 방향에도 반영했습니다.
+
 [밤 9시 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&time=21:00&speed=0&hud=0) · [스플래시 바와 풀사이드](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=garden&time=21:00&speed=0) · [해 질 무렵부터 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&time=18:28&speed=600&auto=1)
 
 [풀사이드 영상 5분 8초](https://www.youtube.com/watch?v=lbo_Hi5omrI&t=308s), [객실에서 본 수영장](https://sowhatshouldwedo.com/oahu/oahu-hotels/sheraton-princess-kaiulani-princess-ocean-view/), [데크에서 찍은 사진](https://kurin8.com/sheraton-princess-kaiulani/)을 참고해 수중등과 스플래시 바 전구, 야자수와 호텔 외벽 조명을 배치했습니다. 수면을 비스듬히 보면 푸른 물 위에 전구와 파라솔이 비치고, 위에서 내려다보면 수중등이 비추는 바닥과 계단이 보입니다. 촬영 시기와 노출이 달라 광원 위치와 색은 추정했습니다.
@@ -67,7 +79,7 @@
 
 ### 새 버전 검증과 재생성
 
-저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 55개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 60개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
 
 로컬 서버에서 `SIMULATOR_URL=http://127.0.0.1:5010/ node tools/pool-browser.js`를 실행하면 휴대폰의 화면 회전, 수영장과 바다 반사, 조명 전환, 안내 복원을 검사합니다. `WK=1`을 추가하면 WebKit을 사용합니다. 결과 화면은 `previews/poolnight/`에 저장됩니다.
 

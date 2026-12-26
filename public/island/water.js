@@ -55,13 +55,20 @@ export function basin(scene, map, assets, profile) {
       vec2 rel=vMapUv*6.75-vec2(${origin[0]},${origin[1]});
       vec2 p=vec2(rel.x+rel.y,rel.y-rel.x)*.70710678;
       float d=length(p-p/max(.001,length(p/axes)));
-      float wet=exp(-d*.85);
+      float wet=exp(-d*.45);
+      float poolsOfWater=smoothstep(.21,.61,texture2D(map,vMapUv*1.37).r);
+      wet*=.55+.87*poolsOfWater;
       outgoingLight*=1.-wet*.24;
       outgoingLight+=vec3(.008,.041,.094)*wet*courtPower;
       vec3 eye=normalize(vViewPosition);
       vec3 reflected=(vec4(reflect(-eye,normal),0.)*viewMatrix).xyz;
       float sheen=pow(1.-abs(dot(eye,normal)),3.)*max(.0,reflected.y);
-      outgoingLight+=vec3(.68,.36,.1)*sheen*courtPower*(.3+.7*wet);
+      // Project the reflected direction back into the baked fixture
+      // map. The flagstone normals break up the long wet glints.
+      vec2 ray=mat2(.723,-.691,.691,.723)*reflected.xz;
+      vec3 streak=texture2D(courtLights,deckUV+ray*.035/max(.16,reflected.y)).rgb;
+      float hot=pow(max(0.,streak.r+.54*streak.g),3.);
+      outgoingLight+=vec3(1.,.69,.39)*(.19+4.7*hot)*sheen*courtPower*(.22+1.34*wet);
       #include <opaque_fragment>`,
       )
   }
@@ -158,14 +165,14 @@ export function basin(scene, map, assets, profile) {
        float cone=max(0.,dot(offset,normalize(lamp/(axes*axes))));
        beam+=exp(-.19*dist2)*(.25+.75*cone*cone/(.18+dist2));
      }
-     vec3 blue=mix(vec3(.001,.112,.516),vec3(.014,.46,.94),smoothstep(.26,.94,facing));
-     blue*=.91+.14*ca-.22*smoothstep(.87,1.,radius);
-     blue+=vec3(.039,.223,.38)*beam+vec3(.87,1.04,1.36)*spot;
+     vec3 blue=mix(vec3(.001,.225,.457),vec3(.014,.52,1.02),smoothstep(.26,.94,facing));
+     blue*=.89+.23*ca-.32*smoothstep(.87,1.,radius);
+     blue+=vec3(.035,.33,.41)*beam+vec3(.87,1.04,1.36)*spot;
      blue=mix(blue,blue*.69+vec3(.13,.26,.27)*tread,stairs*.77);
      col=mix(col,blue,bulbs);
      vec4 projected=viewToPool*vec4(P,1.);
      vec2 coord=projected.xy/max(.001,projected.w)*.5+.5;
-     vec2 slope=rip*mix(vec2(.008,.021),vec2(.004,.012),bulbs);
+     vec2 slope=rip*mix(vec2(.008,.021),vec2(.004,.019),bulbs);
      slope.y+=.0014*sin(q.x*8.+q.y*11.-t*1.7);
      coord+=slope;
      vec2 edge=min(coord,1.-coord);
@@ -174,9 +181,9 @@ export function basin(scene, map, assets, profile) {
      vec3 reflection=texture2D(mirrored,clamp(coord,.002,.998)).rgb;
      vec3 image=mix(col,reflection,weight*valid*fresnel);
      // Bright reflected lamps cut through the transmitted blue at grazing angles.
-     float highlight=smoothstep(.58,.98,min(reflection.r,reflection.g));
-     outgoingLight=image+reflection*highlight*bulbs*weight*valid*(.28+.72*(1.-facing));
-     outgoingLight+=vec3(3.,2.8,2.62)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),650.);
+     float highlight=smoothstep(.39,.88,min(reflection.r,reflection.g));
+     outgoingLight=image+reflection*highlight*bulbs*weight*valid*(.29+1.06*(1.-facing));
+     outgoingLight+=vec3(1.47,1.45,1.39)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),1240.);
      outgoingLight+=vec3(.45,.63,.91)*moonLight*pow(max(0.,dot(reflect(-V,N),moonDir)),600.);
      #include <opaque_fragment>`,
       )

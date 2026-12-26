@@ -6,6 +6,8 @@ export const stops = [
   ['passage', '카이울라니 · 카이 프레시 입구', 84.38, -11.95, 84.6, -34, 5.27, 'biki'],
   ['arrival', '셰러턴 · 차량 진입로', 133.4, -44.2, 119.4, -56, 7.39, 'biki'],
   ['to-sea', '셰러턴 수영장 → 쿠히오 해변', 84.45, -39.3, 84.5, -16.8, 4.29, 'portico'],
+  ['biki-row', '칼라카우아 · 카이울라니 산책로', 79.49, -10.92, 46.5, -13.18, 4.62, 'biki'],
+  ['bakery', '로열 하와이안 센터 · 치즈케이크 팩토리 건너편', -51.74, -8.52, -65, 13, 6.37, 'terrace'],
   ['kai-shops', '카이울라니 · 상가 모퉁이', 131, -26, 114, -19, 7.74, 'biki'],
   ['moana-deck', '모아나 · 수영장 데크', 68.8, 67.67, 61.4, 85, 2.46, 'portico'],
   ['beach-bar', '모아나 · 반얀 코트와 비치 바', 84.02, 55.3, 84.4, 81, 2.92, 'portico'],
@@ -26,7 +28,8 @@ export const stops = [
 ]
 const original = new Map(stops.map(([id, , , , , , , nearby]) => [id, nearby]))
 export function comparison(key) {
-  if (['pool', 'pool-plan', 'pool-view', 'princess'].includes(key)) return 'biki'
+  if (['pool', 'pool-plan', 'pool-view', 'pool-corner', 'lanai', 'lanai-seat', 'princess'].includes(key))
+    return 'biki'
   return original.get(key) || key
 }
 export const destinations = stops.map(([id, label, u, v, a, b, y]) => [
