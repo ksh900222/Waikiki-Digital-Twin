@@ -277,7 +277,7 @@ export function streets(scene, map, data, assets, profile) {
     if (u > 77 && u < 96 && v > 0) continue
     streetlight(frame(x, z, angle + (v > center(u) ? PI : 0)))
   }
-  for (const u of [-192, -160, -113, -81, -51, -32, -1, 108, 151, 185, 214, 259])
+  for (const u of [-192, -160, -113, -81, -51, -32, 5.75, 108, 151, 185, 214, 259])
     streetlight(strip(u, center(u) - 7.79))
   bikes(strip(57, -7.84))
   for (const [x, z] of data.stops) {
@@ -343,13 +343,14 @@ export function streets(scene, map, data, assets, profile) {
       }
     }
   }
-  const move = traffic(scene, profile, assets.cars)
+  const move = traffic(scene, profile, assets.cars, assets.sedan)
   landscaping(map, work)
-  work.finish()
+  const updateGlass = work.finish()
   kit.flush()
-  return (camera, t) => {
+  return (camera, t, renderer) => {
     kit.update(camera)
     move(camera, t)
+    updateGlass(renderer, camera, t)
   }
 }
 // Clustered palm beds keep a continuous clear path between storefronts and curbs.
@@ -399,7 +400,7 @@ function landscaping(map, { strip }) {
     [160, 18],
     [221, 21.6],
     [252, 24.5],
-    [-67, 11.85],
+    [-53, 11.85],
     [-81, -11.8],
     [-116, 12.4],
     [-168, -8.7],
@@ -422,21 +423,12 @@ function landscaping(map, { strip }) {
 function bed(f, w) {
   f.box(0, 2.249, 0, w, 0.02, 1.15, 0x5a6734)
   f.shade(0, 0, 2.54, 0.64)
-  for (let j = 0; j < 31; j++) {
-    const u = (rand() - 0.5) * w * 0.95,
-      v = (rand() - 0.5) * 0.94
-    const size = 0.35 + rand() * 0.6
-    f.solid(
-      'orb',
-      u,
-      2.28 + size * 0.28,
-      v,
-      0.21,
-      size,
-      0.24,
-      pick([0x87a32b, 0x607b24, 0x4e701d, 0x356339, 0x7eae3c]),
-      rand() * 1.3 - 0.65,
-      rand() * 1.5 - 0.75,
-    )
+  for (let j = -2; j <= 2; j++) {
+    const x = j * w * 0.172,
+      seed = f.at(x, 0)[0]
+    const size = 0.39 + 0.16 * (1 + sin(seed * 3.04))
+    f.plant(x, 2.24, 0.13 * cos(seed), size, seed, j % 2 !== 0)
+    f.plant(x, 2.24, -0.28, 0.25, seed + 4)
+    f.solid('orb', x, 2.31, 0, 0.65, 0.19, 0.58, 0x385622)
   }
 }

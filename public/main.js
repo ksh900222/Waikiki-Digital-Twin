@@ -1,3 +1,5 @@
+import { sedan } from './sedan.js'
+import { planting } from './planting.js'
 import { contactPass } from './contact.js'
 import { carKit } from './traffic.js'
 import { streets } from './streets.js'
@@ -36,9 +38,17 @@ async function start() {
     concrete: 'm-gravel_concrete_02',
     water: 'waternormals',
     shops: 'showrooms',
+    people: 'pedestrians',
+    evPaint: 'ev-diffuse',
+    evNormal: 'ev-normal',
+    evFinish: 'ev-orm',
     wood: 'm-brown_planks_04',
     stone: 'm-coral_stone_wall',
     bark: 'm-palm_tree_bark',
+    barkNormal: 'm-palm_tree_bark_nor_gl',
+    fern: 'm-fern_02_diff_1k',
+    leaf: 'm-calathea_orbifolia_01_diff_1k',
+    cutout: 'm-calathea_orbifolia_01_alpha_1k',
   }
   if (profile.compactSky || renderer.capabilities.maxTextureSize < 6144) {
     files.sky = 'm-' + files.sky
@@ -54,16 +64,20 @@ async function start() {
     progress.value++
     return data
   }
-  const [data, terrain, ridge, streetData, vehicles] = await Promise.all([
+  const [data, terrain, ridge, streetData, vehicles, ferns, calathea, ev, people] = await Promise.all([
     loadFile('waikiki.json', 'json'),
     loadFile('oahu.bin', 'arrayBuffer'),
     loadFile('diamond-head.bin', 'arrayBuffer'),
     loadFile('streets.json', 'json'),
     loadFile('vehicles.bin', 'arrayBuffer'),
+    loadFile('fern_02-lod.bin', 'arrayBuffer'),
+    loadFile('calathea_orbifolia_01-lod.bin', 'arrayBuffer'),
+    loadFile('sedan.bin', 'arrayBuffer'),
+    loadFile('pedestrians.bin', 'arrayBuffer'),
     ...Object.entries(files).map(async ([key, path]) => {
       assets[key] = texture(
         await loader.loadAsync('assets/' + path + '.jpg'),
-        key === 'water' || key === 'normal',
+        ['water', 'normal', 'barkNormal', 'cutout', 'evNormal', 'evFinish'].includes(key),
       )
       progress.value++
     }),
@@ -71,6 +85,8 @@ async function start() {
   const map = makeMap(data),
     kit = instances(scene, profile)
   map.streets = streetData
+  assets.plant = planting(assets, profile, ferns, calathea)
+  assets.sedan = sedan(ev, assets)
   assets.cars = carKit(vehicles, assets)
   map.lighting = groundLight(scene, map, profile)
   const sky = atmosphere(scene, renderer, assets, profile)
@@ -86,7 +102,7 @@ async function start() {
   reseed(619)
   beach(scene, map, kit, profile)
   reseed(5718)
-  const updateVisitors = visitors(scene, map, profile)
+  const updateVisitors = visitors(scene, map, profile, people, assets.people)
   map.lighting.finish()
   kit.flush()
   const render = contactPass(renderer, scene, camera, profile, map)
@@ -147,8 +163,8 @@ async function start() {
     sky(seconds, time(dt), camera)
     boats(seconds)
     updateVisitors(camera)
-    streetView(camera, seconds)
     kit.update(camera)
+    streetView(camera, seconds, renderer)
     reflect(renderer, camera, seconds)
     drawMap(s)
     render()

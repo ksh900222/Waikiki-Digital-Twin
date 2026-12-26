@@ -184,7 +184,7 @@ export function carKit(buffer, assets) {
   return models
 }
 
-export function traffic(scene, profile, models) {
+export function traffic(scene, profile, models, ev) {
   const cars = []
   const shade = paint(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 6, 64, 64, 63)
@@ -225,8 +225,12 @@ export function traffic(scene, profile, models) {
       o.visible = dist < profile.detail + 60 && dist > (bus ? 6 : 2.76) && camera.position.y < 44 && u > -321
       if (!o.visible) continue
       const near = dist < Math.min(105, profile.detail * 0.48)
-      o.geometry = near || bus ? model : simplified.get(model)
-      o.material = near && !bus ? model.material : mat
+      const detail =
+        (model === models[0] || model === models[1] || model === models[8]) &&
+        dist < (profile.name === 'phone' ? 24 : 48) &&
+        camera.position.y < 14
+      o.geometry = detail ? ev : near || bus ? model : simplified.get(model)
+      o.material = o.geometry.material || mat
       o.position.set(x, 2.113, z)
       o.rotation.y = angle - Math.atan((center(u + 3) - center(u - 3)) / 6)
     }

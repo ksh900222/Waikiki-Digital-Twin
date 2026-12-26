@@ -20,13 +20,19 @@ export function visibility(scene, close) {
     object.setColorAt(0, items[0][1])
     object.instanceColor.setUsage(T.DynamicDrawUsage)
     object.userData.skipMirror = close
+    const bed = g.userData.smallPlants
+    const tile = bed ? 10 : 48
     const cells = new Map()
     for (const [m, c, distance] of items) {
-      const x = Math.floor(m.elements[12] / 48),
-        z = Math.floor(m.elements[14] / 48)
+      const x = Math.floor(m.elements[12] / tile),
+        z = Math.floor(m.elements[14] / tile)
       const key = x + ':' + z + ':' + distance
       if (!cells.has(key))
-        cells.set(key, { center: new T.Vector3(x * 48 + 24, 14, z * 48 + 24), distance, items: [] })
+        cells.set(key, {
+          center: new T.Vector3((x + 0.5) * tile, bed ? 4 : 14, (z + 0.5) * tile),
+          distance,
+          items: [],
+        })
       cells.get(key).items.push([m, c])
     }
     const matrices = new Float32Array(items.length * 16),
@@ -34,7 +40,7 @@ export function visibility(scene, close) {
     let i = 0
     for (const cell of cells.values()) {
       cell.start = i
-      let radius = 36
+      let radius = bed ? 8 : 36
       const pos = new T.Vector3()
       for (const [m, c] of cell.items) {
         m.toArray(matrices, i * 16)
@@ -46,7 +52,7 @@ export function visibility(scene, close) {
         i++
       }
       cell.end = i
-      cell.sphere = new T.Sphere(cell.center, radius + 30)
+      cell.sphere = new T.Sphere(cell.center, radius + (bed ? 7 : 30))
       delete cell.items
     }
     batches.push({ object, cells: [...cells.values()], matrices, colors })
@@ -71,7 +77,7 @@ export function visibility(scene, close) {
     for (const { object, cells, matrices, colors } of batches) {
       let count = 0
       for (const { sphere, center, distance, start, end } of cells) {
-        const range = distance + sphere.radius - (close ? 23 : 0)
+        const range = distance + sphere.radius - (object.geometry.userData.smallPlants ? 7 : close ? 23 : 0)
         if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
         object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)
         object.instanceColor.array.set(colors.subarray(3 * start, 3 * end), count * 3)

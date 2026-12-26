@@ -90,12 +90,28 @@ for (const [mode, config] of [
       'walk',
       'portico',
       'market',
+      'terrace',
+      'gallery',
+      'showroom',
       'arcade',
       'kuhio-ave',
     ]) {
       await p.evaluate((id) => window.inspect.nav.go(id), key)
       const s = await stats()
       assert.equal(s.fov, (key === 'panorama' ? 43 : 60) + (mode === 'phone' ? 11 : 0))
+      if (key === 'showroom') {
+        const detail = await p.evaluate(() => {
+          const { scene } = window.inspect
+          const cars = scene.children.find((o) => o.isInstancedMesh && o.name === 'Electric sedan')
+          const glass = scene.children.find((o) => o.name === 'Showroom glass')
+          return [
+            cars?.count,
+            glass?.material.transparent,
+            scene.children.some((o) => o.visible && o.name === 'Shopper'),
+          ]
+        })
+        assert.deepEqual(detail, [2, true, true])
+      }
       if (mode === 'desktop' || ['beach', 'walk', 'market'].includes(key)) await capture(key)
     }
     const walk = await p.evaluate(async () => {

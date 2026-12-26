@@ -1,3 +1,4 @@
+import { env } from './environment.js'
 import { local, center } from './avenue.js'
 import { foliage } from './foliage.js'
 import * as T from './three.module.min.js'
@@ -15,8 +16,9 @@ function palmCrown(profile) {
         c.fillStyle = pick(['#9db643', '#8eb446', '#b2c955', '#7f9135', '#c6d754', '#75a234'])
         c.beginPath()
         c.moveTo(128, y)
-        c.quadraticCurveTo(x, y - 20, x, y - 68 - rand() * 20)
-        c.quadraticCurveTo(x * 0.87 + 16, y - 32, 128, y - 18)
+        const tip = y - 54 - rand() * 46
+        c.bezierCurveTo(128 + (x - 128) * 0.45, y - 13, x, y - 24, x, tip)
+        c.bezierCurveTo(x - s * 4, y - 24, 128 + (x - 128) * 0.44, y - 21, 128, y - 4.8)
         c.fill()
       }
     }
@@ -36,13 +38,13 @@ function palmCrown(profile) {
       const t = j / profile.segments,
         l = r * t
       for (const s of [-1, 1]) {
-        const w = 0.69 * s * (1 - m * 0.28)
+        const w = 0.72 * s * (1 - m * 0.28)
         const k = crown.p.length / 3
         crown.point(
           l * cos(a) - w * sin(a),
-          t * (1.95 + 5.9 * m) - t * t * (4.7 - m * 0.5),
+          t * (1.9 + 5.5 * m) - t * t * (5.15 - m * 0.85) + w * sin(t * 3.2 + i * 1.8) * 0.41,
           l * sin(a) + w * cos(a),
-          i < 6 ? 0x719978 : 0x9fcf95,
+          i < 6 ? 0x789274 : 0xb8db96,
           (s + 1) / 2,
           t,
         )
@@ -51,7 +53,29 @@ function palmCrown(profile) {
     }
   }
   const g = crown.geometry()
-  g.material = lambert({ map: leaf, alphaTest: 0.36, vertexColors: true })
+  g.material = lambert({ map: leaf, alphaTest: 0.47, vertexColors: true })
+  g.material.onBeforeCompile = (s) => {
+    s.uniforms.clock = env.clock
+    s.vertexShader =
+      'uniform float clock;\n' +
+      s.vertexShader.replace(
+        '#include <begin_vertex>',
+        `
+      #include <begin_vertex>
+      vec3 origin=instanceMatrix[3].xyz;
+      float gust=sin(clock*.97+dot(origin.xz,vec2(.065,.12)));
+      float bend=uv.y*uv.y;
+      transformed.y+=bend*(.13*gust+.068*sin(clock*1.95+position.z*1.8));
+      transformed.x+=bend*.15*gust;
+    `,
+      )
+    s.fragmentShader = s.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      outgoingLight+=diffuseColor.rgb*.095;
+      #include <opaque_fragment>`,
+    )
+  }
   g.distance = 975
   g.name = 'Coconut palms'
   g.material.shadowSide = T.DoubleSide
@@ -66,7 +90,13 @@ export function vegetation(map, kit, assets, profile) {
   bough.name = 'Leaf sprays'
   const trunk = new T.CylinderGeometry(0.13, 0.23, 1, 8)
   trunk.distance = 975
-  trunk.material = lambert({ map: assets.bark })
+  assets.bark.repeat.y = assets.barkNormal.repeat.y = 3.9
+  trunk.material = new T.MeshStandardMaterial({
+    map: assets.bark,
+    normalMap: assets.barkNormal,
+    normalScale: new T.Vector2(0.8, 0.8),
+    roughness: 0.88,
+  })
   const spots = []
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)

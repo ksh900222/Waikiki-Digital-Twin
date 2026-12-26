@@ -1,3 +1,4 @@
+import { terrace } from './terrace.js'
 import { PI, cos, sin, rand, pick } from './geometry.js'
 
 const ivory = 0xfffae9,
@@ -9,28 +10,74 @@ function planter(f, w, y = 2.24, flowers = false) {
   f.box(0, y + 0.39, 0, w + 0.065, 0.09, 0.83, sand)
   f.box(0, y + 0.445, 0, w - 0.13, 0.03, 0.66, 0x473225)
   for (let i = -w / 2 + 0.25; i < w / 2; i += 0.48) {
-    for (let j = 0; j < 4; j++) {
-      const a = j * 1.67 + i * 2
-      f.solid(
-        'orb',
-        i + 0.19 * sin(a),
-        y + 0.62,
-        0.22 * cos(a),
-        0.24,
-        0.54 + rand() * 0.62,
-        0.24,
-        pick([0x5d8324, 0x739535, 0x3c681e, 0x90ab3c]),
-        cos(a) * 0.88,
-        sin(a) * 0.94,
-      )
+    f.plant(i, y + 0.43, 0.035, 0.56 + 0.12 * cos(i * 7), i, true)
+    f.plant(i, y + 0.44, 0.225, 0.32, i + 5)
+    f.solid('orb', i, y + 0.55, 0, 0.57, 0.28, 0.54, 0x375d2b)
+    if (flowers) {
+      const tint = pick([0xe63473, 0xef6586, 0xad2c73])
+      for (let j = 0; j < 5; j++)
+        f.solid(
+          'orb',
+          i + 0.13 * cos(j * 2.4),
+          y + 0.91 + 0.095 * sin(i * 17 + j),
+          0.19 + 0.08 * sin(j * 2.4),
+          0.096,
+          0.093,
+          0.095,
+          tint,
+        )
     }
-    if (flowers) f.solid('orb', i, y + 0.97, 0.28, 0.39, 0.25, 0.31, pick([0xe63473, 0xef6586, 0xad2c73]))
     if (y < 3) f.block(i, 0, 0.5)
   }
   if (y < 3) f.shade(0, 0, w, 0.58)
 }
 
-function market({ strip, shop }, map) {
+function showroom(f, w, car) {
+  const { box, sign, solid, pole } = f
+  f.pane(0, 4, 0.361, w - 0.25, 3.44)
+  box(0, 2.24, -2.55, w, 0.098, 5.72, 0xaba9a4)
+  box(0, 5.79, -2.52, w, 0.13, 5.96, 0xe5e0d8)
+  box(0, 4.07, -5.38, w, 3.6, 0.15, 0xa8a6a2)
+  for (const j of [-1, 1]) {
+    box(4.59 * j, 4.07, -2.56, 0.2, 3.6, 5.99, 0xebe6da)
+    box(4.59 * j, 4.07, 0.44, 0.29, 3.6, 0.35, 0xefe7da)
+    box(2.95 * j, 4.07, 0.35, 0.052, 3.6, 0.07, 0x27292a)
+    sign(j * 2.22, 4.63, -5.24, 3.55, 0.65, j < 0 ? 'ENERGY' : 'CHARGING', '#2b3033', '#fafbff', 'SIZE Arial')
+    for (const x of [-1.7, 0, 1.7]) box(x, 5.707, -2.41 + j * 1.19, 1.53, 0.04, 0.36, 0xffffff)
+  }
+  // Two storeys share a deep, limestone-framed reveal. The blue-grey
+  // band between them stops at the stone piers rather than wrapping them.
+  box(0, 6.59, -2.51, w, 1.78, 5.81, 0x9eabb5)
+  box(0, 9.58, -5.29, w, 4.68, 0.2, 0x393d3f)
+  box(0, 11.76, -2.43, w, 0.41, 6.17, 0xe5decb)
+  box(0, 12.14, 0.33, w, 0.57, 0.71, 0xe2cfb3)
+  f.pane(0, 9.51, 0.331, w - 0.27, 4.13)
+  for (const x of [-4.51, -0.8, 4.51]) {
+    box(x, 7.21, 0.411, 0.59, 10.1, 0.52, 0xe6d7bb)
+    f.cladding(x, 7.23, 0.679, 0.592, 9.99)
+    box(x, 2.58, 0.428, 0.62, 0.72, 0.61, 0x302c28)
+    box(x, 6.83, 0.78, 0.32, 0.18, 0.23, 0x675e55)
+    for (const y of [5.1, 9.83]) box(x, y, 0.688, 0.586, 0.019, 0.023, 0x938878)
+  }
+  for (const j of [-1, 1]) {
+    box(4.59 * j, 9.51, -2.51, 0.22, 4.18, 5.78, 0xb2ada1)
+    for (const x of [-1.7, 0, 1.7]) box(x, 11.524, -2.4 + j * 1.21, 1.53, 0.05, 0.36, 0xffffff)
+  }
+  for (const x of [-3.08, -1.87, 1.13, 2.75]) box(x, 9.51, 0.36, 0.036, 4.1, 0.082, 0x20272d)
+  for (const y of [5.723, 7.45, 11.58]) box(0, y, 0.425, w, 0.105, 0.13, 0xe2e6e7)
+  for (let j = 0; j < 56; j++) box(-4.43 + j * 0.16, 6.57, 0.411, 0.015, 1.65, 0.023, 0x82959e, 0, 0, 0, 28)
+  sign(-2.65, 6.64, 0.455, 2.69, 0.508, 'T E S L A', '#97a6b1', '#ffffff', 'bold SIZE Arial')
+  solid(car, -1.64, 7.485, -1.42, 1, 1, 1, 0xffffff, 0, 0, PI + 0.155, 72)
+  box(0, 2.304, 0.35, w, 0.116, 0.12, 0x333537)
+  for (const x of [-2.11, -0.45, 2.11]) box(x, 4.04, 0.36, 0.038, 3.5, 0.07, 0x313339)
+  for (const x of [3.31, 3.51]) pole(x, 3.52, 0.47, 0.038, 0.75, 0x898785)
+  box(-3.63, 2.97, -1.1, 0.43, 1.36, 0.32, 0xeaeaea)
+  box(-3.63, 3.46, -0.927, 0.38, 0.26, 0.04, 0x202729)
+  solid(car, 0.26, 2.298, -2.11, 1, 1, 1, 0x475565, 0, 0, -0.38, 75)
+  f.lamp(0, 4.9, 0.78, 6)
+  for (let x = -4.5; x <= 4.5; x += 0.5) f.block(x, 0.31, 0.32)
+}
+function market({ strip, shop, sedan }, map) {
   const front = strip(-14.5, -13.24)
   // Segmented wood fascia and continuous lettering share the same arc.
   const n = 24,
@@ -59,16 +106,18 @@ function market({ strip, shop }, map) {
     )
     for (const h of [6.16, 7.53]) f.box(0, h, -0.12, w + 0.09, 0.15, 0.46, sand)
     f.box(0, 7.69, -0.39, w + 0.09, 0.18, 0.91, ivory)
-    f.solid('orb', 0, 7.98, -0.3, 1.44, 0.71, 0.8, 0x49702b)
+    f.solid('orb', 0, 7.91, -0.3, 1.34, 0.41, 0.66, 0x38592b)
+    f.plant(-0.24, 7.82, -0.22, 0.63 + 0.14 * cos(i * 6.8), i, true)
+    f.plant(0.24, 7.8, -0.14, 0.52 + 0.15 * sin(i * 4), i + 0.4)
     for (let j = 0; j < 4; j++)
       f.solid(
         'orb',
         rand() * 0.9 - 0.45,
-        7.93 + rand() * 0.43,
-        0.02,
-        0.35,
-        0.32,
-        0.4,
+        7.97 + rand() * 0.28,
+        0.015,
+        0.103,
+        0.108,
+        0.115,
         pick([0x628335, 0x7a942e, 0xc84a82, 0xa53571]),
       )
     front.box(x, 6.32, z / 2 - 1.65, 0.96, 0.43, z + 3.3, 0x765341)
@@ -121,6 +170,10 @@ function market({ strip, shop }, map) {
     [18, 12, 'ABC STORES', 5],
   ]) {
     const f = strip(u, u === 18 ? -16.89 : -13.13)
+    if (name === 'T E S L A') {
+      showroom(f, w, sedan)
+      continue
+    }
     shop(f, w, name, tile, 4.43, 1)
     f.box(0, 9.23, 0.04, w, 6.16, 0.77, sand)
     f.box(0, 9.27, 0.52, w - 0.95, 4.34, 0.3, 0x28434e)
@@ -161,6 +214,24 @@ function market({ strip, shop }, map) {
 
 function moana({ strip }) {
   const f = strip(86.28, 16.1, true)
+  // The upper belvedere is set back behind the projecting entry roof.
+  f.box(0, 24.54, -3.3, 8.35, 3.95, 7.36, ivory)
+  for (const j of [-2, -1, 0, 1, 2]) {
+    const u = 1.42 * j
+    f.box(u, 24.76, 0.439, 1.04, 1.84, 0.179, 0x263a45)
+    f.solid('pole', u, 25.66, 0.45, 1.04, 0.14, 1.04, 0x263a45, PI / 2)
+    f.pole(u + 0.666, 24.88, 0.563, 0.17, 2.21, ivory)
+    f.box(u, 24.54, 0.587, 0.055, 1.65, 0.11, 0xb3a993)
+  }
+  for (const [y, w] of [
+    [23.71, 8.9],
+    [26.45, 9.35],
+    [26.75, 10.43],
+    [26.99, 10.9],
+  ]) {
+    f.box(0, y, -3.1, w, 0.24, w - 0.64, ivory)
+  }
+  f.pole(0, 28.63, -3.11, 0.067, 3.32, 0xc7c5bc)
   // Deep porte-cochère with fluted columns, capitals and a balustrade.
   f.box(0, 10.57, 1.59, 13.85, 1.06, 14.6, ivory)
   for (const [y, w, h] of [
@@ -196,7 +267,18 @@ function moana({ strip }) {
   f.box(0, 10.55, 8.935, 7.1, 0.49, 0.081, 0xe4d9c4)
   f.sign(0, 10.55, 8.99, 7, 0.48, 'M O A N A   S U R F R I D E R', '#e4d9c4', '#392d1f')
   for (let j = 0; j < 5; j++) f.box(0, 2.3 + 0.15 * j, 3.09 - j * 0.39, 10.6, 0.185, 0.45, ivory)
-  f.display(0, 4.36, 1.05, 10, 4.2, 3)
+  f.box(0, 4.36, 1.05, 10, 4.2, 0.14, 0x453329)
+  f.pane(0, 4.36, 1.16, 10, 4.2)
+  for (const u of [-3.63, -1.21, 1.21, 3.63]) {
+    f.box(u, 4.4, 1.126, 2.23, 3.43, 0.078, 0x70482a)
+    f.box(u, 4.61, 1.173, 1.92, 2.63, 0.057, 0x2b211e)
+    for (const j of [-1, 1]) {
+      f.box(u + 0.58 * j, 4.63, 1.221, 0.032, 2.67, 0.047, 0xbe945f)
+      f.box(u, 4.6 + 0.71 * j, 1.222, 1.9, 0.029, 0.047, 0xb88c58)
+    }
+    f.pole(u, 5.31, 1.245, 0.032, 1.24, bronze)
+    f.solid('ball', u, 4.67, 1.25, 0.21, 0.32, 0.22, 0xffd188)
+  }
   f.box(0, 6.54, 1.09, 10, 0.29, 0.21, ivory)
   for (const s of [-1, 1]) f.box(5.07 * s, 4.33, 1, 0.24, 4.39, 0.37, ivory)
   for (let i = -2; i <= 2; i++) f.box(i * 2.42, 4.42, 1.17, 0.18, 3.96, 0.31, bronze)
@@ -331,18 +413,16 @@ export function landmarks(work, map) {
   )
   parade(
     -124,
-    -55,
+    -89.5,
     12.91,
     [
       ['KITH', 2],
       ['', 4],
       ['', 0],
-      ['', 3],
-      ['The Cheesecake Factory', 3],
-      ['', 3],
     ],
     2,
   )
+  terrace(strip(-72.25, 12.96, true))
   parade(
     -42,
     8,

@@ -1,3 +1,4 @@
+import { pedestrians } from './pedestrians.js'
 import { avenue, center, angle } from './avenue.js'
 // Small groups along the wet sand and in the surf. Each loft joins elliptical
 // sections of a garment or limb. Keep the tour line and swimming lane clear.
@@ -5,7 +6,9 @@ import { Batch, rand, pick, PI, sin, cos } from './geometry.js'
 import { toWorld } from './map.js'
 import { env } from './environment.js'
 
-export function visitors(scene, map, profile) {
+export function visitors(scene, map, profile, people, texture) {
+  const detailed = pedestrians(people, texture)
+  const range = profile.name === 'phone' ? 12 : profile.name === 'ipad' ? 17 : 23
   const shore = new Batch(),
     water = new Batch()
   const colors = [0x193750, 0xe8e5dc, 0xffb736, 0x317794, 0x145857, 0xd65847, 0x83aca7, 0xf0825a, 0x19333d]
@@ -135,8 +138,19 @@ export function visitors(scene, map, profile) {
     person(x, z, rand() * PI * 2, true)
     if (i % 3 === 0) person(x + 1.1, z + 0.94, rand() * PI * 2, true)
   }
-  const crowds = []
-  for (const [x, z, heading] of map.streetPeople) {
+  const crowds = [],
+    shoppers = []
+  for (const [i, [x, z, heading]] of map.streetPeople.entries()) {
+    if (i < 42) {
+      const model = detailed(i, false)
+      model.position.set(x, 2.238, z)
+      model.rotation.y = heading
+      model.scale.setScalar(1 + 0.046 * sin(i * 42))
+      map.lighting.shade(x, z, 0.87, 0.52)
+      shoppers.push(model)
+      scene.add(model)
+      continue
+    }
     person(x, z, heading, false, true)
     if (street.p.length > 15000) {
       crowds.push(street.add(scene, {}, false))
@@ -169,7 +183,9 @@ export function visitors(scene, map, profile) {
       `,
         )
     }
-    walkers.push({ walker, start: j * 16.87, side: j % 2 ? 1 : -1 })
+    const close = detailed((j + Math.floor(j / 4)) % 4, true)
+    scene.add(close)
+    walkers.push({ walker, close, start: j * 16.87, side: j % 2 ? 1 : -1 })
   }
   const still = shore.add(scene),
     bobbing = water.add(scene, {}, false)
@@ -187,14 +203,21 @@ export function visitors(scene, map, profile) {
   }
   return (camera) => {
     for (const group of crowds) group.visible = camera.position.y < 38 && env.light.value > 0.16
-    for (const { walker, start, side } of walkers) {
+    for (const o of shoppers) {
+      const d = o.position.distanceTo(camera.position)
+      o.visible = env.light.value > 0.16 && d < range + 5 && d > 1.75 && camera.position.y < 13
+    }
+    for (const { walker, close, start, side } of walkers) {
       const u = ((start + side * env.clock.value * 1.22 + 4400) % 440) - 163
       const [x, z] = avenue(u, center(u) + (side > 0 ? 9.33 : -9.18))
       const distance = Math.hypot(camera.position.x - x, camera.position.z - z)
-      walker.visible = camera.position.y < 26 && distance < 96 && distance > 0.85 && !map.blocked(x, z)
-      if (walker.visible) {
-        walker.position.set(x, 0, z)
-        walker.rotation.y = angle + (side * PI) / 2 - Math.atan((center(u + 1) - center(u - 1)) / 2)
+      const visible = camera.position.y < 26 && distance < 96 && distance > 0.85 && !map.blocked(x, z)
+      close.visible = visible && distance < range && camera.position.y < 13
+      walker.visible = visible && !close.visible
+      if (visible) {
+        const body = close.visible ? close : walker
+        body.position.set(x, close.visible ? 2.238 : 0, z)
+        body.rotation.y = angle + (side * PI) / 2 - Math.atan((center(u + 1) - center(u - 1)) / 2)
       }
     }
     still.visible = bobbing.visible = env.light.value > 0.52

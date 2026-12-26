@@ -98,7 +98,9 @@ export function buildings(scene, map, kit, assets, profile) {
     )
     for (const ring of [p, ...holes]) {
       for (let i = 0; i < ring.length; i++) {
-        const [a, c] = ring[i],
+        // The diagonal wall formerly cut through the display room.
+        const showroom = id === 14905727 && ring === p && i === 3 && holes.length
+        const [a, c] = showroom ? avenue(5.21, -16.82) : ring[i],
           [u, v] = ring[(i + 1) % ring.length]
         const w = hypot(u - a, v - c)
         if (w < 0.05) continue

@@ -1,9 +1,12 @@
+import { windows } from './windows.js'
 import * as T from './three.module.min.js'
 import { Batch, cos, sin, PI, rand, pick, texture } from './geometry.js'
 import { env } from './environment.js'
 import { avenue, angle } from './avenue.js'
 
 export function workshop(scene, map, kit, assets, profile) {
+  const reflections = windows(scene, profile),
+    clear = new Batch()
   const glass = new Batch(),
     signs = new Batch(),
     stone = new Batch(),
@@ -86,7 +89,12 @@ export function workshop(scene, map, kit, assets, profile) {
       const [s, t, du, dv] = label(text, bg, fg, font)
       panel(signs, rect(u, y, v, w, h), [s + start * du, t, du * (end - start), dv])
     }
+    function pane(u, y, v, w, h) {
+      reflections.add(pos(u, y, v), a, w)
+      clear.quad(...rect(u, y, v, w, h), 0xffffff)
+    }
     function display(u, y, v, w, h, tile) {
+      reflections.add(pos(u, y, v), a, w)
       panel(glass, rect(u, y, v, w, h), [
         (tile % 2) * 0.5 + 0.004,
         1 - (1 + Math.floor(tile / 2)) / 3 + 0.006,
@@ -104,7 +112,8 @@ export function workshop(scene, map, kit, assets, profile) {
     const block = (u, v, r) => map.obstruct(...at(u, v), r)
     const shade = (u, v, r, alpha) => map.lighting.shade(...at(u, v), r, alpha)
     const lamp = (u, y, v, r) => map.lighting.lamp(...pos(u, y, v), r)
-    return { at, pos, sub, box, pole, beam, solid, sign, display, cladding, block, shade, lamp }
+    const plant = (...args) => assets.plant({ solid }, ...args)
+    return { pane, plant, at, pos, sub, box, pole, beam, solid, sign, display, cladding, block, shade, lamp }
   }
   const strip = (u, v, reverse = false) => frame(...avenue(u, v), angle + (reverse ? PI : 0))
   function shop(f, width, title, tile, height = 4.1, style = 0) {
@@ -163,7 +172,11 @@ export function workshop(scene, map, kit, assets, profile) {
     if (title) lamp(0, y + h - 0.84, 0.84, 6)
   }
   function finish() {
+    const showroom = clear.add(scene, { transparent: true, depthWrite: false }, false)
+    showroom.name = 'Showroom glass'
+    showroom.userData.pane = showroom.userData.skipMirror = true
     const glassMesh = glass.add(scene, { map: assets.shops }, false)
+    glassMesh.userData.pane = true
     const signMesh = signs.add(scene, { map: texture(new T.CanvasTexture(atlas)) }, false)
     for (const m of [
       glassMesh,
@@ -173,10 +186,11 @@ export function workshop(scene, map, kit, assets, profile) {
     ])
       m.userData.skipMirror = true
     for (const [m, window] of [
+      [showroom, true],
       [glassMesh, true],
       [signMesh, false],
     ]) {
-      m.material.customProgramCacheKey = () => (window ? 'shops' : 'signage')
+      m.material.customProgramCacheKey = () => (m === showroom ? 'clear-glass' : window ? 'shops' : 'signage')
       m.material.onBeforeCompile = (s) => {
         s.uniforms.lightLevel = env.light
         s.uniforms.clouds = { value: assets.sky }
@@ -189,15 +203,18 @@ export function workshop(scene, map, kit, assets, profile) {
           vec3 ray=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
           vec3 sky=texture2D(clouds,vec2(.21+atan(ray.z,ray.x)/6.28318,.51+asin(clamp(ray.y,-1.,1.))/3.14159)).rgb;
           vec3 reflection=mix(vec3(.043,.072,.075),sky,smoothstep(-.08,.46,ray.y));
+          // STREET REFLECTION
           float grazing=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
-          outgoingLight=mix(diffuseColor.rgb*(.57-.29*lightLevel)+outgoingLight*.16,reflection,(.17+.68*grazing)*lightLevel);
+          ${m === showroom ? 'outgoingLight=reflection*lightLevel;diffuseColor.a=.15+.49*grazing;' : 'outgoingLight=mix(diffuseColor.rgb*(.56-.29*lightLevel)+outgoingLight*.14,reflection,(.26+.63*grazing)*lightLevel);'}
         `
               : `
           outgoingLight+=diffuseColor.rgb*(.79-.53*lightLevel);
         `) + '\n#include <opaque_fragment>',
           )
+        if (window) reflections.shader(s)
       }
     }
+    return reflections.update
   }
-  return { frame, strip, shop, finish }
+  return { frame, strip, shop, finish, sedan: assets.sedan }
 }
