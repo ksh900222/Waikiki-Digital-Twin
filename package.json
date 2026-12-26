@@ -1,0 +1,12 @@
+{
+  "name": "waikiki-digital-twin",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 5010 -d public --bind 127.0.0.1",
+    "test": "node --test tools/*.test.js",
+    "test:browser": "node tools/browser.js"
+  },
+  "devDependencies": { "playwright-core": "1.66.0" }
+}

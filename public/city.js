@@ -1,0 +1,296 @@
+import * as T from './three.module.min.js'
+import { Batch, rand, pick, mesh, paint, lambert, hypot, PI, cos, sin } from './geometry.js'
+import { env } from './environment.js'
+import { contains } from './map.js'
+
+function facade(classic, shops) {
+  return paint(1024, 1024, (c) => {
+    for (let y = 0; y < 8; y++)
+      for (let x = 0; x < 8; x++) {
+        c.save()
+        c.translate(x * 128, y * 128)
+        function rect(color, ...args) {
+          c.fillStyle = color
+          c.fillRect(...args)
+        }
+        rect('#faf9f1', 0, 0, 128, 128)
+        const margin = classic ? 22 : shops ? 4 : 8
+        const tint = pick(['#355668', '#638390', '#456478', '#3f6375', '#345363', '#829da4'])
+        rect('#505357', margin - 2, 8, 132 - margin * 2, 109)
+        rect(tint, margin, 10, 128 - 2 * margin, 104)
+        if (rand() < 0.68) {
+          rect('rgba(242,234,218,.54)', margin, 10, rand() * 56, 103)
+          rect('rgba(242,234,218,.42)', 128 - margin, 10, -rand() * 32, 103)
+        }
+        rect('#d3dad8', 62, 10, 3, 104)
+        rect('#cadae1', margin, 34, 128 - margin * 2, 2)
+        if (classic) {
+          rect('#fcfbf4', margin - 5, 6, 138 - margin * 2, 5)
+          rect('#fcfbf4', margin - 6, 111, 140 - margin * 2, 6)
+          rect('#ded9cf', margin, 65, 128 - margin * 2, 4)
+        } else if (!shops) {
+          rect('rgba(19,46,60,.55)', 0, 69, 128, 48)
+          rect('#dedfd7', 0, 72, 128, 4)
+          for (let k = 3; k < 128; k += 9) rect('#c5cbd0', k, 76, 1.6, 38)
+          rect('#fcfbf4', 0, 114, 128, 14)
+        }
+        const shadow = c.createLinearGradient(0, 0, 0, 78)
+        shadow.addColorStop(0, 'rgba(20,26,34,.54)')
+        shadow.addColorStop(1, 'rgba(20,28,40,0)')
+        rect(shadow, 0, 0, 128, 78)
+        c.restore()
+      }
+  })
+}
+
+export function buildings(scene, map, kit, assets) {
+  const walls = [new Batch(), new Batch(), new Batch()],
+    roofs = new Batch()
+  const { put } = kit
+  for (const b of map.buildings) {
+    const { id, p, holes, h, n } = b
+    const royal = id === 61759072,
+      moana = id === 49427658 && n === 7,
+      classic = royal || moana
+    const hyatt = id === 49289160
+    const x = p.reduce((a, v) => a + v[0], 0) / p.length,
+      z = p.reduce((a, v) => a + v[1], 0) / p.length
+    const nearby = hypot(x, z) < 490
+    const col = royal
+      ? 0xffac9e
+      : hyatt
+        ? 0xf3ddbf
+        : moana
+          ? 0xfffdf5
+          : pick([0xf1ede4, 0xfffaf0, 0xe0e3df, 0xffefd8, 0xeacfb2, 0xfff8ef])
+    const trim = royal ? 0xf69c92 : moana ? 0xffffff : col
+    const top = h + 2
+    roofs.flat(
+      p,
+      top,
+      classic ? (royal ? 0xc76545 : 0x716961) : pick([0xd4d1c5, 0xbdbfbc, 0xebe7dc]),
+      holes,
+      8,
+    )
+    for (const ring of [p, ...holes]) {
+      for (let i = 0; i < ring.length; i++) {
+        const [a, c] = ring[i],
+          [u, v] = ring[(i + 1) % ring.length]
+        const w = hypot(u - a, v - c)
+        if (w < 0.05) continue
+        const midX = (a + u) / 2,
+          midZ = (c + v) / 2,
+          angle = -Math.atan2(v - c, u - a)
+        const columns = Math.max(1, Math.round(w / (classic ? 3.25 : 4.1)))
+        const bottom = Math.min(6.1, top)
+        walls[2].quad([a, 1.91, c], [u, 1.91, v], [u, bottom, v], [a, bottom, c], col, columns / 8, 0.125)
+        if (top > bottom)
+          walls[+classic].quad(
+            [a, bottom, c],
+            [u, bottom, v],
+            [u, top, v],
+            [a, top, c],
+            col,
+            columns / 8,
+            Math.max(1, n - 1) / 8,
+          )
+        if (!nearby) continue
+        put('box', midX, top + 0.27, midZ, w + 0.22, 0.62, 0.46, trim, angle)
+        if (w > 3) {
+          put('box', midX, bottom - 0.04, midZ, w + 0.18, 0.34, 1.55, trim, angle)
+          if (w > 6 && hypot(midX, midZ) < 360) {
+            for (let j = 0; j < columns; j++) {
+              const f = j / columns
+              put('box', a + (u - a) * f, 3.99, c + (v - c) * f, 0.48, 4.04, 0.78, trim, angle)
+            }
+          }
+        }
+        if (w > 6 && n >= 4 && hypot(midX, midZ) < 380) {
+          for (let j = 1; j < n; j++) {
+            put(
+              'box',
+              midX,
+              bottom + ((h - 4.1) * j) / (n - 1),
+              midZ,
+              w + 0.25,
+              classic ? 0.22 : 0.18,
+              classic ? 0.94 : 1.21,
+              trim,
+              angle,
+            )
+          }
+          if (hyatt || classic) {
+            put('box', a, 2 + h / 2, c, classic ? 0.76 : 1.48, h, classic ? 0.76 : 1.48, trim, angle)
+          }
+        }
+      }
+    }
+    if (nearby && h > 8 && contains(p, x, z) && !holes.some((r) => contains(r, x, z))) {
+      put('box', x, top + 1, z, 6.5, 2, 5, 0xecebe4, 0.72)
+      for (let j = 0; j < 5; j++) {
+        const xx = x + rand() * 19 - 9,
+          zz = z + rand() * 16 - 8
+        if (contains(p, xx, zz)) {
+          put('box', xx, top + 0.62, zz, 2.3, 1.25, 2.4, 0xc5c6bd, 0.72)
+          put('pole', xx, top + 1.32, zz, 1.45, 0.12, 1.45, 0x566365)
+        }
+      }
+    }
+  }
+  const roof = roofs.add(scene, { map: assets.concrete })
+  roof.material.color.setScalar(1.7)
+  walls.forEach((b, i) => {
+    const m = b.add(scene, { map: facade(i === 1, i === 2) }).material
+    m.onBeforeCompile = (s) => {
+      s.uniforms.dayLight = env.light
+      s.uniforms.skyReflection = { value: assets.sky }
+      s.fragmentShader =
+        'uniform float dayLight;uniform sampler2D skyReflection;\n' +
+        s.fragmentShader.replace(
+          '#include <opaque_fragment>',
+          `
+        vec2 pane=floor(vMapUv*8.);
+        float lit=fract(sin(dot(pane,vec2(43.23,72.86)))*4524.);
+        float glass=1.-smoothstep(.21,.50,diffuseColor.r);
+        vec3 ray=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
+        vec3 cloud=texture2D(skyReflection,vec2(.21+atan(ray.z,ray.x)/6.28318,.51+asin(clamp(ray.y,-1.,1.))/3.14159)).rgb;
+        float fresnel=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
+        outgoingLight=mix(outgoingLight,cloud*vec3(.68,.8,.95),glass*dayLight*(.14+.38*fresnel));
+        outgoingLight+=vec3(1.,.53,.19)*(1.-dayLight)*glass*step(.59,lit)*.85;
+        #include <opaque_fragment>`,
+        )
+    }
+  })
+  // The Moana's pitched roof, sea-facing verandas and central pediment.
+  function hip(x, z, length, width, y, rise, angle, col) {
+    const roof = new Batch()
+    const pos = (a, b, h) => [x + a * cos(angle) - b * sin(angle), y + h, z + a * sin(angle) + b * cos(angle)]
+    const l = length / 2,
+      d = width / 2
+    for (const s of [-1, 1]) {
+      roof.quad(pos(-l, d * s, 0), pos(l, d * s, 0), pos(l - d, 0, rise), pos(-l + d, 0, rise), col)
+      roof.quad(
+        pos(l * s, -d, 0),
+        pos(l * s, d, 0),
+        pos((l - d) * s, 0, rise),
+        pos((l - d) * s, 0, rise),
+        col,
+      )
+    }
+    roof.add(scene)
+  }
+  hip(36, 46, 53, 15, 24.2, 4, 0.776, 0x686c6b)
+  hip(2, 30, 48, 14, 24.2, 3, -0.8, 0x747974)
+  hip(52, 75, 64, 15, 24.2, 3, -0.8, 0x747974)
+  hip(-250, 11, 43, 33, 18.2, 5, -0.15, 0xc6573b)
+  hip(-181, -6, 55, 16, 18.1, 4, 1.414, 0xc6573b)
+  for (let i = 0; i <= 9; i++) {
+    const x = 9 + i * 3.52,
+      z = 42 + i * 3.52
+    put('pole', x, 8.85, z, 0.56, 13.7, 0.56, 0xfffdf0)
+    put('box', x, 15.8, z, 3.85, 0.6, 3.85, 0xffffff, 0.785)
+  }
+  for (const [x, z, h, w, angle, title, bg] of [
+    [173, 119, 9, 27, -0.85, 'HYATT REGENCY', '#493c2f'],
+    [16.55, -48.35, 6.65, 13.25, -0.05, 'INTERNATIONAL MARKET PLACE', '#304b43'],
+    [38, 28, 6.2, 16, 2.37, 'MOANA SURFRIDER', '#494d4a'],
+    [-245, 36, 6.4, 18, 0.16, 'THE ROYAL HAWAIIAN', '#9b5852'],
+  ]) {
+    const sign = paint(1024, 96, (c, w, h) => {
+      c.fillStyle = bg
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = '#fff2cd'
+      c.textAlign = 'center'
+      c.font = 'bold 51px Georgia'
+      c.fillText(title, w / 2, 65, 960)
+    })
+    const m = mesh(scene, new T.PlaneGeometry(w, w * 0.094), lambert({ map: sign }), false)
+    m.rotation.y = angle
+    m.position.set(x, h, z)
+  }
+}
+
+export function roads(scene, map, kit, assets) {
+  const street = new Batch(),
+    marks = new Batch(),
+    walk = new Batch()
+  const { put } = kit
+  for (const [w, points, name] of map.roads) {
+    const main = name === 'Kalākaua Avenue'
+    for (let j = 1; j < points.length; j++) {
+      const [x, z] = points[j - 1],
+        [a, b] = points[j],
+        l = hypot(a - x, b - z)
+      if (!l || map.distance(x, z) > -12 || map.distance(a, b) > -12) continue
+      const dx = (a - x) / l,
+        dz = (b - z) / l
+      const at = (t, r, y) => [x + dx * t - dz * r, y, z + dz * t + dx * r]
+      function stripe(batch, r, width, y, col, start = -0.1, end = l + 0.1) {
+        batch.quad(
+          at(start, r - width / 2, y),
+          at(start, r + width / 2, y),
+          at(end, r + width / 2, y),
+          at(end, r - width / 2, y),
+          col,
+          width / 4,
+          (end - start) / 4,
+        )
+      }
+      if (w < 0) {
+        for (let t = 0.2; t < l - 0.3; t += 0.92) stripe(marks, 0, 2.78, 2.135, 0xedece3, t, t + 0.48)
+      } else if (w < 3) stripe(walk, 0, w, 2.072, 0xededdb)
+      else {
+        if (w >= 6) stripe(walk, 0, w + (main ? 9 : 4), 2.04, main ? 0xf3dac6 : 0xe8e7df, -1, l + 1)
+        stripe(street, 0, w, 2.08 + w * 0.002, 0x777c80, -0.85, l + 0.85)
+        if (w >= 8) {
+          for (const s of [-1, 1]) {
+            stripe(marks, s * (w / 2 - 0.42), 0.14, 2.13, 0xfff6dc)
+            if (main || w >= 12) {
+              for (let t = 1; t < l - 2; t += 7)
+                stripe(marks, s * w * 0.166, 0.145, 2.13, 0xf8f6e9, t, t + 2.55)
+            }
+          }
+          if (!main) stripe(marks, 0, 0.16, 2.13, 0xe8b956)
+        }
+      }
+      if (w >= 8 && hypot(x, z) < 550) {
+        for (let t = 7; t < l - 4; t += 22 + rand() * 22) {
+          const r = (rand() < 0.5 ? -1 : 1) * (w / 2 - 1.92)
+          const [cx, , cz] = at(t, r, 2.1),
+            angle = -Math.atan2(dz, dx)
+          const color = pick([0xfcfaf5, 0x57667a, 0xb64939, 0xedcf54, 0x86afb9, 0xfdf9ee, 0x323c42])
+          put('box', cx, 2.74, cz, 4.32, 0.74, 1.88, color, angle)
+          put('box', cx, 3.29, cz, 2.56, 0.57, 1.68, 0x344e59, angle)
+          put('box', cx, 3.61, cz, 2.43, 0.12, 1.72, color, angle)
+          for (const k of [-1, 1]) {
+            const [tx, , tz] = at(t + k * 1.45, r, 0)
+            put('box', tx, 3.25, tz, 0.52, 0.59, 1.64, 0x344e59, angle, 0, -k * 0.56)
+            const [fx, , fz] = at(t + k * 2.16, r, 0)
+            put('box', fx, 2.56, fz, 0.08, 0.13, 1.91, 0x363d42, angle)
+            put('box', fx, 2.75, fz, 0.095, 0.19, 0.42, 0xf3eee7, angle)
+            for (const m of [-1, 1]) {
+              const [lx, , lz] = at(t + k * 2.16, r + 0.64 * m, 0)
+              put('box', lx, 2.92, lz, 0.08, 0.18, 0.47, k === 1 ? 0xe34735 : 0xfff8df, angle)
+            }
+          }
+          put('box', cx, 3.29, cz, 0.105, 0.61, 1.696, color, angle)
+          for (const s of [-1, 1])
+            for (const k of [-1, 1]) {
+              const [wx, , wz] = at(t + 1.38 * s, r + 0.87 * k, 0)
+              put('pole', wx, 2.46, wz, 0.65, 0.21, 0.65, 0x242733, angle, PI / 2)
+            }
+        }
+        if (main)
+          for (let t = 3; t < l; t += 31) {
+            const [px, , pz] = at(t, 7.7, 0)
+            if (hypot(px, pz + 23) < 8) continue
+            put('pole', px, 5.55, pz, 0.16, 7, 0.16, 0x44473e)
+            put('box', px, 9.08, pz, 0.32, 0.21, 2.3, 0x414638, -Math.atan2(dz, dx))
+          }
+      }
+    }
+  }
+  street.add(scene, { map: assets.concrete }, false)
+  marks.add(scene, {}, false)
+  walk.add(scene, { map: assets.concrete }, false)
+}

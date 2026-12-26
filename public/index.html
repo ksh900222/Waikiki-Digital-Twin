@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0a3946" />
+    <title>와이키키 · Waikīkī Digital Twin</title>
+    <meta
+      name="description"
+      content="하와이 와이키키 해변에서 알라와이 운하까지 걷고 수영하고 하늘에서 둘러보는 3D 시뮬레이터"
+    />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="와이키키 3D 시뮬레이터"></canvas>
+    <div id="loading">
+      <div>
+        <b>WAIKĪKĪ</b>
+        <p>와이키키 해변을 준비하고 있어요</p>
+        <progress max="10" value="0"></progress>
+      </div>
+    </div>
+    <div id="stick" hidden><span></span></div>
+    <div id="hud">
+      <header>
+        <div class="brand">
+          <svg viewBox="0 0 52 52" width="50" height="50">
+            <path d="M10 28a16 16 0 1 1 32 0q-6-4-12 0t-12 0q-4-2-8 0" fill="#ffda75" stroke="none" />
+            <path d="M3 33q6-4 12 0t12 0 12 0 10 0M9 41q6-4 12 0t12 0 10 0" stroke-width="3.3" />
+          </svg>
+          <div>
+            <h1>와이키키</h1>
+            <div>WAIKĪKĪ · HAWAIʻI</div>
+          </div>
+        </div>
+        <div class="tools">
+          <button class="glass" id="time" data-panel="sun" aria-label="시간 설정">
+            <i data-icon="sun"></i><span>14:30</span>
+          </button>
+          <button class="glass" id="sound" aria-label="파도 소리 켜기" title="파도 소리" aria-pressed="false">
+            <i data-icon="mute"></i>
+          </button>
+          <button class="glass" id="settings" data-panel="prefs" aria-label="환경 설정">
+            <i data-icon="sliders"></i>
+          </button>
+          <button class="glass" id="full" aria-label="전체 화면"><i data-icon="full"></i></button>
+        </div>
+      </header>
+      <section id="sun" class="glass panel right" hidden>
+        <h2>하와이 시각 <output id="readout"></output></h2>
+        <input id="minute" type="range" min="0" max="1439" aria-label="하와이 시각" />
+        <div class="row">
+          <button data-time="390">일출</button><button data-time="870">낮</button
+          ><button data-time="1112">노을</button><button data-time="1260">밤</button>
+        </div>
+        <label
+          >시간 흐름<select id="speed">
+            <option value="0">정지</option>
+            <option value="1">1배</option>
+            <option value="60">60배</option>
+            <option value="600">600배</option>
+          </select></label
+        >
+      </section>
+      <section id="prefs" class="glass panel right" hidden>
+        <h2>환경 설정</h2>
+        <label
+          >화질<select id="quality">
+            <option value=".7">절약</option>
+            <option value="1">표준</option>
+            <option value="1.5">높음</option>
+          </select></label
+        >
+        <label>시야각<input type="range" id="fov" min="32" max="88" value="60" /></label>
+        <label>미니맵<input type="checkbox" id="mini" checked /></label>
+        <button id="hide">화면 안내 숨기기 <kbd>H</kbd></button>
+        <small
+          >지도 ©
+          <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+            >OpenStreetMap 기여자</a
+          ><br />지형 USGS · NOAA · Mapzen</small
+        >
+      </section>
+      <button id="mapButton" aria-label="지도 확대" title="지도 확대">
+        <canvas id="map" width="640" height="640"></canvas><b>N</b>
+      </button>
+      <section id="places" class="glass panel" hidden>
+        <h2>위치 이동</h2>
+        <div id="choices"></div>
+      </section>
+      <nav class="glass">
+        <button data-panel="places" id="jump">
+          <i data-icon="pin"></i>위치 이동<i class="chev" data-icon="up"></i>
+        </button>
+        <em></em>
+        <button id="walk"><i data-icon="walk"></i><span>걷기</span></button>
+        <button id="air"><i data-icon="air"></i>항공뷰</button>
+        <em></em>
+        <button id="tour"><i data-icon="play"></i><span>자동 투어</span></button>
+      </nav>
+      <div id="status" class="glass" hidden role="status"></div>
+      <button id="help" data-panel="controls" class="glass" aria-label="조작법">
+        <i data-icon="help"></i>
+      </button>
+      <section id="controls" class="glass panel" hidden>
+        <h2>조작법</h2>
+        <p>화면을 드래그해 둘러보세요. 해변에서 바다로 들어가면 자동으로 수영합니다.</p>
+        <p>
+          터치 화면에서는 왼쪽을 밀어 이동하고 오른쪽을 밀어 시선을 바꿉니다. 항공뷰에서 두 손가락을 벌리면
+          내려갑니다.
+        </p>
+        <label
+          >이동 · 빠르게 <span><kbd>W A S D</kbd> <kbd>Shift</kbd></span></label
+        >
+        <label>시선 회전 <kbd>← ↑ ↓ →</kbd></label>
+        <label>항공뷰 · 상승 · 하강 <kbd>F · E · Q</kbd></label>
+        <label>화면 안내 전환 <kbd>H</kbd></label>
+      </section>
+      <a class="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+        >© OpenStreetMap contributors</a
+      >
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

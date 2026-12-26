@@ -1,0 +1,1 @@
+[out:json][timeout:50];(way["building:part"](21.269,-157.842,21.288,-157.814);rel[building](21.269,-157.842,21.288,-157.814);nwr["name"~"International Market|Kahanamoku"](21.273,-157.834,21.284,-157.820););out geom;
