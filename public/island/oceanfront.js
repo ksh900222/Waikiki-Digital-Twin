@@ -1,5 +1,6 @@
 // The Surfrider's ocean-side end walls, veranda and garden face the strand.
 // The two annexes have different floor heights and window rhythms.
+import { beachfront } from './beachfront.js'
 import { inscription } from '../finishes.js'
 import { interior } from './shops.js'
 import { parasol, board } from './models.js'
@@ -77,7 +78,52 @@ function veranda(f, n) {
   }
 }
 function banyan(f, map) {
-  f.solid('shell', 0, 2.074, 0, 37.81, 0.138, 30.654, 0xdabf99)
+  // An open sight line runs west of the main trunk, between root clusters.
+  for (const [x, z, width, depth] of [
+    [0.26, 0, 5.42, 5.349],
+    [-7.98, 0.67, 2.82, 5.84],
+    [4.46, 3.81, 2.94, 3.47],
+  ]) {
+    const bed = f.sub(x, z, 0.035 * x)
+    bed.solid('shell', 0, 2.441, 0, width, 0.489, depth, 0xcab493)
+    bed.solid('shell', 0, 2.691, 0, width + 0.131, 0.121, depth + 0.131, 0xe7cda9)
+    bed.box(0, 2.762, 0, width - 0.484, 0.072, depth - 0.484, 0x4c3a29)
+    for (const s of [-1, 1]) {
+      for (let j = -2; j <= 2; j++)
+        bed.plant(
+          (j * (width - 0.844)) / 5,
+          2.727,
+          s * (depth / 2 - 0.52),
+          0.628 + 0.147 * sin(j + x),
+          j + 6 * s,
+          true,
+        )
+      for (let j = -2; j <= 2; j++)
+        bed.plant(
+          s * (width / 2 - 0.44),
+          2.723,
+          (j * (depth - 1.624)) / 5,
+          0.524 + 0.163 * cos(j + z),
+          j + 8 * s,
+        )
+    }
+    bed.block(0, 0, width / 2)
+  }
+  for (let j = 0; j < 7; j++) {
+    const a = j * 0.954
+    f.beam(
+      [-7.993 + 0.521 * cos(a), 2.31, 0.68 + 0.552 * sin(a)],
+      [-7.524 + 0.305 * cos(a), 5.88, 0.948 + 0.253 * sin(a)],
+      0.383,
+      0x695345,
+    )
+    f.beam(
+      [-7.524 + 0.305 * cos(a), 5.88, 0.948 + 0.253 * sin(a)],
+      [-6.282 + 2 * cos(a), 8 + sin(a), 2.06 + sin(a)],
+      0.296,
+      0x72594d,
+    )
+  }
   for (let i = 0; i < 10; i++) {
     const a = i * 2.398,
       g = f.sub(0, 0, a),
@@ -86,19 +132,20 @@ function banyan(f, map) {
     g.beam([0.624, 2.12, 0], [1.19, 5.043, 0.114], 0.83, 0x77634e)
     g.beam([1.19, 5.043, 0.114], joint, 0.63, 0x7c674f)
     g.beam(joint, [r * 2.13, 10.455, 1.28], 0.393, 0x89745c)
-    for (let k = 0; k < 5; k++)
+    for (let k = 0; k < 9; k++)
       g.beam(
         [r + 0.174 * k, joint[1] + 0.082 * k, 0],
-        [r + 0.243 * k, 2.13, cos(k) * 0.249],
-        0.042 + 0.023 * k,
+        [r + 0.207 * k, k % 4 === 0 && i !== 4 ? 2.13 : 4.13 + 0.981 * cos(i + k), cos(k) * 0.249],
+        k % 4 === 0 ? 0.114 : 0.033,
         0x705b46,
       )
     if (i % 2 === 0) map.streetTrees.push([...g.at(r + 0.441, 0), false, 13.31 + 1.232 * sin(i)])
-    g.block(r + 0.26, 0, 0.746)
+    if (i !== 4) g.block(r + 0.26, 0, 0.746)
   }
   f.block(0, 0, 1.43)
   for (const side of [-1, 1])
     for (let i = 0; i < 5; i++) {
+      if (side < 0 && (i === 1 || i === 2)) continue
       const g = f.sub(-13.34 + 6.66 * i, side * 11.66, 0.205 * cos(i * 4))
       g.solid(parasol, 0, 5.001, 0, 0.965, 0.978, 0.965, i % 3 === 2 ? 0xe6dbbb : trim)
       g.pole(0, 3.61, 0, 0.078, 2.861, bronze)
@@ -141,21 +188,6 @@ function annex({ strip }, map) {
     face.box(0, 18.757, 0, 0.143, 26.381, 0.416, trim, 0, 0, 0, 215)
     for (let j = 0; j < 8; j++) face.box(0, 6.582 + j * 3.218, 0.178, 4.792, 0.671, 0.176, putty)
   }
-  const green = strip(156.71, 59.77)
-  green.solid('plaster', 0, 2.059, 0, 47.34, 0.096, 13.393, 0x73854e)
-  // Low white fence and coastal planting along the beachfront garden.
-  for (let i = 0; i < 22; i++) {
-    const g = green.sub((i - 10.5) * 2.519, 6.806)
-    g.box(-1.25, 2.73, 0, 0.103, 1.307, 0.103, trim)
-    g.box(0, 3.286, 0, 2.531, 0.073, 0.067, trim)
-    g.box(0, 2.26, 0, 2.529, 0.06, 0.072, trim)
-    for (let j = -8; j <= 8; j++) g.box(0.143 * j, 2.771, 0, 0.034, 1.018, 0.037, trim)
-    for (let j = -1; j < 2; j++) {
-      g.block(j * 0.85, 0, 0.534)
-      g.plant(0.856 * j, 2.103, -0.638, 0.914 + 0.34 * cos(i * 9 + j), i * 8 + j, true)
-    }
-    if (i % 3 === 1) map.streetTrees.push([...g.at(0, -1.796), true, 10.8 + 2.13 * cos(i * 13)])
-  }
 }
 function hyatt({ strip }) {
   const podium = strip(152.78, -41.42).sub(0, 0, -PI / 2 + 0.138)
@@ -168,6 +200,18 @@ function hyatt({ strip }) {
     for (let k = -2; k <= 2; k++) f.solid('brass', 1.485 * k, 3.942, 1.224, 0.037, 3.428, 0.051, bronze)
     f.solid('glow', 0, 5.674, 2.357, 6.972, 0.064, 0.092, 0xffd494)
     f.plant(-3.079, 2.234, 2.693, 1.39, i, true)
+  }
+  // Upper gallery and projecting fascia over the recessed storefronts.
+  for (let j = -2; j <= 2; j++) {
+    const bay = podium.sub(j * 7.482, 0)
+    bay.solid('shell', 0, 7.579, 0.109, 7.527, 2.874, 1.59, 0xe9d4b0)
+    bay.box(0, 7.56, 0.918, 7.079, 2.419, 0.089, 0x3d5356)
+    for (let i = -2; i <= 2; i++) bay.box(1.354 * i, 7.601, 1.017, 0.118, 2.517, 0.163, bronze)
+    bay.solid('shell', 0, 6.423, 2.58, 7.491, 0.416, 0.568, 0xeacfa3)
+    bay.solid('koa', 0, 9.039, 1.354, 7.512, 0.207, 2.806, 0x654332)
+    for (let i = -3; i <= 3; i++)
+      bay.plant(1.012 * i, 6.595, 2.53, 0.749 + 0.273 * sin(j + i), j * 8 + i, true)
+    bay.lamp(0, 5.18, 2.266, 5)
   }
   // Recessed corner facing the intersection, with the stepped terrace above.
   const g = strip(154.025, -15.382).sub(0, 0, -0.931)
@@ -272,8 +316,9 @@ export function oceanfront(work, map) {
       .sub(0, 3.351),
     4,
   )
-  banyan(strip(87.27, 66.138), map)
+  banyan(strip(88.194, 66.138), map)
   annex(work, map)
   hyatt(work)
   racks(work)
+  beachfront(work, map)
 }

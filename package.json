@@ -10,6 +10,7 @@
     "test:devices": "node tools/devices.js"
   },
   "devDependencies": {
+    "meshoptimizer": "^1.3.0",
     "playwright-core": "1.66.0"
   }
 }

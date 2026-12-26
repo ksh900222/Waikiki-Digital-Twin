@@ -111,6 +111,7 @@ export function pedestrians(bytes, texture) {
     const o = new T.Mesh(bodies[index % 4], materials[+walking])
     o.receiveShadow = true
     o.customDepthMaterial = depths[+walking]
+    o.userData.bodyIndex = index % 4
     o.name = walking ? 'Walker' : 'Shopper'
     o.userData.skipMirror = true
     const contact = new T.Mesh(plane, shadow)

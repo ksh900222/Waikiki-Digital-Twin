@@ -4,6 +4,7 @@ import { avenue, center, angle } from './avenue.js'
 // sections of a garment or limb. Keep the tour line and swimming lane clear.
 import { Batch, rand, pick, PI, sin, cos } from './geometry.js'
 import { along, toWorld } from './map.js'
+import { MathUtils } from './three.module.min.js'
 import { env } from './environment.js'
 
 export function visitors(scene, map, profile, people, texture, detailedBeach = false) {
@@ -230,12 +231,49 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
       still.visible = bobbing.visible = env.light.value > 0.52
     }
   }
+  const stable = profile.persistent
+  const smooth = MathUtils.smoothstep
+  if (stable)
+    for (const body of [...shoppers, ...strand.map((s) => s.body), ...walkers.map((w) => w.close)]) {
+      body.show = stable(body, 5 + body.userData.bodyIndex, profile.name === 'phone' ? 16 : 23)
+    }
+  // Follow a continuous centreline around benches, trees and entrances.
+  // Choose offsets once, so passage near a post never removes a pedestrian.
+  const lanes = new Map()
+  if (stable)
+    for (const side of [-1, 1]) {
+      const offsets = []
+      const base = side > 0 ? 9.33 : -9.18
+      let prior = 0
+      for (let i = 0; i <= 440; i++) {
+        const u = i - 163
+        let best = Infinity,
+          choice = prior
+        for (let j = -4; j <= 7; j++) {
+          const offset = j * 0.37 * side
+          const score = Math.abs(offset) + Math.abs(prior - offset) * 0.55
+          if (score >= best) continue
+          if ([-0.45, 0, 0.45].some((x) => map.blocked(...avenue(u + x, center(u + x) + base + offset))))
+            continue
+          choice = offset
+          best = score
+        }
+        offsets.push(base + choice)
+        prior = choice
+      }
+      lanes.set(
+        side,
+        offsets.map((v, i) => ((offsets[i - 1] ?? v) + 2 * v + (offsets[i + 1] ?? v)) / 4),
+      )
+    }
   const updateBeach = !detailedBeach
     ? lowDetail()
     : (camera) => {
         for (const { body, floating, stride, start, inset } of strand) {
+          let edge = 1
           if (stride) {
             const u = ((((start + 185 + stride * env.clock.value * 1.22) % 412) + 412) % 412) - 185
+            edge = smooth(Math.min(u + 185, 227 - u), 0, 9)
             const [x, z] = toWorld(u, map.beach(u) - inset)
             body.position.set(x, map.floor(x, z) - 0.067, z)
             body.rotation.y =
@@ -244,7 +282,8 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
               (stride < 0 ? Math.PI : 0)
           }
           const d = body.position.distanceTo(camera.position)
-          body.visible = env.light.value > 0.32 && d < (floating ? 125 : 93) && d > 0.74
+          if (stable) body.show(d, 0.96, floating ? 125 : 93, edge * smooth(env.light.value, 0.21, 0.43))
+          else body.visible = env.light.value > 0.32 && d < (floating ? 125 : 93) && d > 0.74
           body.castShadow = !floating && d < 39 && profile.name === 'desktop'
           if (floating && body.visible) {
             const p = body.position
@@ -261,10 +300,30 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
     for (const o of shoppers) {
       const d = o.position.distanceTo(camera.position)
       o.castShadow = profile.name === 'desktop' && d < 38
-      o.visible = env.light.value > 0.16 && d < range + 5 && d > 0.65 && camera.position.y < 13
+      if (stable) o.show(d, 1.1, profile.name === 'phone' ? 45 : 62, smooth(env.light.value, 0.04, 0.21))
+      else o.visible = env.light.value > 0.16 && d < range + 5 && d > 0.65 && camera.position.y < 13
     }
     for (const { walker, close, start, side } of walkers) {
-      const u = ((start + side * env.clock.value * 1.22 + 4400) % 440) - 163
+      const u = MathUtils.euclideanModulo(start + side * env.clock.value * 1.22, 440) - 163
+      if (stable) {
+        const lane = lanes.get(side),
+          i = Math.floor(u + 163)
+        const offset = MathUtils.lerp(lane[i], lane[i + 1], u + 163 - i)
+        const [x, z] = avenue(u, center(u) + offset)
+        close.position.set(x, 2.238, z)
+        const d = close.position.distanceTo(camera.position)
+        close.rotation.y =
+          angle + (side * PI) / 2 - Math.atan((center(u + 1) - center(u - 1) + lane[i + 1] - lane[i]) / 2)
+        close.castShadow = profile.name === 'desktop' && d < 38
+        walker.visible = false
+        close.show(
+          d,
+          0.97,
+          86,
+          smooth(Math.min(u + 163, 277 - u), 0, 12) * (1 - smooth(camera.position.y, 24, 37)),
+        )
+        continue
+      }
       const [x, z] = avenue(u, center(u) + (side > 0 ? 9.33 : -9.18))
       const distance = Math.hypot(camera.position.x - x, camera.position.z - z)
       const visible = camera.position.y < 26 && distance < 96 && distance > 0.58 && !map.blocked(x, z)

@@ -32,12 +32,22 @@
 
 칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 50개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 55개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
 - 기본 건물과 지형, 공통 재질은 상주합니다. 80m 단위로 나눈 180개 파일에는 세부 형상 배치와 고해상도 지면 조명이 들어 있습니다. 카메라와 이동 방향을 따라 구역을 미리 읽고, 구역 중심에서 228m 이상 멀어지면 인스턴스 버퍼를 해제합니다. 높이 155m를 넘으면 기본 도시만 표시합니다. 화면 밖이거나 높은 외벽에 가려진 세부 물체는 생략합니다.
 - 색상, 조경, 간판, 매장 내부와 상품은 추정한 부분이 있습니다. 반복되는 외장과 실내는 공통 모형을 사용하며 개별 매장 입장이나 모든 거리에 대한 실측을 지원하지 않습니다. 수영과 비행, 기존 투어는 그대로 사용할 수 있습니다.
+
+### 카이울라니에서 쿠히오 해변까지
+
+[상점가 모퉁이](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kai-shops) · [모아나 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=moana-deck) · [반얀 코트](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=beach-bar) · [비스트로 통로](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=beachside) · [구조대 망루](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=lookout)
+
+`public/island/site.js`에는 칼라카우아 애비뉴를 기준으로 한 미터 단위 배치가 들어 있습니다. [카이울라니 층별 안내도](https://collectionsofwaikiki.com/maps/princess-kaiulani/), [모아나 배치도](https://ipoolside-media.s3.amazonaws.com/site/moanasurfrider/images/attachment/Resort_Map.pdf), [호놀룰루시 A100](https://hands.ehawaii.gov/hands/api/opportunity-attachment?attachmentId=50037&id=27558#page=10)을 기존 OpenStreetMap 좌표와 맞췄습니다. [Google Earth 위성사진](https://earth.google.com/web/@21.2762595,-157.8265953,0a,317d,35y,0h,0t,0r)과 [상가 거리 사진](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=21.2769007,-157.8263447&heading=40&pitch=12&fov=100)으로 지붕과 출입구 방향을 대조했습니다.
+
+[해변 영상](https://www.youtube.com/watch?v=KaZ9y2meOfg&t=158s), [파출소 옆 통로](https://www.youtube.com/watch?v=SLocovvJYeQ&t=36s), [호텔 사진](https://www.calypsointhecountry.com/what-i-loved-about-moana-surfrider/), [매점 차양 사진](https://joecoolhawaii.blog.jp/archives/1082215340.html), [카파에마후 안내](https://kapaemahu.com/wp-content/uploads/2022/07/Kapaemahu-Activity-Book-Dual-Language.pdf#page=25)에서 건물과 시설물을 확인했습니다. 촬영 연도가 서로 다릅니다. 난간과 발코니의 치수, 조경, 가구, 이동형 점포, 내장재, 조명은 사진 비례와 주변 자료에서 추정했습니다. 설계도의 신설 예정 보관대를 현재 시설로 가정하지 않았습니다.
+
+사람과 차는 처음 배정된 형상, 색과 텍스처를 유지합니다. 멀어지면 같은 정점 중 일부를 연결해 그리는 삼각형 수를 줄입니다. 경로 끝이나 표시 거리 한계에서는 서서히 사라집니다. `node tools/distance-meshes.js`로 원본 모델에서 인덱스를 다시 생성하고 `SIMULATOR_URL=http://127.0.0.1:5010/ node tools/continuity-browser.js`로 거리별 외형 유지와 해변까지의 자동 산책을 검증합니다.
 
 ### 프린세스 카이울라니
 
@@ -57,7 +67,7 @@
 
 ### 새 버전 검증과 재생성
 
-저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 50개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 55개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
 
 로컬 서버에서 `SIMULATOR_URL=http://127.0.0.1:5010/ node tools/pool-browser.js`를 실행하면 휴대폰의 화면 회전, 수영장과 바다 반사, 조명 전환, 안내 복원을 검사합니다. `WK=1`을 추가하면 WebKit을 사용합니다. 결과 화면은 `previews/poolnight/`에 저장됩니다.
 

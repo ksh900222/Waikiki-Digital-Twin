@@ -120,27 +120,11 @@ function bay(work, f, name, tile, width, color, type) {
   f.lamp(0, 5.1, 1.06, 5)
 }
 function roof(g, w, d) {
-  const rise = 3.93,
-    face = d * 0.5 + 2.43
+  const face = d * 0.5 + 2.43
   g.box(0, 4.15, 0, w, 3.96, d, 0x5e493d)
   g.solid('koa', 0, 6.081, 0, w + 0.97, 0.268, face * 2, wood)
   for (const side of [-1, 1]) {
     const h = g.sub(0, 0, side === 1 ? 0 : PI)
-    for (let i = 0; i < 29; i++) {
-      const u = (i + 0.5) / 29
-      const depth = Math.hypot(rise, face) / 29
-      h.solid(
-        'koa',
-        0,
-        6.22 + rise * (1 - u),
-        face * u,
-        w + 0.92,
-        0.187,
-        depth + 0.059,
-        [0x794937, 0x794a36, 0x714131, 0x824b35][i % 4],
-        Math.atan2(rise, face) - 0.12,
-      )
-    }
     for (let j = 0; j <= Math.round(w / 3.9); j++) {
       const x = (j / Math.round(w / 3.9) - 0.5) * (w - 0.16)
       h.solid('plaster', x, 4.139, face - 0.31, 0.31, 3.93, 0.31, white)
@@ -153,16 +137,14 @@ function roof(g, w, d) {
   }
   for (const s of [-1, 1]) {
     const side = g.sub(s * w * 0.5, 0, (s * PI) / 2)
-    for (let i = 0; i < 26; i++)
-      side.solid('koa', 0, 6.27 + i * 0.149, 0, face * 2 * (1 - i / 26), 0.156, 0.176, wood)
     if ((w === 56 && s === 1) || (w === 28 && s === -1)) continue
     for (let i = 0; i < 3; i++)
       side.display(((i - 1) * d) / 3, 4, 0.037, d / 3 - 0.13, 3.36, s > 0 ? i : 5 - i)
   }
-  g.box(0, 10.17, 0, w + 1, 0.22, 0.296, bronze)
 }
 const bronze = 0x472b24
-export function retail(work) {
+export function retail(work, map) {
+  corner(work, map)
   const { strip } = work
   roof(strip(52, -22.47), 56, 11.08)
   roof(strip(103, -23.52), 28, 13.2)
@@ -189,4 +171,58 @@ export function retail(work) {
       f.box(u, 4.99, 0.121, p, 0.081, 0.11, bronze)
     }
   }
+}
+
+// The ABC return runs back at an angle to the porte-cochere. Keep the
+// sidewalk edge clear between the vendors and the entrance to the pool.
+function corner(work, map) {
+  const { strip } = work
+  const front = strip(120, -28.5).sub(0, 0, Math.atan2(23, 6))
+  const length = Math.hypot(23, 6)
+  for (let i = 0; i < 6; i++) {
+    const g = front.sub(((i - 2.5) * length) / 6, 0)
+    g.solid('koa', 0, 4.14, -1.72, 4, 3.9, 3.51, wood)
+    g.display(0, 3.825, 0.05, 3.88, 3.007, [5, 5, 4, 1, 2, 4][i])
+    g.pane(0, 3.825, 0.201, 3.83, 2.96)
+    for (const x of [-1.91, -0.62, 0.62]) g.solid('brass', x, 3.799, 0.21, 0.059, 3.075, 0.083, bronze)
+    g.solid('koa', 0, 5.53, 0.14, 3.978, 0.68, 0.23, 0x503328)
+    if (i === 1) g.sign(0, 5.55, 0.26, 3.663, 0.608, 'A B C   STORES', '#244d7b')
+    g.solid('koa', 0, 6.103, 0.071, 4, 0.205, 4.48, wood)
+    g.solid('koa', 0, 6.102, 2.211, 3.98, 0.341, 0.191, bronze)
+    g.solid('shell', -1.934, 4.109, 1.986, 0.188, 3.92, 0.207, white)
+    g.block(-1.934, 1.986, 0.245)
+    g.solid('glow', 0, 5.916, 1.197, 3.305, 0.036, 0.076, 0xffe0a0)
+    g.lamp(0, 5.87, 1.1, 4)
+    g.shade(0, 1.14, 3, 0.37)
+    for (let k = -1; k <= 1; k++) g.block(k * 1.26, -0.39, 0.746)
+  }
+  const planter = strip(123.71, -23.046).sub(0, 0, 1.31)
+  for (let k = -5; k <= 5; k++) {
+    const x = k * 0.788
+    planter.solid('shell', x, 2.369, 0, 0.791, 0.372, 0.866, 0xd8c5aa)
+    planter.plant(x, 2.51, 0, 0.982 + 0.224 * Math.cos(k), k * 3, true)
+    planter.block(x, 0, 0.442)
+  }
+  const g = strip(88.12, -12.17).sub(0, 0, -0.259)
+  for (const s of [-1, 1]) {
+    g.box(0, 4.651, 0.718 * s, 3.69, 0.066, 1.56, white, s * 0.32)
+    g.box(0, 4.324, 1.431 * s, 3.701, 0.223, 0.052, 0xeee3cf)
+    for (const x of [-1.66, 1.66]) g.pole(x, 3.306, 1.226 * s, 0.043, 2.41, metal)
+    g.box(0, 4.059, s, 3.33, 0.043, 0.05, metal)
+    for (let i = -6; i <= 6; i++) {
+      const x = i * 0.248,
+        h = 1.015 + 0.264 * Math.cos(i * 7.42)
+      const c = goods[(i + 7 + (s + 1) * 2) % 10]
+      g.pole(x, 3.935, s, 0.024, 0.25, metal)
+      g.solid('ball', x, 3.714, s, 0.335, 0.47, 0.16, c, 0, 0, 0.55)
+      g.solid('pole', x, 3.54 - h / 2, s, 0.357, h, 0.211, c, 0, 0.038 * i, 0.55)
+      for (const y of [3.5, 3.62 - h]) g.solid('pole', x, y, s, 0.387, 0.052, 0.221, white, 0, 0, 0.55)
+    }
+  }
+  g.solid('koa', 0, 2.454, 0, 3.21, 0.67, 1.32, 0x694638)
+  for (const x of [-1.22, 0, 1.22]) g.block(x, 0, 1.11)
+  g.shade(0, 0, 3, 0.55)
+  map.streetTrees.push([...strip(90.8, -11.77).at(0, 0), false, 15.96])
+  for (let i = 0; i < 9; i++)
+    strip(91.54 + i * 0.68, -12.039).plant(0, 2.24, 0, 1.149 + 0.11 * Math.sin(i), 7 * i, true)
 }

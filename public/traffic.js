@@ -219,12 +219,19 @@ export function traffic(scene, profile, models, fleet) {
   const plane = new T.PlaneGeometry(1, 1)
   const mat = lambert({ vertexColors: true })
   const coach = vehicle(0xe5e5dd, true)
-  const simplified = new Map(models.map((g) => [g, vehicle(g.userData.finish, false)]))
+  const simplified = profile.persistent
+    ? null
+    : new Map(models.map((g) => [g, vehicle(g.userData.finish, false)]))
   for (let lane = 0; lane < 4; lane++) {
     const n = [7, 9, 8, 6][lane]
     for (let j = 0; j < n; j++) {
       const bus = lane === 3 && j % 3 === 0
-      const model = bus ? coach : models[(j + lane * 3) % models.length]
+      const identity = (j + lane * 3) % fleet.length
+      const model = bus
+        ? coach
+        : profile.persistent
+          ? fleet[identity]
+          : models[(j + lane * 3) % models.length]
       const o = new T.Mesh(model, bus ? mat : model.material)
       o.name = bus ? 'City bus' : 'Street traffic'
       o.receiveShadow = true
@@ -240,23 +247,38 @@ export function traffic(scene, profile, models, fleet) {
         o,
         bus,
         model,
-        close: fleet[(j + lane * 3) % fleet.length],
+        close: fleet[identity],
+        show: profile.persistent?.(o, bus ? null : identity, profile.name === 'desktop' ? 43 : 29),
         start: ((j + 0.4 * rand()) * 700) / n + lane * 63,
       })
     }
   }
   return (camera, t) => {
-    for (const { o, lane, bus, start, model, close } of cars) {
+    for (const { o, lane, bus, start, model, close, show } of cars) {
       const u = ((start + [8.5, 9, 8, 6.9][lane] * t) % 700) - 380
       const [x, z] = avenue(u, center(u) + 3.41 * (lane - 1.5))
       const dist = Math.hypot(x - camera.position.x, z - camera.position.z)
-      o.visible = dist < profile.detail + 60 && dist > (bus ? 6 : 2.76) && camera.position.y < 44 && u > -321
-      if (!o.visible) continue
-      const near = dist < Math.min(105, profile.detail * 0.48)
-      const detail = !bus && camera.position.y < 14 && dist < (profile.name === 'desktop' ? 78 : 32)
-      o.geometry = detail ? close : near || bus ? model : simplified.get(model)
       o.castShadow = profile.name === 'desktop' && camera.position.y < 12 && dist < 50
-      o.material = o.geometry.material || mat
+      if (show) {
+        const edge = Math.min(u + 321, 320 - u)
+        const weight =
+          T.MathUtils.smoothstep(edge, 0, 22) * (1 - T.MathUtils.smoothstep(camera.position.y, 34, 51))
+        show(
+          Math.hypot(dist, camera.position.y - 3),
+          bus ? 5.8 : 2.65,
+          Math.min(242, profile.detail + 60),
+          weight,
+        )
+        if (!o.visible) continue
+      } else {
+        o.visible =
+          dist < profile.detail + 60 && dist > (bus ? 6 : 2.76) && camera.position.y < 44 && u > -321
+        if (!o.visible) continue
+        const near = dist < Math.min(105, profile.detail * 0.48)
+        const detail = !bus && camera.position.y < 14 && dist < (profile.name === 'desktop' ? 78 : 32)
+        o.geometry = detail ? close : near || bus ? model : simplified.get(model)
+        o.material = o.geometry.material || mat
+      }
       o.position.set(x, 2.113, z)
       o.rotation.y = angle - Math.atan((center(u + 3) - center(u - 3)) / 6)
     }

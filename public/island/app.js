@@ -1,6 +1,9 @@
+import { persistent } from './continuity.js'
 import { courtyard, courtyardFinish } from './courtyard.js'
 import { comparison } from './stops.js'
 import { elevations, rooms } from './elevations.js'
+import { local } from '../avenue.js'
+import { shoreline } from './shoreline.js'
 import { basin } from './water.js'
 // This module decorates the imports of main.js only in island.html.
 import { beachLod } from './coast.js'
@@ -26,6 +29,12 @@ export function roads(scene, map, kit, assets) {
   library = assets
   assets.ceramic = ceramic
   assets.signColumns = 7
+  basalt.material = new T.MeshStandardMaterial({
+    map: assets.stone,
+    normalMap: assets.stoneNormal,
+    normalScale: new T.Vector2(1.1, 1.1),
+    roughnessMap: assets.stoneRough,
+  })
   carving.material = new T.MeshStandardMaterial({
     map: assets.wood,
     normalMap: assets.woodNormal,
@@ -41,12 +50,13 @@ export function roads(scene, map, kit, assets) {
         if (shape.name !== 'Kenney car') return kit.put(shape, x, y, z, w, h, d, col, angle, ...other)
         const model = assets.fleet[parked.length % assets.fleet.length]
         const car = new T.Mesh(model, model.material)
+        car.name = 'Parked car'
         car.position.set(x, y, z)
         car.rotation.y = angle
         car.userData.skipMirror = true
         car.receiveShadow = true
         scene.add(car)
-        parked.push({ car, model, shape })
+        parked.push({ car, show: persistent(car, parked.length % assets.fleet.length, 36) })
       },
     },
     assets,
@@ -62,6 +72,8 @@ function decorate(m, key, patch) {
   }
 }
 export function buildings(scene, map, kit, assets, profile) {
+  profile.persistent = persistent
+  shoreline(scene, map, assets)
   reflectPool = basin(scene, map, assets, profile)
   const before = scene.children.length
   const identify = elevations(scene, map, kit, assets, profile)
@@ -92,6 +104,15 @@ export function vegetation(map, kit, assets, profile) {
       },
       put(g, ...p) {
         if (g.name === 'Coconut leaflets') return
+        if (g.name === 'Leaf sprays' || g === 'orb') {
+          const [u, v] = local(p[0], p[2])
+          // Keep the hanging sprays above the retail arcade.
+          if (u > 74 && u < 112 && v > -22 && v < 4) {
+            if (g === 'orb') return
+            p[1] = Math.max(10.8, p[1])
+            p[4] *= 0.67
+          }
+        }
         if (g.name === 'Coconut palms' && profile.name === 'desktop') {
           if (!far) {
             far = g.clone()
@@ -117,12 +138,6 @@ export function vegetation(map, kit, assets, profile) {
   for (const [[x, , z]] of trunks) if (z < -180) map.obstruct(x, z, 0.35)
 }
 export function beach(scene, map, kit, profile) {
-  basalt.material = new T.MeshStandardMaterial({
-    map: library.stone,
-    normalMap: library.stoneNormal,
-    normalScale: new T.Vector2(1.1, 1.1),
-    roughnessMap: library.stoneRough,
-  })
   const beachKit = beachLod(scene)
   const begin = scene.children.length
   const towel = new T.CylinderGeometry(0.085, 0.085, 0.52, 14)
@@ -304,12 +319,9 @@ export function contactPass(renderer, scene, camera, profile, map) {
   return () => {
     world.update(camera)
     updateBeach(camera.position)
-    for (const { car, model, shape } of parked) {
+    for (const { car, show } of parked) {
       const d = car.position.distanceTo(camera.position)
-      car.visible = d < 142 && d > 2.55
-      if (!car.visible) continue
-      car.geometry = d < 41 ? model : shape
-      car.material = car.geometry.material
+      show(d, 2.45, 142)
       car.castShadow = d < 39
     }
     reflectPool(renderer, camera)

@@ -81,7 +81,7 @@ export class Batch {
   }
 }
 export function instances(scene, profile, close = false) {
-  const manager = visibility(scene, close)
+  const manager = visibility(scene, close, close && !!profile.persistent)
   const groups = new Map(),
     dummy = new T.Object3D(),
     unit = new V(0, 1, 0)

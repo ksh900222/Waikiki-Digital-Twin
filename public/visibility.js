@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 // Pack visible instances into a contiguous range for each shared mesh.
 // Cull tiles rather than individual props. The guard band covers nearby
 // shadow casters, the longest balconies and motion before the next refresh.
-export function visibility(scene, close) {
+export function visibility(scene, close, compact = false) {
   const batches = []
   const projection = new T.Matrix4(),
     frustum = new T.Frustum()
@@ -21,7 +21,7 @@ export function visibility(scene, close) {
     object.instanceColor.setUsage(T.DynamicDrawUsage)
     object.userData.skipMirror = close
     const bed = g.userData.smallPlants
-    const tile = bed || g.userData.palmLOD ? 10 : 48
+    const tile = bed || g.userData.palmLOD ? 10 : compact ? 14 : 48
     const cells = new Map()
     for (const [m, c, distance] of items) {
       const x = Math.floor(m.elements[12] / tile),
@@ -29,7 +29,7 @@ export function visibility(scene, close) {
       const key = x + ':' + z + ':' + distance
       if (!cells.has(key))
         cells.set(key, {
-          center: new T.Vector3((x + 0.5) * tile, bed ? 4 : 14, (z + 0.5) * tile),
+          center: new T.Vector3((x + 0.5) * tile, bed ? 4 : compact ? 5 : 14, (z + 0.5) * tile),
           distance,
           items: [],
         })
@@ -40,7 +40,7 @@ export function visibility(scene, close) {
     let i = 0
     for (const cell of cells.values()) {
       cell.start = i
-      let radius = bed ? 8 : 36
+      let radius = bed ? 8 : compact ? 12 : 36
       const pos = new T.Vector3()
       for (const [m, c] of cell.items) {
         m.toArray(matrices, i * 16)
@@ -52,7 +52,7 @@ export function visibility(scene, close) {
         i++
       }
       cell.end = i
-      cell.sphere = new T.Sphere(cell.center, radius + (bed ? 7 : 30))
+      cell.sphere = new T.Sphere(cell.center, radius + (bed ? 7 : compact ? 12 : 30))
       delete cell.items
     }
     batches.push({ object, cells: [...cells.values()], matrices, colors })
@@ -82,7 +82,14 @@ export function visibility(scene, close) {
           const nearby = origin.y < 21 && center.distanceToSquared(origin) < 48 * 48
           if (nearby !== (lod === 'near')) continue
         }
-        const range = distance + sphere.radius - (object.geometry.userData.smallPlants ? 7 : close ? 23 : 0)
+        // Keep the previous viewing distance while tightening the frustum around small details.
+        const range =
+          distance +
+          (object.geometry.userData.smallPlants
+            ? sphere.radius - 7
+            : compact
+              ? Math.max(43, sphere.radius - 23)
+              : sphere.radius - (close ? 23 : 0))
         if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
         object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)
         object.instanceColor.array.set(colors.subarray(3 * start, 3 * end), count * 3)

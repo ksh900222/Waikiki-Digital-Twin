@@ -107,6 +107,7 @@ export function vegetation(map, kit, assets, profile) {
   const spots = []
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)
+    if (!custom && map.beachFurniture && u > 16 && u < 310 && v > 32) return
     if (!custom && !map.clearOfRoad(x, z)) return
     if (!custom && u > -290 && u < 305 && Math.abs(v - center(u)) < 17) return
     if (x > 7 && x < 24 && z < -33 && z > -49) return
@@ -269,7 +270,7 @@ export function beach(scene, map, kit, profile) {
     if (rand() < 0.085 || (u > 90 && u < 151) || (u > 221 && u < 273)) continue
     const d = map.beach(u) - 9.2 - rand() * 3
     const [x, z] = toWorld(u, d)
-    if (map.blocked(x, z)) continue
+    if (map.blocked(x, z) || (map.beachFurniture && !map.beachFurniture(x, z))) continue
     const angle = Math.atan2(map.beach(u + 3) - map.beach(u - 3), 6)
     const hue =
       u < -144

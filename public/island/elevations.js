@@ -25,6 +25,7 @@ export function elevations(scene, map, kit, assets, profile) {
   ])
   function* shells() {
     for (const b of map.buildings) {
+      if (b.id === 49428531 || b.id === 49428572) continue
       if (retailIds.has(b.id) || replaced(b)) continue
       kind = design(b)
       for (const ring of [b.p, ...b.holes])
