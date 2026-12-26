@@ -4,6 +4,16 @@
 
 와이키키 베이와 쿠히오 비치에서 칼라카우아 거리, 인터내셔널 마켓 플레이스, 알라와이 운하까지 탐색하는 WebGL 2 시뮬레이터입니다. [괌 프로젝트](https://github.com/ksh900222/Guam-Digital-Twin)의 조작 방식과 일부 렌더링 자산을 활용했습니다.
 
+## 하와이 시각과 밤하늘
+
+[해변에서 해 지는 모습 보기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=18:14&look=sun&speed=360) · [셰러턴 풀사이드의 저녁](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=garden&time=18:28&speed=360) · [시리우스가 지나는 밤하늘](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=21:00&look=stars&speed=600) · [달빛이 비치는 바다](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&date=2026-04-02&time=05:00&look=moon&speed=60)
+
+오른쪽 위 **시계**에서 하와이 날짜와 시각을 바꿉니다. 기본은 2026년 3월 21일 60배속입니다. 실제 1초에 현지 시각이 1분씩 흐릅니다. **현재 시각**을 누르면 기기 시계를 기준으로 하와이 현지 시각(HST, UTC−10)에 맞춰집니다. **시간 흐름**은 정지 또는 1·60·360·600·1,440배로 조절합니다. 시간 설정은 걷기, 차량, 바람과 파도의 속도에 영향을 주지 않습니다.
+
+**일출**과 **노을**은 선택한 날짜의 일출 직후와 일몰 직전으로 이동합니다. 태양·달·별 버튼은 시선을 한 번 돌립니다. 시점이 그대로 유지되어 천체가 움직이는 모습을 볼 수 있습니다. 건물과 나무가 시야를 가릴 수 있습니다. 별 보기는 하늘이 어두워지면 활성화됩니다. 시각에 따라 태양과 달이 그림자와 수면 반사를 바꾸고, 해 질 무렵 가로등과 수영장 조명이 켜지며 객실마다 점등 시점이 달라집니다. 빛의 세기와 점등 순서는 시각적 근삿값입니다.
+
+와이키키 중심부(북위 21.277°, 서경 157.827°)에서 SunCalc로 태양과 달의 위치 및 달의 밝은 면을 계산합니다. [NASA HEASARC의 예일 밝은별 목록 제5판](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html)에서 겉보기 등급 4.5 이하인 903개 항목을 사용했습니다. 폭발 시 등급이 기록된 T CrB는 제외했습니다. J2000 좌표에 세차와 지방항성시를 적용하며 별의 고유운동·굴절·변광은 생략합니다. 달 표면은 [NASA CGI Moon Kit](https://science.nasa.gov/svs/cgi-moon-kit/)의 LROC 색상 지도(NASA/GSFC/Arizona State University)를 사용합니다.
+
 ## 해변에서 운하까지
 
 [카이 프레시에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=passage&time=13:20&auto=1&quality=high) · [정원 입구](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=tiki&time=13:20) · [차량 진입로](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arrival&time=13:20) · [수영장에서 쿠히오 해변까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=to-sea&time=13:20&auto=1) · [파도와 모래](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=13:20)
@@ -22,7 +32,7 @@
 
 칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 50개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 50개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
@@ -73,7 +83,7 @@ npm test
 | 비행 고도 | E 상승, Q 하강 또는 휠 | 오른쪽에서 두 손가락으로 확대·축소 |
 | 화면 안내 | H | 설정에서 숨기고 화면을 터치해 복원 |
 
-시계를 누르면 하와이 시각과 시간 배속을 바꿀 수 있습니다. 일조는 2026년 3월 21일을 기준으로 계산하며 초기 시각은 14시 30분입니다. 주소에 `?place=hyatt&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `lite=1`은 휴대폰용 설정입니다.
+기존 버전은 14시 30분부터 시작합니다. 주소에 `?place=hyatt&date=2026-03-21&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `time=now`는 현재 하와이 시각에 맞춥니다. `look=sun`, `look=moon`, `look=stars`로 시작 시선을 지정합니다. `lite=1`은 휴대폰용 설정입니다.
 
 ## 기기별 렌더링
 
@@ -108,7 +118,7 @@ npm test
 npm start
 ```
 
-[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 아이패드는 `WK=ipad npm run test:browser`로 확인합니다. `npm run test:devices`는 세 프로필에서 화면 회전 전후의 분류, 자산, 그림자 해상도, 반사 버퍼와 전경 렌더링 통계, 보도 양쪽의 투어 경로, 차량 이동 및 마켓 안뜰 진입을 검사합니다. 브라우저 모사 결과로 실제 기기의 발열이나 프레임 속도를 판단할 수는 없습니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
+[로컬 화면](http://127.0.0.1:5010/)을 열고 별도 터미널에서 `npm run test:browser`를 실행합니다. WebKit은 `npx playwright-core install webkit` 후 `WK=1 npm run test:browser`로 확인합니다. 아이패드는 `WK=ipad npm run test:browser`로 확인합니다. `npm run test:devices`는 세 프로필에서 화면 회전 전후의 분류, 자산, 그림자 해상도, 반사 버퍼와 전경 렌더링 통계, 보도 양쪽의 투어 경로, 차량 이동 및 마켓 안뜰 진입을 검사합니다. 브라우저 모사 결과로 실제 기기의 발열이나 프레임 속도를 판단할 수는 없습니다. 배포본은 환경 변수 `SIMULATOR_URL`에 전체 주소를 지정합니다. `node tools/sky-browser.js`는 일몰, 점등, 별 보기, 정지, 달빛과 기존 버전의 시계 연동을 검사합니다. 테스트 캡처와 지도 원본 캐시는 Git에서 제외한 `previews/`에 저장합니다. GitHub Pages에는 `public/`만 배포합니다.
 
 지도 데이터를 갱신할 경우 가상 환경에 numpy, pillow, shapely를 설치한 뒤 `python tools/prepare.py`를 실행합니다. Overpass 질의와 Mapzen 지형 타일 응답은 캐시를 우선 사용합니다. 캐시가 없으면 최신 자료를 받아 결과가 바뀔 수 있습니다.
 

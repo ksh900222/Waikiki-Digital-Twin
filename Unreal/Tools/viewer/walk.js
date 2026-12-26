@@ -1,5 +1,8 @@
 import { touchControls } from '/tour/touch.js'
-import * as T from './three.module.min.js'
+import * as T from '/tour/three.module.min.js'
+import { atmosphere, env } from '/tour/environment.js'
+import { angle, center, local } from '/tour/avenue.js'
+import { bindTime } from '/tour/ui.js'
 const ui = (id) => document.getElementById(id)
 async function get(file, method = 'arrayBuffer') {
   const r = await fetch(file)
@@ -33,11 +36,77 @@ function geometry(buf) {
   g.setIndex(new T.BufferAttribute(new Uint32Array(buf, 12 + n * 44, nf * 3), 1))
   return g
 }
+// Keep the shared clock and its styles isolated from this viewer's controls.
+function clockPanel(html, look) {
+  const root = ui('clock').attachShadow({ mode: 'open' })
+  root.innerHTML = `<link rel="stylesheet" href="/tour/style.css">
+    <style>
+      :host { --gold:#ffda76; --glass:#08252cdc; --gutter:16px; color-scheme:dark }
+      #hud { background:none }
+      #hud header { justify-content:flex-end; top:16px }
+    </style>
+    <div id="hud"><header><div class="tools"></div></header></div>`
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const button = doc.getElementById('time'),
+    panel = doc.getElementById('sun')
+  root.querySelector('.tools').append(button)
+  root.getElementById('hud').append(panel)
+  function open(value) {
+    panel.hidden = !value
+    button.ariaExpanded = value
+    document.body.classList.toggle('settings-open', value)
+  }
+  button.onclick = () => open(panel.hidden)
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target !== ui('clock')) open(false)
+  })
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape') open(false)
+  })
+  const query = new URLSearchParams(location.search)
+  return bindTime(
+    query,
+    (v) => {
+      open(false)
+      look(v)
+    },
+    root,
+    -angle,
+  )
+}
+// Project shop and street light onto the walkable block once. Use the same
+// coordinates as the exported scene (centimetres) and the avenue (metres).
+function lampField(lights, posts) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1024
+  canvas.height = 512
+  const g = canvas.getContext('2d')
+  g.scale(4, 4)
+  g.translate(128, 64)
+  g.fillStyle = 'black'
+  g.fillRect(-128, -64, 256, 128)
+  function glow(x, z, r, power) {
+    const ramp = g.createRadialGradient(x, z, 0, x, z, r)
+    ramp.addColorStop(0, 'rgba(255,255,255,' + power + ')')
+    ramp.addColorStop(0.42, 'rgba(255,255,255,' + power * 0.58 + ')')
+    ramp.addColorStop(1, 'transparent')
+    g.fillStyle = ramp
+    g.fillRect(x - r, z - r, 2 * r, 2 * r)
+  }
+  for (const [x, z, , watts, r] of lights) glow(x / 100, z / 100, r * 0.017, Math.min(1, watts / 900))
+  for (const [x, z] of posts.map((p) => local(...p))) if (Math.abs(z) < 13) glow(x, z, 16, 0.62)
+  for (const x of [-81, -51, -34.7, 5.75]) glow(x, center(x) - 6, 17, 0.64)
+  const map = new T.CanvasTexture(canvas)
+  map.flipY = false
+  return map
+}
 async function main() {
-  const [d, csv, collision] = await Promise.all([
+  const [d, csv, collision, html, streets] = await Promise.all([
     get('walk.json', 'json'),
     get('route.csv', 'text'),
     get('collision.bin'),
+    get('/tour/index.html', 'text'),
+    get('/tour/assets/streets.json', 'json'),
   ])
   const route = csv
       .trim()
@@ -46,7 +115,7 @@ async function main() {
     walls = new Uint8Array(collision)
   const render = new T.WebGLRenderer({ antialias: true })
   const scene = new T.Scene(),
-    cam = new T.PerspectiveCamera(65, 1, 0.045, 450)
+    cam = new T.PerspectiveCamera(65, 1, 0.045, 16500)
   document.body.append(render.domElement)
   function resize() {
     render.setPixelRatio(Math.min(1.5, devicePixelRatio))
@@ -56,8 +125,6 @@ async function main() {
   }
   resize()
   window.onresize = resize
-  render.shadowMap.enabled = true
-  render.shadowMap.type = T.PCFShadowMap
   render.toneMapping = T.ACESFilmicToneMapping
   const loader = new T.TextureLoader(),
     textures = {},
@@ -80,18 +147,18 @@ async function main() {
     return textures[key]
   }
   const sky = tex('sky', true)
-  sky.mapping = T.EquirectangularReflectionMapping
-  scene.environment = scene.background = sky
-  scene.environmentIntensity = 0.68
-  scene.fog = new T.FogExp2(0xcadfea, 0.0036)
-  const sun = new T.DirectionalLight(0xffefd9, 2.6)
-  sun.position.set(-70, 89, 69)
-  sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -69, right: 69, top: 53, bottom: -53, near: 1, far: 235 })
-  sun.shadow.mapSize.set(4096, 4096)
-  sun.shadow.normalBias = 0.026
-  sun.shadow.bias = -0.00011
-  scene.add(sun, new T.HemisphereLight(0xd6eeff, 0xffddbd, 0.88))
+  scene.environment = sky
+  const load = async (name) => {
+    const map = await loader.loadAsync('/tour/assets/' + name + '.jpg')
+    map.colorSpace = T.SRGBColorSpace
+    map.wrapS = map.wrapT = T.RepeatWrapping
+    return map
+  }
+  const [sunset, moon] = await Promise.all([load('m-qwantani_sunset_puresky'), load('m-lroc_color_2k')])
+  const updateSky = atmosphere(scene, render, { sky, sunset, moon }, { name: 'desktop', shadow: 4096 })
+  scene.fog.density = 0.0036
+  render.shadowMap.autoUpdate = true
+  const glow = lampField(d.lights, streets.lamps)
   const mats = {}
   for (const [key, m] of Object.entries(d.materials)) {
     const mat = new T.MeshStandardMaterial({
@@ -107,7 +174,7 @@ async function main() {
       alphaTest: m.mask ? 0.45 : 0,
     })
     if (m.glass) Object.assign(mat, { transparent: true, opacity: 0.27, depthWrite: false })
-    if (m.weight != null || m.emit) {
+    if (!m.glass) {
       mat.customProgramCacheKey = () => key
       mat.onBeforeCompile = (shader) => {
         if (m.weight != null)
@@ -115,11 +182,32 @@ async function main() {
             '#include <map_fragment>',
             'diffuseColor *= mix(vec4(1.), texture2D(map,vMapUv), ' + m.weight.toFixed(3) + ');',
           )
-        if (m.emit)
+        shader.uniforms.lampPower = env.lamps
+        shader.uniforms.glowMap = { value: glow }
+        shader.vertexShader =
+          'varying vec3 lampPos;\n' +
+          shader.vertexShader.replace(
+            '#include <project_vertex>',
+            '#include <project_vertex>\n lampPos=(modelMatrix*vec4(transformed,1.)).xyz;',
+          )
+        shader.fragmentShader =
+          'uniform float lampPower;uniform sampler2D glowMap;varying vec3 lampPos;\n' +
+          shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `
+          float spill=texture2D(glowMap,lampPos.xz/vec2(256.,128.)+.5).r;
+          spill*=1.-smoothstep(3.,11.,lampPos.y);
+          outgoingLight+=lampPower*diffuseColor.rgb*(vec3(.94,.53,.24)*spill+vec3(.042,.047,.065));
+          #include <opaque_fragment>`,
+          )
+        if (m.emit) {
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <emissivemap_fragment>',
-            'totalEmissiveRadiance += diffuseColor.rgb * ' + m.emit.toFixed(3) + ';',
+            'totalEmissiveRadiance += diffuseColor.rgb * ' +
+              m.emit.toFixed(3) +
+              (key === 'Lamps' ? ' * (.04+.96*lampPower);' : ' * (1.+1.4*lampPower);'),
           )
+        }
       }
     }
     mats[key] = mat
@@ -185,6 +273,7 @@ async function main() {
     ui('pace').textContent = '속도 ' + pace + '×'
   }
   window.onkeydown = (e) => {
+    if (e.target === ui('clock')) return
     if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) ui('pace').click()
     if (e.code.startsWith('Shift')) keys.add(e.code)
     if (e.code === 'Space') {
@@ -230,8 +319,15 @@ async function main() {
     return i >= 0 && i <= 1100 && j >= 0 && j <= 570 && !walls[j * 1101 + i]
   }
   const pressed = (key) => Number(keys.has(key))
+  const time = clockPanel(html, (v) => {
+    tour(false)
+    yaw = T.MathUtils.radToDeg(Math.atan2(v.z, v.x))
+    pitch = T.MathUtils.radToDeg(Math.asin(v.y))
+  })
   function draw(now) {
-    const dt = T.MathUtils.clamp((now - last) / 1000, 0, 0.075)
+    const elapsed = last ? Math.max(0, (now - last) / 1000) : 0
+    const state = time(elapsed)
+    const dt = Math.min(elapsed, 0.075)
     last = now
     seconds += dt
     const speed = Math.min(8, pace * (pressed('ShiftLeft') || pressed('ShiftRight') ? 3 : 1))
@@ -269,12 +365,15 @@ async function main() {
         0.4 + (lane - 1.5) * 3.41,
       )
     })
+    updateSky(seconds, state, cam)
+    scene.environmentIntensity = 0.16 + env.light.value * 0.52 + env.moonLight.value * 0.06
     render.render(scene, cam)
     requestAnimationFrame(draw)
   }
   ui('begin').click()
   draw(performance.now())
   ui('status').hidden = true
+  ui('clock').hidden = false
   document.querySelector('nav').hidden = false
 }
 main().catch((e) => {

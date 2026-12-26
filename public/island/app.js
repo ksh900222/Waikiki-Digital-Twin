@@ -335,17 +335,21 @@ export function bind(nav, resize, query) {
   const link = ui.$('original')
   let last = ''
   return (dt) => {
-    const minute = time(dt)
-    const params = nav.s.place + '|' + Math.floor(minute) + '|' + ui.$('quality').value
+    const sky = time(dt)
+    const speed = ui.$('speed').value
+    const params =
+      nav.s.place + '|' + Math.floor(sky.instant / 60000) + '|' + speed + '|' + ui.$('quality').value
     if (last !== params) {
       const q = new URLSearchParams({
         place: comparison(nav.s.place),
+        date: ui.$('date').value,
+        speed,
         time: ui.$('time').lastElementChild.textContent,
       })
       if (ui.$('quality').value === '1.5') q.set('quality', 'high')
       link.href = './?' + q
       last = params
     }
-    return minute
+    return sky
   }
 }

@@ -33,6 +33,7 @@ async function start() {
     assets = {}
   const files = {
     sky: 'kloofendal_48d_partly_cloudy_puresky',
+    moon: 'm-lroc_color_2k',
     sunset: 'qwantani_sunset_puresky',
     sand: 'm-coast_sand_01',
     concrete: 'm-gravel_concrete_02',
@@ -181,9 +182,10 @@ async function start() {
     seconds += dt
     last = now
     nav.tick(dt)
+    const skyState = time(elapsed)
     camera.position.set(s.x, s.y + (s.swim ? 0.067 * Math.sin(seconds * 2.3) : 0), s.z)
     camera.rotation.set(s.pitch, -s.yaw, 0, 'YXZ')
-    sky(seconds, time(dt), camera)
+    sky(seconds, skyState, camera)
     boats(seconds)
     updateVisitors(camera)
     kit.update(camera)

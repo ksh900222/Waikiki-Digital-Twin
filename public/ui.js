@@ -1,3 +1,4 @@
+import { hawaiiClock, timePreset, hstStamp, brightTarget } from './astronomy.js'
 import { touchControls } from './touch.js'
 import { places } from './navigation.js'
 import { toWorld, clamp } from './map.js'
@@ -135,7 +136,7 @@ export function bind(nav, resize, query) {
       $('hud').hidden = false
       return
     }
-    if (e.target.matches('select,input') && e.code.startsWith('Arrow')) return
+    if (e.target.matches('select,input')) return
     if (e.code === 'KeyH' && !e.repeat) hide()
     if (e.code === 'KeyF' && !e.repeat) nav.mode(!s.air)
     if (!e.metaKey && !e.ctrlKey) s.keys.add(e.code)
@@ -180,23 +181,84 @@ export function bind(nav, resize, query) {
       resize()
     }
   }
-  let minute = { sunset: 1112, night: 1260, dawn: 390 }[query.get('time')] || 870
-  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(query.get('time'))
-  if (match) minute = +match[1] * 60 + +match[2]
-  if (['1', '60', '600'].includes(query.get('speed'))) $('speed').value = query.get('speed')
-  $('minute').oninput = () => (minute = +$('minute').value)
-  document.querySelectorAll('[data-time]').forEach((b) => (b.onclick = () => (minute = +b.dataset.time)))
-  let last
-  return (dt) => {
-    minute = (minute + (dt * Number($('speed').value)) / 60) % 1440
-    if (last !== Math.floor(minute)) {
-      last = Math.floor(minute)
-      $('minute').value = last
-      const stamp = [Math.floor(last / 60), last % 60].map((v) => String(v).padStart(2, '0')).join(':')
-      $('readout').value = $('time').lastElementChild.textContent = stamp
-      icon($('time').firstElementChild, minute < 378 || minute > 1125 ? 'moon' : 'sun')
+  return bindTime(query, (v) => {
+    nav.stop()
+    s.yaw = Math.atan2(v.x, -v.z)
+    s.pitch = Math.min(1.47, Math.asin(v.y))
+    close()
+  })
+}
+
+export function bindTime(query, look, root = document, heading = 0) {
+  const $ = (id) => root.getElementById(id)
+  const timer = hawaiiClock(query, Date.now, heading)
+  let sky = timer.tick(0)
+  const sync = () => {
+    $('speed').value = String(timer.speed)
+    $('now').ariaPressed = timer.live
+  }
+  $('speed').onchange = () => {
+    timer.setSpeed(+$('speed').value)
+    sync()
+  }
+  $('now').onclick = () => {
+    timer.sync()
+    sync()
+  }
+  $('date').onchange = () => {
+    timer.setDate($('date').value)
+    $('date').value = hstStamp(timer.tick(0).instant).slice(0, 10)
+    sync()
+  }
+  $('minute').oninput = () => {
+    timer.setMinute(+$('minute').value)
+    sync()
+  }
+  for (const btn of root.querySelectorAll('[data-time]'))
+    btn.onclick = () => {
+      timer.setMinute(timePreset(btn.dataset.time, sky.instant))
+      sync()
     }
-    return minute
+  sync()
+  function aim(v) {
+    if (v && v.y >= 0) look(v)
+  }
+  $('findSun').onclick = () => aim(sky.sun)
+  $('findMoon').onclick = () => aim(sky.moon)
+  $('findStar').onclick = () => aim(brightTarget(sky))
+  let last,
+    initial = query.get('look')
+  return (dt) => {
+    sky = timer.tick(dt)
+    if (initial) {
+      if (initial === 'stars') aim(brightTarget(sky))
+      if (initial === 'sun') aim(sky.sun)
+      if (initial === 'moon') aim(sky.moon)
+      initial = null
+    }
+    const minute = Math.floor(sky.instant / 60000)
+    if (minute !== last) {
+      last = minute
+      const stamp = hstStamp(sky.instant)
+      const date = stamp.slice(0, 10)
+      if ($('date').value !== date) $('date').value = date
+      $('minute').value = sky.minute
+      $('readout').value = $('time').lastElementChild.textContent = stamp.slice(11)
+      icon($('time').firstElementChild, sky.sun.y < 0 ? 'moon' : 'sun')
+      for (const [id, v, name] of [
+        ['findSun', sky.sun, '태양'],
+        ['findMoon', sky.moon, '달'],
+      ]) {
+        const el = $(id)
+        el.disabled = v.y < 0
+        el.textContent =
+          name + (el.disabled ? ' ↓' : ' ' + Math.round((Math.asin(v.y) * 180) / Math.PI) + '°')
+        el.title = name + (el.disabled ? ' · 지평선 아래' : ' 방향 보기')
+      }
+      $('findStar').disabled = sky.sun.y > -0.12
+      $('skyInfo').textContent = '달의 밝은 면 ' + Math.round(100 * sky.phase) + '%　·　↓ 지평선 아래'
+    }
+    return sky
   }
 }
 export function minimap(map) {

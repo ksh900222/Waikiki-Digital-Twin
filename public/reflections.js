@@ -1,5 +1,20 @@
 import * as T from './three.module.min.js'
 
+// A fast clock can request new shadows every frame. The two reflected views
+// can reuse the previous map but must leave the refresh for the main camera.
+export function renderMirror(renderer, target, scene, mirror) {
+  const pending = renderer.shadowMap.needsUpdate
+  const previous = renderer.getRenderTarget()
+  try {
+    renderer.shadowMap.needsUpdate = false
+    renderer.setRenderTarget(target)
+    renderer.render(scene, mirror)
+  } finally {
+    renderer.setRenderTarget(previous)
+    renderer.shadowMap.needsUpdate = pending
+  }
+}
+
 // Mirror just the waterfront and sky. Project from the last captured view
 // so that the surface can animate between captures without dragging the city.
 export function reflectionPass(scene, sea, river, profile) {
@@ -19,12 +34,6 @@ export function reflectionPass(scene, sea, river, profile) {
   uniforms.mirrorMap.value = target.texture
   return (renderer, camera, seconds) => {
     camera.getWorldDirection(direction)
-    // Let the main camera render every requested shadow refresh with
-    // the full set of casters, including objects omitted by this pass.
-    if (renderer.shadowMap.needsUpdate) {
-      if (!Number.isFinite(stamp)) uniforms.reflectStrength.value = 0
-      return
-    }
     const level = camera.position.y
     const visible = level < 115 && direction.y < 0.56 && camera.position.z > -190
     uniforms.reflectStrength.value = visible ? 1 - T.MathUtils.smoothstep(level, 70, 115) : 0
@@ -63,7 +72,6 @@ export function reflectionPass(scene, sea, river, profile) {
     mirror.updateProjectionMatrix()
     mirror.updateMatrixWorld()
     uniforms.mirrorMatrix.value.multiplyMatrices(mirror.projectionMatrix, mirror.matrixWorldInverse)
-    const previous = renderer.getRenderTarget()
     const hidden = []
     for (const object of scene.children) {
       if (
@@ -79,10 +87,8 @@ export function reflectionPass(scene, sea, river, profile) {
       if (object.userData.sky) object.position.copy(mirror.position)
     }
     try {
-      renderer.setRenderTarget(target)
-      renderer.render(scene, mirror)
+      renderMirror(renderer, target, scene, mirror)
     } finally {
-      renderer.setRenderTarget(previous)
       for (const o of hidden) o.visible = true
       for (const o of scene.children) if (o.userData.sky) o.position.copy(camera.position)
     }

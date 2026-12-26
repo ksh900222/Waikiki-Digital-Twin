@@ -213,12 +213,13 @@ export function buildings(scene, map, kit, assets, profile) {
     m.onBeforeCompile = (s) => {
       s.uniforms.dayLight = env.light
       s.uniforms.sunset = env.dusk
+      s.uniforms.lampPower = env.lamps
       s.vertexShader =
         'varying vec3 facadePos;\n' +
         s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n facadePos=position;')
       s.uniforms.skyReflection = { value: assets.sky }
       s.fragmentShader =
-        'varying vec3 facadePos; uniform float dayLight,sunset;uniform sampler2D skyReflection;\n' +
+        'varying vec3 facadePos; uniform float dayLight,sunset,lampPower;uniform sampler2D skyReflection;\n' +
         s.fragmentShader.replace(
           '#include <opaque_fragment>',
           `
@@ -237,8 +238,14 @@ export function buildings(scene, map, kit, assets, profile) {
         float lower=1.-smoothstep(4.,7.,facadePos.y);
         vec3 hue=mix(vec3(1.,.48,.16),vec3(1.,.88,.63),fract(lit*33.1));
         float curtains=.16+.84*smoothstep(.05,.52,fract(vMapUv.y*8.));
-        outgoingLight+=hue*(1.-dayLight)*glass*step(.68-lower*.44,lit)*(.06+.38*fract(lit*19.))*curtains;
-        outgoingLight+=vec3(.082,.037,.012)*(1.-dayLight)*lower;
+        // Fixed thresholds per room stagger the evening switch-on and dawn fade.
+        float start=.04+.72*fract(lit*53.7);
+        float occupied=step(.68-lower*.44,lit)*smoothstep(start,start+.22,lampPower);
+        vec2 roomUV=fract(vMapUv*8.);
+        float fabric=.82+.18*cos(roomUV.x*94.)*step(.56,fract(lit*7.));
+        float shade=1.-.42*length(roomUV-vec2(fract(lit*23.),.68));
+        outgoingLight+=hue*occupied*glass*(.075+.46*fract(lit*19.))*curtains*fabric*shade;
+        outgoingLight+=vec3(.082,.037,.012)*lampPower*lower;
         #include <opaque_fragment>`,
         )
     }

@@ -560,3 +560,66 @@ a {
     top: 48px;
   }
 }
+
+#sun {
+  z-index: 3;
+  font-variant-numeric: tabular-nums;
+}
+#sun button {
+  white-space: nowrap;
+  padding-inline: 7px;
+}
+#sun button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+#sun button[aria-pressed='true'] {
+  color: #152d37;
+  background: var(--gold);
+}
+#sun .calendar {
+  gap: 10px;
+}
+#date {
+  min-width: 0;
+  width: 60%;
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 9px;
+  border-radius: 10px;
+  background: #ffffff10;
+}
+#minute {
+  margin: 0;
+  height: 26px;
+  touch-action: none;
+}
+#sun .targets {
+  border-top: 1px solid #ffffff26;
+  padding-top: 13px;
+}
+#skyInfo {
+  margin: 0;
+}
+@media (max-height: 510px) and (min-width: 600px) {
+  #sun {
+    width: min(546px, calc(100vw - 48px));
+    padding: 13px 18px;
+    max-height: calc(100dvh - 142px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    align-items: center;
+    gap: 6px 20px;
+  }
+  #sun h2,
+  #sun .row {
+    margin: 0;
+  }
+  #sun .targets {
+    grid-row: 2/4;
+    padding-top: 10px;
+  }
+}

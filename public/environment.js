@@ -1,12 +1,15 @@
 import * as T from './three.module.min.js'
-import sunCalc from './suncalc.js'
+import { clouds, starField } from './stars.js'
 import { V, mesh, lambert, PI, cos, sin, rand } from './geometry.js'
 import { clamp } from './map.js'
 const clock = { value: 0 },
   light = { value: 1 },
   dusk = { value: 0 },
+  lamps = { value: 0 },
+  moonDir = { value: new V() },
+  moonLight = { value: 0 },
   sunDir = { value: new V() }
-export const env = { clock, light, dusk, sunDir }
+export const env = { clock, light, dusk, lamps, sunDir, moonDir, moonLight }
 export function atmosphere(scene, renderer, assets, profile) {
   const sunlight = new T.DirectionalLight(0xfff2db, 2.1)
   const hemi = new T.HemisphereLight(0xd8f2ff, 0xffe4cf, 1.8)
@@ -27,33 +30,77 @@ export function atmosphere(scene, renderer, assets, profile) {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
   scene.fog = new T.FogExp2(0xbce2f2, 0.000375)
+  const uniforms = {
+    ...env,
+    dayMap: { value: assets.sky },
+    eveMap: { value: assets.sunset },
+    moonMap: { value: assets.moon },
+    roll: { value: 0 },
+  }
+  const stars = starField(scene, uniforms)
   const sky = mesh(
     scene,
     new T.SphereGeometry(14000, 40, 20),
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { ...env, dayMap: { value: assets.sky }, eveMap: { value: assets.sunset } },
+      uniforms,
       vertexShader: `varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 ray;
-    uniform float clock,light,dusk;
-    uniform vec3 sunDir;
-    uniform sampler2D dayMap,eveMap;
+      fragmentShader:
+        clouds +
+        `varying vec3 ray;
+    uniform float clock,light,dusk,moonLight,roll;
+    uniform vec3 sunDir,moonDir;
+    uniform sampler2D dayMap,eveMap,moonMap;
     void main(){
       vec3 v=normalize(ray);
-      float angle=atan(v.z,v.x)/6.283185;
-      float y=.51+asin(clamp(v.y,-1.,1.))/3.141593;
-      vec3 day=texture2D(dayMap,vec2(angle+.21+clock*.00012,y)).rgb;
-      vec3 eve=texture2D(eveMap,vec2(angle+.38,y)).rgb;
+      vec2 uv=skyUV(v,clock);
+      // Across due west, atan wraps by a full turn. Unwrap the texture
+      // derivatives so mip filtering does not draw a line through the sky.
+      vec2 dx=dFdx(uv),dy=dFdy(uv);
+      dx.x-=round(dx.x);
+      dy.x-=round(dy.x);
+      vec3 day=textureGrad(dayMap,uv,dx,dy).rgb;
       float h=smoothstep(-.03,.12,v.y);
       vec3 clear=mix(vec3(.58,.805,.98),vec3(.035,.305,.68),smoothstep(-.08,.46,v.y));
       vec3 color=mix(clear,day*vec3(.86,1.02,1.18),.15+.38*h);
-      color=mix(color,eve*vec3(1.45,1.,.83)+vec3(.20,.055,.02)*(1.-h),dusk);
-      float stars=fract(sin(dot(floor(vec2(angle,y)*1900.),vec2(7.89,44.12)))*4923.);
-      vec3 night=mix(vec3(.045,.065,.12),vec3(.002,.007,.029),smoothstep(.0,.55,v.y));
-      color=mix(night+step(.999,stars)*h*.45,color,light);
+      // Anchor the sunset panorama's bright patch to the solar azimuth.
+      float az=atan(sunDir.z,sunDir.x)/6.283185;
+      float ang=atan(v.z,v.x)/6.283185-az;
+      vec3 eve=textureGrad(eveMap,vec2(ang+.60,uv.y+.018),dx,dy).rgb;
+      float west=.5+.5*cos(ang*6.283185);
+      float haze=exp(-8.*abs(v.y));
+      vec3 twilight=mix(vec3(.048,.085,.22),vec3(.92,.29,.092),haze*(.23+.77*west));
+      float late=1.-smoothstep(-.085,.086,sunDir.y);
+      vec3 gold=eve*vec3(1.41,.924,.78)+vec3(.20,.055,.02)*(1.-h);
+      color=mix(color,mix(gold,twilight+.24*gold,late),dusk);
+      vec3 night=mix(vec3(.038,.055,.11),vec3(.0015,.0038,.014),smoothstep(.0,.55,v.y));
+      float m=length(v-moonDir);
+      float cloud=cover(day);
+      night+=vec3(.22,.35,.59)*moonLight*(.016+.17*exp(-m*4.)+.49*exp(-m*48.));
+      night+=cloud*vec3(.013,.016,.025)*(.69+moonLight);
+      color=mix(night,color,light);
       float a=clamp(dot(v,sunDir),0.,1.);
-      color+=vec3(1.,.71,.39)*(pow(a,90.)*.56+pow(a,1800.)*.7+smoothstep(.99993,.99998,a)*4.)*light;
+      float direct=smoothstep(-.012,.009,sunDir.y)*(1.-.68*cloud*(1.-dusk));
+      vec3 solar=mix(vec3(1.,.93,.78),vec3(1.,.55,.19),dusk);
+      color+=solar*(pow(a,90.)*.41+pow(a,1800.)*.85)*light;
+      color+=vec3(1.,.88,.62)*(1.-smoothstep(.006,.008,length(v-sunDir)))*4.*direct;
+      // A sphere lit from the same direction as the street and the sea.
+      if(m<.009 && moonDir.y>0.){
+        vec3 right=normalize(cross(moonDir,vec3(0.,1.,0.)));
+        vec3 top=cross(right,moonDir);
+        vec2 q=vec2(dot(v,right),dot(v,top))/.0068;
+        float nz=sqrt(max(.0,1.-dot(q,q)));
+        vec3 n=right*q.x+top*q.y-moonDir*nz;
+        float cs=cos(roll),sn=sin(roll);
+        vec2 disk=mat2(cs,-sn,sn,cs)*q;
+        vec2 coord=vec2(.5+atan(disk.x,max(.0001,nz))/6.283185,.5+asin(clamp(disk.y,-1.,1.))/3.141593);
+        vec3 maria=textureLod(moonMap,coord,1.).rgb;
+        float lambert=max(0.,dot(n,sunDir));
+        vec3 face=maria*vec3(1.05,1.11,1.18)*(.69+.68*pow(lambert,.34));
+        float opacity=smoothstep(0.,.015,moonDir.y)*(1.-smoothstep(.0058,.0078,m));
+        color=mix(color,mix(color*(.28+.72*light),face,smoothstep(.0,.1,lambert)),opacity*(1.-.78*light)*(1.-.82*cloud));
+      }
       gl_FragColor=vec4(color,1.);
       #include <colorspace_fragment>
     }`,
@@ -63,14 +110,42 @@ export function atmosphere(scene, renderer, assets, profile) {
   )
   sky.renderOrder = -2
   sky.userData.sky = true
-  let extent = 0
-  let last = -1,
+  const focus = new V(),
+    view = new V(),
     origin = new V(1e6, 0, 0)
-  return (seconds, minute, camera) => {
+  const tmp = new T.Color()
+  const smooth = T.MathUtils.smoothstep
+  let extent = 0,
+    last = -Infinity,
+    wasLunar
+  return (seconds, state, camera) => {
     clock.value = seconds
     sky.position.copy(camera.position)
-    const focus = camera.position.clone()
-    if (focus.y > 38) focus.addScaledVector(camera.getWorldDirection(new V()), Math.min(300, focus.y * 1.3))
+    stars(state)
+    uniforms.roll.value = state.roll
+    sunDir.value.copy(state.sun)
+    moonDir.value.copy(state.moon)
+    const y = state.sun.y
+    const day = (light.value = smooth(y, -0.175, 0.06))
+    const warm = (dusk.value = 1 - smooth(y, 0.025, 0.36))
+    lamps.value = 1 - smooth(y, -0.11, 0.035)
+    const lunar = y < -0.013
+    const moon = (moonLight.value = state.phase * smooth(state.moon.y, 0, 0.16) * smooth(-y, 0.013, 0.14))
+    const dir = lunar ? state.moon : state.sun
+    if (lunar) sunlight.color.set(0xaecaff)
+    else sunlight.color.set(0xfff5e2).lerp(tmp.set(0xff9957), warm)
+    sunlight.intensity = lunar ? 0.32 * moon : smooth(y, -0.013, 0.088) * (2.98 - 1.03 * warm)
+    hemi.intensity = 0.24 + 0.084 * moon + day * (1.19 - 0.29 * warm)
+    hemi.color.set(0x7393d6).lerp(tmp.set(0xc4e5ff), day)
+    hemi.groundColor.set(0x8f99b7).lerp(tmp.set(0xffe4cf), day)
+    scene.fog.color
+      .set(0x94c2d6)
+      .lerp(tmp.set(0xffb480), warm)
+      .lerp(tmp.set(0x213151), 1 - day)
+    // All light vectors move continuously. Snap the shadow origin and amortize
+    // shadow renders separately, leaving time for coastal and pool reflections.
+    focus.copy(camera.position)
+    if (focus.y > 38) focus.addScaledVector(camera.getWorldDirection(view), Math.min(300, focus.y * 1.3))
     focus.y = 0
     const radius =
       camera.position.y < 15
@@ -80,36 +155,23 @@ export function atmosphere(scene, renderer, assets, profile) {
             ? 56
             : 108
         : Math.min(510, 180 + camera.position.y * 1.25)
+    if (origin.distanceTo(focus) >= radius * 0.28 || Math.abs(radius - extent) > 20) {
+      extent = radius
+      Object.assign(sunlight.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius })
+      sunlight.shadow.camera.updateProjectionMatrix()
+      origin.copy(focus)
+      sunlight.target.position.copy(origin)
+      renderer.shadowMap.needsUpdate = true
+    }
+    sunlight.position.copy(origin).addScaledVector(dir, 640)
     if (
-      Math.abs(last - minute) < 0.55 &&
-      origin.distanceTo(focus) < radius * 0.28 &&
-      Math.abs(radius - extent) < 20
-    )
-      return
-    extent = radius
-    Object.assign(sunlight.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius })
-    sunlight.shadow.camera.updateProjectionMatrix()
-    last = minute
-    origin.copy(focus)
-    const pos = sunCalc.getPosition(new Date(Date.UTC(2026, 2, 21, 10) + minute * 60000), 21.277, -157.827)
-    const a = pos.altitude,
-      b = pos.azimuth
-    sunDir.value.set(-sin(b) * cos(a), sin(a), cos(b) * cos(a))
-    const day = (light.value = T.MathUtils.smoothstep(a, -0.16, 0.055))
-    const warm = (dusk.value = 1 - T.MathUtils.smoothstep(a, 0.025, 0.36))
-    const dir = sunDir.value.clone()
-    dir.y = Math.max(0.16, dir.y)
-    sunlight.position.copy(focus).addScaledVector(dir.normalize(), 640)
-    sunlight.target.position.copy(focus)
-    sunlight.color.set(0xfff5e2).lerp(new T.Color(0xff9957), warm)
-    sunlight.intensity = day * (2.98 - 1.03 * warm)
-    hemi.intensity = 0.36 + day * (1.07 - 0.28 * warm)
-    hemi.color.set(0x7393d6).lerp(new T.Color(0xc4e5ff), day)
-    scene.fog.color
-      .set(0x94c2d6)
-      .lerp(new T.Color(0xffc295), warm)
-      .lerp(new T.Color(0x233555), 1 - day)
-    renderer.shadowMap.needsUpdate = true
+      lunar !== wasLunar ||
+      Math.abs(state.instant - last) >= (profile.name === 'desktop' ? 30000 : 60000)
+    ) {
+      renderer.shadowMap.needsUpdate = true
+      last = state.instant
+      wasLunar = lunar
+    }
   }
 }
 export function mountains(scene, heights, profile, map, ridge) {

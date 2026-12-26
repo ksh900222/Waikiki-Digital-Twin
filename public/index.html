@@ -48,19 +48,31 @@
       </header>
       <section id="sun" class="glass panel right" hidden>
         <h2>하와이 시각 <output id="readout"></output></h2>
+        <div class="row calendar">
+          <input id="date" type="date" aria-label="하와이 날짜" />
+          <button id="now" aria-pressed="false">현재 시각</button>
+        </div>
         <input id="minute" type="range" min="0" max="1439" aria-label="하와이 시각" />
         <div class="row">
-          <button data-time="390">일출</button><button data-time="870">낮</button
-          ><button data-time="1112">노을</button><button data-time="1260">밤</button>
+          <button data-time="dawn">일출</button><button data-time="day">낮</button
+          ><button data-time="sunset">노을</button><button data-time="night">밤</button>
         </div>
         <label
           >시간 흐름<select id="speed">
             <option value="0">정지</option>
             <option value="1">1배</option>
             <option value="60">60배</option>
+            <option value="360">360배</option>
             <option value="600">600배</option>
+            <option value="1440">1,440배</option>
           </select></label
         >
+        <div class="row targets">
+          <button id="findSun">태양</button>
+          <button id="findMoon">달</button>
+          <button id="findStar">별 보기</button>
+        </div>
+        <small id="skyInfo"></small>
       </section>
       <section id="prefs" class="glass panel right" hidden>
         <h2>환경 설정</h2>

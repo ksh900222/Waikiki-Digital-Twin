@@ -91,8 +91,8 @@ const fragment =
   `
  varying vec2 slope;
  uniform sampler2D waves,skyMap,lightNet,floorMap;
- uniform vec3 haze,sunDir;
- uniform float light,dusk;
+ uniform vec3 haze,sunDir,moonDir;
+ uniform float light,dusk,moonLight;
  #ifdef USE_MIRROR
  uniform sampler2D mirrorMap;
  uniform mat4 mirrorMatrix;
@@ -147,7 +147,7 @@ const fragment =
    col*=.87+.13*sun+change.y*.72+world.y*.41;
    col*=mix(vec3(.024,.039,.087),mix(vec3(1.),vec3(.8,.45,.49),dusk),light);
    vec3 ray=reflect(-view,n);
-   vec2 uvSky=vec2(.21+atan(ray.z,ray.x)/6.283185,.51+asin(clamp(ray.y,0.,1.))/3.14159);
+   vec2 uvSky=vec2(.21+clock*.00012+atan(ray.z,ray.x)/6.283185,.51+asin(clamp(ray.y,0.,1.))/3.14159);
    vec3 reflected=mix(haze,texture2D(skyMap,uvSky).rgb,light*(1.-dusk)*.57);
    #ifdef USE_MIRROR
     if(reflectStrength>0.){
@@ -163,7 +163,9 @@ const fragment =
    col=mix(col,reflected,fresnel*(.91-.25*shoal));
    float highlight=max(0.,dot(ray,sunDir));
    float sparkle=pow(highlight,1440.)*5.6+pow(highlight,228.)*.49+pow(highlight,39.)*.071;
-   col+=light*mix(vec3(1.,.97,.88),vec3(1.,.49,.156),dusk)*sparkle;
+   col+=light*mix(vec3(1.,.97,.88),vec3(1.,.49,.156),dusk)*sparkle*smoothstep(-.012,.015,sunDir.y);
+   float silver=max(0.,dot(ray,moonDir));
+   col+=moonLight*vec3(.54,.72,1.)*(1.6*pow(silver,970.)+.13*pow(silver,93.)+.016);
    // Foam follows each shoaling crest. Drag the spent froth back down
    // the beach separately, leaving holes and thin strands as it drains.
    vec2 ud=coast+vec2(.13*sin(t+.6*d),.54*t+.41*sin(.74*t+.27*coast.x));

@@ -76,7 +76,7 @@ export function shore(scene, map, assets, profile) {
       uniform mat4 mirrorMatrix;
       uniform float reflectStrength;
     #endif
-    uniform float clock,light,dusk;uniform vec3 sunDir,haze;
+    uniform float clock,light,dusk,moonLight;uniform vec3 sunDir,haze,moonDir;
     float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     float noise(vec2 p){
       vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -108,7 +108,7 @@ export function shore(scene, map, assets, profile) {
       col*=mix(vec3(.037,.058,.125),mix(vec3(1.),vec3(.71,.42,.51),dusk),light);
       float fresnel=.028+.74*pow(1.-clamp(dot(n,v),0.,1.),4.);
       vec3 ray=reflect(-v,n);
-      vec2 skyUV=vec2(.21+atan(ray.z,ray.x)/6.283185,.51+asin(clamp(ray.y,0.,1.))/3.14159);
+      vec2 skyUV=vec2(.21+clock*.00012+atan(ray.z,ray.x)/6.283185,.51+asin(clamp(ray.y,0.,1.))/3.14159);
       vec3 reflected=mix(haze,texture2D(skyMap,skyUV).rgb,light*(1.-dusk)*.52);
       #ifdef USE_MIRROR
         if(reflectStrength>.0){
@@ -123,7 +123,9 @@ export function shore(scene, map, assets, profile) {
       col=mix(col,reflected,fresnel);
       col*=1.-.33*exp(-abs(d)*.62);
       float shine=max(dot(ray,sunDir),0.);
-      col+=mix(vec3(1.,.96,.82),vec3(1.,.51,.19),dusk)*light*(pow(shine,920.)*7.+.24*pow(shine,47.));
+      col+=mix(vec3(1.,.96,.82),vec3(1.,.51,.19),dusk)*light*smoothstep(-.012,.015,sunDir.y)*(pow(shine,920.)*7.+.24*pow(shine,47.));
+      float silver=max(0.,dot(ray,moonDir));
+      col+=moonLight*vec3(.54,.72,1.)*(1.6*pow(silver,970.)+.13*pow(silver,93.)+.016);
       float ripple=noise(q*.49+t*.26)+noise(q*1.93+t*.32)*.56;
       float lace=noise(q*6.+swell*5.+t*.26);
       float edge=d+ripple*1.3+1.12*sin(t*1.65+q.x*.07);

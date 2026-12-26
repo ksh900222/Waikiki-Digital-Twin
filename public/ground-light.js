@@ -66,6 +66,7 @@ export function groundLight(scene, map, profile) {
         compile.call(m, s)
         s.uniforms.site = { value: field }
         s.uniforms.daylight = env.light
+        s.uniforms.lampPower = env.lamps
         s.vertexShader =
           'varying vec2 siteUV;\n' +
           s.vertexShader.replace(
@@ -73,7 +74,7 @@ export function groundLight(scene, map, profile) {
             '#include <begin_vertex>\n siteUV=position.xz/1280.+.5;',
           )
         s.fragmentShader =
-          'varying vec2 siteUV;uniform sampler2D site;uniform float daylight;\n' +
+          'varying vec2 siteUV;uniform sampler2D site;uniform float daylight,lampPower;\n' +
           s.fragmentShader.replace(
             '#include <opaque_fragment>',
             `
@@ -81,7 +82,7 @@ export function groundLight(scene, map, profile) {
           float edge=max(abs(siteUV.x-.5),abs(siteUV.y-.5));
           mask*=1.-smoothstep(.47,.5,edge);
           outgoingLight*=1.-mask.r*.87;
-          outgoingLight+=vec3(.82,.42,.13)*mask.g*(1.-daylight)*(.24+diffuseColor.r);
+          outgoingLight+=vec3(.82,.42,.13)*mask.g*lampPower*(.24+diffuseColor.r);
           #include <opaque_fragment>`,
           )
       }
@@ -89,7 +90,7 @@ export function groundLight(scene, map, profile) {
     const g = new T.BufferGeometry()
     g.setAttribute('position', new T.Float32BufferAttribute(bulbs, 3))
     const m = new T.ShaderMaterial({
-      uniforms: { light: env.light },
+      uniforms: { lampPower: env.lamps },
       transparent: true,
       blending: T.AdditiveBlending,
       depthWrite: false,
@@ -98,11 +99,11 @@ export function groundLight(scene, map, profile) {
         gl_Position=projectionMatrix*eye;
         gl_PointSize=clamp(1450./max(1.,-eye.z),3.,74.);
       }`,
-      fragmentShader: `uniform float light;
+      fragmentShader: `uniform float lampPower;
       void main(){
         float d=length(gl_PointCoord-.5);
         float glow=1.4*exp(-54.*d)+.38*exp(-8.*d)+.82*(1.-smoothstep(.025,.098,d));
-        gl_FragColor=vec4(1.,.8,.52,glow*(1.-light));
+        gl_FragColor=vec4(1.,.8,.52,glow*lampPower);
       }`,
     })
     scene.add(new T.Points(g, m))

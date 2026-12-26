@@ -1,3 +1,4 @@
+import { renderMirror } from '../reflections.js'
 import * as T from '../three.module.min.js'
 import { Batch, texture } from '../geometry.js'
 import { avenue } from '../avenue.js'
@@ -53,11 +54,11 @@ export function basin(scene, map, assets, profile) {
   )
   const axes = { value: new T.Vector2(major, minor) }
   paving.material.onBeforeCompile = (s) => {
-    s.uniforms.day = env.light
+    s.uniforms.bulbs = env.lamps
     s.uniforms.axes = axes
     s.uniforms.bollards = { value: deckLights.map((p) => new T.Vector2(...avenue(...p))) }
     s.fragmentShader =
-      'uniform float day; uniform vec2 axes; uniform vec2 bollards[' +
+      'uniform float bulbs; uniform vec2 axes; uniform vec2 bollards[' +
       deckLights.length +
       '];\n' +
       s.fragmentShader.replace(
@@ -71,8 +72,8 @@ export function basin(scene, map, assets, profile) {
        vec2 offset=bollards[i]-vMapUv*6.75;
        warmth+=1.6/(1.+dot(offset,offset)*1.6);
      }
-     outgoingLight+=diffuseColor.rgb*vec3(1.,.59,.26)*warmth*(1.-day);
-     outgoingLight+=vec3(.015,.09,.13)*exp(-d*.38)*(1.-day);
+     outgoingLight+=diffuseColor.rgb*vec3(1.,.59,.26)*warmth*bulbs;
+     outgoingLight+=vec3(.015,.09,.13)*exp(-d*.38)*bulbs;
      #include <opaque_fragment>`,
       )
   }
@@ -112,6 +113,9 @@ export function basin(scene, map, assets, profile) {
     waves: { value: assets.water },
     caustics: { value: light },
     sun: env.sunDir,
+    moonDir: env.moonDir,
+    moonLight: env.moonLight,
+    bulbs: env.lamps,
     day: env.light,
     t: env.clock,
     viewToPool: { value: new T.Matrix4() },
@@ -129,8 +133,8 @@ export function basin(scene, map, assets, profile) {
    uniform sampler2D mirrored,waves,caustics;
    uniform mat4 viewToPool;
    uniform vec2 axes;
-   uniform float day,t,weight;
-   uniform vec3 sun;
+   uniform float day,t,weight,moonLight,bulbs;
+   uniform vec3 sun,moonDir;
    ` +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
@@ -157,13 +161,14 @@ export function basin(scene, map, assets, profile) {
        vec2 d=q-(axes-.68)*vec2(cos(a),sin(a));
        spot+=2.3/(1.+dot(d,d));
      }
-     vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24))+(1.-day)*(vec3(.003,.19,.56)+bed*.21+spot*vec3(.18,.46,.84));
+     vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24))+bulbs*(vec3(.003,.19,.56)+bed*.21+spot*vec3(.18,.46,.84));
      vec4 projected=viewToPool*vec4(P,1.);
      vec2 coord=projected.xy/max(.001,projected.w)*.5+.5+rip*vec2(.016,.039);
      float fresnel=.048+.65*pow(1.-facing,4.);
      vec3 reflection=texture2D(mirrored,clamp(coord,.002,.998)).rgb;
      outgoingLight=mix(col,reflection,weight*fresnel);
-     outgoingLight+=vec3(3.,2.8,2.62)*day*pow(max(0.,dot(reflect(-V,N),sun)),650.);
+     outgoingLight+=vec3(3.,2.8,2.62)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),650.);
+     outgoingLight+=vec3(.45,.63,.91)*moonLight*pow(max(0.,dot(reflect(-V,N),moonDir)),600.);
      #include <opaque_fragment>`,
       )
   }
@@ -188,7 +193,7 @@ export function basin(scene, map, assets, profile) {
       return
     }
     camera.getWorldDirection(dir)
-    if (centre.clone().sub(camera.position).dot(dir) < -12 || renderer.shadowMap.needsUpdate) return
+    if (centre.clone().sub(camera.position).dot(dir) < -12) return
     uniforms.weight.value = 1 - T.MathUtils.smoothstep(dist, 37, 60)
     const elapsed = env.clock.value - stamp
     if (
@@ -223,13 +228,10 @@ export function basin(scene, map, assets, profile) {
     p[6] = clip.y
     p[10] = clip.z + 1
     p[14] = clip.w
-    const saved = renderer.getRenderTarget()
     water.visible = false
     try {
-      renderer.setRenderTarget(target)
-      renderer.render(scene, mirror)
+      renderMirror(renderer, target, scene, mirror)
     } finally {
-      renderer.setRenderTarget(saved)
       water.visible = true
     }
   }
