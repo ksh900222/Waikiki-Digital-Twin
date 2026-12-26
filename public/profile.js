@@ -39,9 +39,9 @@ const profiles = {
   },
   desktop: {
     label: '컴퓨터',
-    shadow: 3072,
-    pixels: 3850000,
-    ratio: 1.75,
+    shadow: 4096,
+    pixels: 8294400,
+    ratio: 2,
     detail: 350,
     trees: 370,
     terrainStep: 4,
@@ -51,7 +51,7 @@ const profiles = {
     fronds: 20,
     segments: 8,
     reflection: 704,
-    target: 55,
+    target: 48,
     compactSky: false,
     compactWater: false,
   },
@@ -74,6 +74,7 @@ export function selectProfile(device, params) {
 }
 export function pixelRatio(profile, width, height, dpr, quality, adaptive) {
   const ceiling = Math.sqrt(profile.pixels / (width * height))
+  if (profile.name === 'desktop' && quality > 1) return Math.min(ceiling, dpr * quality)
   return Math.min(Math.min(profile.ratio, dpr), ceiling) * quality * adaptive
 }
 

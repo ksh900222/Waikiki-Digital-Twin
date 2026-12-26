@@ -1,3 +1,4 @@
+import { surfacing } from './finishes.js'
 import { avenue } from './avenue.js'
 import * as T from './three.module.min.js'
 import { Batch, rand, pick, mesh, paint, lambert, hypot, PI, cos, sin } from './geometry.js'
@@ -98,6 +99,7 @@ export function buildings(scene, map, kit, assets, profile) {
     )
     for (const ring of [p, ...holes]) {
       for (let i = 0; i < ring.length; i++) {
+        if (id === 49427773 && ring === p && (h > 40 ? [1, 2, 3].includes(i) : i === 7 || i === 1)) continue
         // The diagonal wall formerly cut through the display room.
         const showroom = id === 14905727 && ring === p && i === 3 && holes.length
         const [a, c] = showroom ? avenue(5.21, -16.82) : ring[i],
@@ -316,7 +318,7 @@ export function roads(scene, map, kit, assets) {
       } else if (w < 3) stripe(walk, 0, w, 2.072, 0xededdb)
       else {
         if (w >= 6) stripe(walk, 0, w + (main ? 9 : 4), 2.04, main ? 0xf3dac6 : 0xe8e7df, -1, l + 1)
-        stripe(street, 0, w, 2.08 + w * 0.002, 0x95999e, -0.85, l + 0.85)
+        stripe(street, 0, w, 2.08 + w * 0.002, 0xbdbdc2, -0.85, l + 0.85)
         if (w >= 8 && !(main && hypot(x, z) < 535)) {
           for (const s of [-1, 1]) {
             stripe(marks, s * (w / 2 - 0.42), 0.14, 2.13, 0xfff6dc)
@@ -345,8 +347,10 @@ export function roads(scene, map, kit, assets) {
       }
     }
   }
-  const asphalt = street.add(scene, { map: assets.concrete }, false)
+  const asphalt = surfacing(street, scene, assets, true)
+  const surface = asphalt.material.onBeforeCompile
   asphalt.material.onBeforeCompile = (s) => {
+    surface(s)
     s.uniforms.sunVector = env.sunDir
     s.uniforms.daylightRoad = env.light
     s.fragmentShader =

@@ -1,3 +1,4 @@
+import { coconut } from './coconut.js'
 import { env } from './environment.js'
 import { local, center } from './avenue.js'
 import { foliage } from './foliage.js'
@@ -86,9 +87,14 @@ export function vegetation(map, kit, assets, profile) {
   const { put, beam } = kit
   const crown = palmCrown(profile),
     bough = foliage(profile)
+  const near = profile.name === 'desktop' ? coconut() : null
+  const distant = crown.clone()
+  distant.material = crown.material
+  distant.userData.palmLOD = 'far'
+  distant.distance = 975
   bough.distance = profile.trees
   bough.name = 'Leaf sprays'
-  const trunk = new T.CylinderGeometry(0.13, 0.23, 1, 8)
+  const trunk = new T.CylinderGeometry(0.13, 0.23, 1, profile.name === 'desktop' ? 18 : 8)
   trunk.distance = 975
   assets.bark.repeat.y = assets.barkNormal.repeat.y = 3.9
   trunk.material = new T.MeshStandardMaterial({
@@ -120,7 +126,10 @@ export function vegetation(map, kit, assets, profile) {
       beam([x, g, z], [x + dx * 0.78, g + q + 0.1, z + dz * 0.78], 1.2, 0xd8c7a8, trunk)
       beam([x + dx * 0.78, g + q - 0.1, z + dz * 0.78], [x + dx, g + h, z + dz], 0.93, 0xeed4ac, trunk)
       const size = 0.78 + rand() * 0.45
-      put(crown, x + dx, g + h, z + dz, size, size, size, 0xffffff, rand() * 6, 0.15 * rand())
+      const detail = near && u > -69 && u < 50 && Math.abs(v) < 24
+      const args = [x + dx, g + h, z + dz, size, size, size, 0xffffff, rand() * 6, 0.15 * rand()]
+      if (detail) put(near, ...args)
+      put(detail ? distant : crown, ...args)
       put('orb', x + dx, g + h - 0.2, z + dz, 0.79, 1.07, 0.79, 0x574525)
     } else {
       beam([x, g, z], [x, g + h * 0.56, z], 1.31, 0xafa28c, trunk)

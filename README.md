@@ -6,7 +6,11 @@
 
 ## 둘러보기
 
-첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 27개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
+[칼라카우아 100m 자동 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=block&auto=1&time=16:40&quality=high) · [직접 걷기](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&time=16:40&quality=high) · [아웃리거 현관](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=outrigger&quality=high)
+
+약 63초 동안 마켓 쪽 보도를 따라 걸으며 롤렉스 진열장과 맞은편 아웃리거, 마켓 통로와 전기차 전시장을 바라봅니다. 아웃리거 현관에서는 앞으로 걸어 아치 아래로 들어갈 수 있습니다. 매장 진열품과 호텔 내부는 추정해 만든 장면입니다. 데스크톱에서 `quality=high`는 자동 해상도 조절을 끄고 최대 3840×2160에 해당하는 픽셀 수까지 렌더링합니다. 화면이 끊기면 환경 설정에서 표준 화질을 선택하세요.
+
+첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 29개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
 
 [마켓 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&auto=1) · [바다 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=center&auto=1) · [모아나 정문](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=portico) · [하얏트 아케이드](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=arcade) · [듀크스 레인](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=dukes) · [쿠히오 거리](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=kuhio-ave)
 
@@ -32,7 +36,7 @@
 | --- | ---: | ---: | ---: | --- |
 | [휴대폰](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=phone) | 76만 | 1,024 | 32m | 하늘과 햇빛 |
 | [아이패드](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=ipad) | 185만 | 2,048 | 16m | 주변 풍경을 가로 384픽셀로 반사 |
-| [컴퓨터](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=desktop) | 385만 | 3,072 | 8m | 주변 풍경을 가로 704픽셀로 반사 |
+| [컴퓨터](https://ksh900222.github.io/Waikiki-Digital-Twin/?profile=desktop) | 829만 | 4,096 | 8m | 주변 풍경을 가로 704픽셀로 반사 |
 
 휴대폰과 태블릿에는 작은 하늘 파노라마를 사용하고, 휴대폰에서는 물결 텍스처와 식생의 잎 수도 줄입니다. 높은 고도에서는 수면 반사를 단순화합니다. 장면이 복잡해져 프레임 속도가 낮아지면 내부 해상도를 한 변 기준 70%까지 낮추고, 속도가 회복되면 단계적으로 복원합니다. 위치 이동과 충돌 영역은 모든 기기에서 같습니다. 기존 주소의 `lite=1`과 `lite=0`은 각각 휴대폰과 컴퓨터 설정으로 연결됩니다.
 
@@ -40,7 +44,7 @@
 
 - [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 마켓 입구와 안뜰은 걸어서 통과할 수 있습니다. 일반 점포의 진열과 실내는 생성 이미지로 연출했으며 실제 매장 내부로 들어가는 기능은 없습니다.
 - Google 어스와 현장 사진을 눈으로 참고해 칼라카우아 주요 건물의 입구와 보도를 모델링했습니다. 원본 영상이나 Google의 3D 데이터는 제공하지 않습니다. 주변 블록의 점포는 지도 지점과 가까운 외벽에 배치했습니다. 실제 점포의 영업 여부, 입점 층, 간판, 차선 수 및 가로 시설물 위치와 다를 수 있습니다.
-- 자동차와 보행자는 주변 분위기를 위한 모형입니다. 신호 주기와 실제 교통 흐름, 차량 충돌은 모사하지 않습니다. 전시장과 보행자 근처의 일부 승용차에는 Mint의 전기차 모델을, 나머지 가까운 차량에는 Kenney 모델을 사용합니다. 원거리 차량과 버스에는 간략한 자체 모델을 씁니다. 가까운 보행자 일부에 네 가지 인물 모델을 재사용합니다. 데스크톱 거리 시점에는 깊이 정보를 이용한 접촉부 그림자를 적용합니다.
+- 자동차와 보행자는 주변 분위기를 위한 모형입니다. 신호 주기와 실제 교통 흐름, 차량 충돌은 모사하지 않습니다. 전시장과 가까운 도로에는 Mint의 세단, SUV, 크로스오버, 픽업트럭 모델을, 중거리에는 Kenney 모델을 사용합니다. 원거리 차량과 버스에는 간략한 자체 모델을 씁니다. 가까운 보행자 일부에 네 가지 인물 모델을 재사용합니다. 데스크톱 거리 시점에는 깊이 정보를 이용한 접촉부 그림자를 적용합니다.
 - [치즈케이크 팩토리 테라스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=terrace)와 [전시장](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=gallery)은 외관 사진을 바탕으로 재구성했습니다. 전시 차량은 가상의 일반 세단입니다. 데스크톱에서는 가까운 쇼윈도에 거리 풍경을 반사합니다. 한 번에 한 면을 렌더링하므로 인접한 점포와 시선 전환 시에는 근사 오차가 있습니다. 모바일에서는 하늘 반사만 사용합니다.
 - 해안선과 도로 및 건물 윤곽은 공개 지도에서 가져왔습니다. 건물 높이는 기록된 높이와 층수를 우선 사용하고, 정보가 없는 경우 면적으로 추정했습니다. 해변 경사와 수심, 방파제, 조경, 차량, 건물 외장과 지붕은 단순화했습니다. 해변 이용객과 수영객은 가상의 모형이며 해저의 색 분포도 시각적으로 추정했습니다. 실시간 날씨나 조수는 반영하지 않습니다.
 - 현지 좌표의 원점은 북위 21.277°, 서경 157.827°입니다. X축은 동쪽, Z축은 남쪽이며 단위는 미터입니다. 이동은 주요 건물과 운하 경계에서 제한됩니다. 가구와 식생 등 작은 물체는 통과할 수 있습니다.
@@ -70,6 +74,9 @@ npm start
 - 다이아몬드 헤드 지형은 [USGS 3DEP 1m DEM, HI_NOAAMauiOahu_2020_B20](https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/1m/Projects/HI_NOAAMauiOahu_2020_B20/TIFF/USGS_1M_4_x62y236_HI_NOAAMauiOahu_2020_B20.tif)에서 추출했습니다. numpy, tifffile, imagecodecs, pyproj를 설치한 후 `python tools/ridge.py`로 다시 생성합니다.
 - 오아후 배경 고도는 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)에서 추출했습니다. United States 3DEP (formerly NED), GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey. Global ETOPO1 terrain data courtesy of NOAA. [출처 안내](https://github.com/tilezen/joerd/blob/master/docs/attribution.md)
 - [Three.js r180 및 waternormals.jpg](https://github.com/mrdoob/three.js/tree/r180)와 [SunCalc](https://github.com/mourner/suncalc)의 라이선스는 각각 [three.LICENSE.txt](public/three.LICENSE.txt)와 [suncalc.LICENSE.txt](public/suncalc.LICENSE.txt)에 있습니다.
+- 추가 차량은 Mint의 [SUV](https://mint.gg/free-3d-models/black-suv), [크로스오버](https://mint.gg/free-3d-models/black-crossover-suv), [픽업트럭](https://mint.gg/free-3d-models/single-cab-pickup-truck), [쿠페형 SUV](https://mint.gg/free-3d-models/black-coupe-suv)입니다. CC0 모델의 메시와 재질을 묶어 사용했습니다.
+- [Poly Haven 보도블록](https://polyhaven.com/a/pavement_03)과 [아스팔트](https://polyhaven.com/a/asphalt_04)의 색상, 노멀, 표면 거칠기 및 높이 맵을 가공했습니다. CC0입니다.
+- 입체 간판에 사용한 [Montserrat](https://github.com/google/fonts/tree/main/ofl/montserrat)는 [SIL Open Font License 1.1](public/Montserrat.LICENSE.txt)입니다. `tools/lettering.py`로 필요한 대문자의 윤곽을 추출합니다.
 - [Mint 전기차](https://mint.gg/free-3d-models/white-electric-car)와 보행자 모델 [하와이안 셔츠](https://mint.gg/free-3d-models/man-in-hawaiian-shirt), [여성 반바지](https://mint.gg/free-3d-models/woman-in-shorts), [남성 반바지](https://mint.gg/free-3d-models/man-in-shorts), [폴로셔츠](https://mint.gg/free-3d-models/man-in-polo-shirt)는 CC0입니다. 원본 GLB에서 메시와 텍스처를 추출해 크기와 해상도를 조정했습니다. 재생성 방법은 `tools/closeups.py`에 있습니다.
 - 괌 프로젝트에서 가공한 Poly Haven CC0 식물 [고사리](https://polyhaven.com/a/fern_02)와 [칼라데아](https://polyhaven.com/a/calathea_orbifolia_01)를 사용했습니다.
 - [Poly Haven CC0](https://polyhaven.com/license) 하늘 및 재질은 [Kloofendal](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky), [Qwantani](https://polyhaven.com/a/qwantani_sunset_puresky), [Coast Sand](https://polyhaven.com/a/coast_sand_01), [Palm Tree Bark](https://polyhaven.com/a/palm_tree_bark), [Brown Planks](https://polyhaven.com/a/brown_planks_04), [Coral Stone Wall](https://polyhaven.com/a/coral_stone_wall), [Gravel Concrete](https://polyhaven.com/a/gravel_concrete_02)를 사용했습니다.

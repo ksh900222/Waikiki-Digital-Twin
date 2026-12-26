@@ -18,6 +18,8 @@ export const center = (u) =>
 // A covered passage continues from the curved canopy to the open courtyard.
 export function inPassage(x, z) {
   const [u, v] = local(x, z)
+  // Recessed hotel vestibule. Stop before the reception desk.
+  if (Math.abs(u + 14.5) < 1.66 && v > 15 && v < 23.18) return true
   return u > -19.15 && u < -9.85 && v < -11 && v > -30
 }
 
@@ -40,5 +42,26 @@ export function promenade(u, inland = false) {
     pitch: inland
       ? 0.085 + 0.15 * bell(-22, 9) + 0.204 * bell(77, 19)
       : 0.065 + 0.143 * bell(-19, 23) + 0.24 * bell(67, 16) + 0.17 * bell(210, 34),
+  }
+}
+
+// The short walk stays on the inland sidewalk for exactly 100 metres.
+// Continuous sight lines alternate between local shop windows and the hotel.
+export function marketWalk(u) {
+  const glance = (at, width) => Math.exp(-(((u - at) / width) ** 2))
+  return {
+    point: avenue(u, center(u) - 10.1),
+    yaw:
+      Math.PI / 2 -
+      angle -
+      0.28 -
+      0.73 * glance(-35, 5.3) +
+      1.46 * glance(-25, 5.4) -
+      0.96 * glance(-15.8, 4.6) -
+      0.81 * glance(-2, 5) +
+      0.68 * glance(11, 7) -
+      0.43 * glance(20, 6),
+    pitch:
+      0.084 + 0.15 * glance(-33, 8) + 0.13 * glance(-24, 6) + 0.18 * glance(-16, 4) + 0.064 * glance(0, 6),
   }
 }

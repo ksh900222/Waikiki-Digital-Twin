@@ -22,7 +22,7 @@ function clipAtWindow(mirror, plane) {
 export function windows(scene, profile) {
   const panes = []
   const active = profile.name === 'desktop'
-  const target = active ? new T.WebGLRenderTarget(512, 352) : null
+  const target = active ? new T.WebGLRenderTarget(1024, 704) : null
   const mirror = new T.PerspectiveCamera()
   const projection = new T.Matrix4(),
     plane = new T.Vector4(0, 0, 0, 100)
@@ -75,7 +75,7 @@ export function windows(scene, profile) {
       return
     }
     camera.getWorldDirection(forward)
-    if (time - stamp < 0.11 && previous.dot(forward) > 0.98) return
+    if (time - stamp < 0.044 && previous.dot(forward) > 0.98) return
     if (renderer.shadowMap.needsUpdate) return
     previous.copy(forward)
     stamp = time

@@ -3,7 +3,7 @@ import * as T from './three.module.min.js'
 import { Batch, paint, cos, sin, PI, rand, lambert } from './geometry.js'
 import { avenue, center, angle } from './avenue.js'
 
-// Keep moving vehicles out of the static shadow map. Each body includes the
+// Distant traffic uses these simplified meshes. Each body includes the
 // wheel arches, window trim and lights, and carries a soft shadow below it.
 function vehicle(col, bus) {
   const b = new Batch(),
@@ -184,7 +184,7 @@ export function carKit(buffer, assets) {
   return models
 }
 
-export function traffic(scene, profile, models, ev) {
+export function traffic(scene, profile, models, fleet) {
   const cars = []
   const shade = paint(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 6, 64, 64, 63)
@@ -205,7 +205,7 @@ export function traffic(scene, profile, models, ev) {
       const bus = lane === 3 && j % 3 === 0
       const model = bus ? coach : models[(j + lane * 3) % models.length]
       const o = new T.Mesh(model, bus ? mat : model.material)
-      o.name = bus ? 'City bus' : 'Kenney traffic'
+      o.name = bus ? 'City bus' : 'Street traffic'
       o.receiveShadow = true
       o.userData.skipMirror = true
       const s = new T.Mesh(plane, shadow)
@@ -214,22 +214,27 @@ export function traffic(scene, profile, models, ev) {
       s.position.y = 0.064
       o.add(s)
       scene.add(o)
-      cars.push({ lane, o, bus, model, start: ((j + 0.4 * rand()) * 700) / n + lane * 63 })
+      cars.push({
+        lane,
+        o,
+        bus,
+        model,
+        close: fleet[(j + lane * 3) % fleet.length],
+        start: ((j + 0.4 * rand()) * 700) / n + lane * 63,
+      })
     }
   }
   return (camera, t) => {
-    for (const { o, lane, bus, start, model } of cars) {
+    for (const { o, lane, bus, start, model, close } of cars) {
       const u = ((start + [8.5, 9, 8, 6.9][lane] * t) % 700) - 380
       const [x, z] = avenue(u, center(u) + 3.41 * (lane - 1.5))
       const dist = Math.hypot(x - camera.position.x, z - camera.position.z)
       o.visible = dist < profile.detail + 60 && dist > (bus ? 6 : 2.76) && camera.position.y < 44 && u > -321
       if (!o.visible) continue
       const near = dist < Math.min(105, profile.detail * 0.48)
-      const detail =
-        (model === models[0] || model === models[1] || model === models[8]) &&
-        dist < (profile.name === 'phone' ? 24 : 48) &&
-        camera.position.y < 14
-      o.geometry = detail ? ev : near || bus ? model : simplified.get(model)
+      const detail = !bus && camera.position.y < 14 && dist < (profile.name === 'desktop' ? 78 : 32)
+      o.geometry = detail ? close : near || bus ? model : simplified.get(model)
+      o.castShadow = profile.name === 'desktop' && camera.position.y < 12 && dist < 50
       o.material = o.geometry.material || mat
       o.position.set(x, 2.113, z)
       o.rotation.y = angle - Math.atan((center(u + 3) - center(u - 3)) / 6)

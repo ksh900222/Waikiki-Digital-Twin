@@ -1,3 +1,4 @@
+import { finishes } from './finishes.js'
 import { windows } from './windows.js'
 import * as T from './three.module.min.js'
 import { Batch, cos, sin, PI, rand, pick, texture } from './geometry.js'
@@ -5,6 +6,7 @@ import { env } from './environment.js'
 import { avenue, angle } from './avenue.js'
 
 export function workshop(scene, map, kit, assets, profile) {
+  const styles = finishes(assets)
   const reflections = windows(scene, profile),
     clear = new Batch()
   const glass = new Batch(),
@@ -18,24 +20,22 @@ export function workshop(scene, map, kit, assets, profile) {
   const ctx = atlas.getContext('2d')
   ctx.scale(scale, scale)
   const labels = new Map()
-  // Reserve the first row for the curved marquee. Cache repeated street signs.
+  // Cache repeated street signs.
   function label(text, bg, fg, font) {
     const key = [text, bg, fg, font].join('/')
     if (labels.has(key)) return labels.get(key)
     const i = labels.size
-    const h = i ? 60 : 144,
-      w = i ? 340 : 2048,
-      x = ((i - 1) % 6) * 340,
-      y = 144 + Math.floor((i - 1) / 6) * 60
-    const left = i ? x : 0,
-      top = i ? y : 0
+    const h = 60,
+      w = 340,
+      left = (i % 6) * 340,
+      top = Math.floor(i / 6) * 60
     if (top + h > 4096) throw Error('Sign atlas exhausted')
     ctx.fillStyle = bg
     ctx.fillRect(left, top, w, h)
     ctx.fillStyle = fg
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = font.replace('SIZE', i ? '37px' : '97px')
+    ctx.font = font.replace('SIZE', '37px')
     ctx.shadowColor = 'rgba(0,0,0,.68)'
     ctx.shadowBlur = scale * 2.5
     ctx.shadowOffsetY = scale * 2
@@ -63,7 +63,7 @@ export function workshop(scene, map, kit, assets, profile) {
       return [xx, zz]
     }
     const solid = (shape, u, y, v, w, h, d, col, tilt = 0, roll = 0, turn = 0, range = 0) =>
-      kit.put(shape, ...pos(u, y, v), w, h, d, col, a + turn, tilt, roll, range)
+      kit.put(styles[shape] || shape, ...pos(u, y, v), w, h, d, col, a + turn, tilt, roll, range)
     const box = (...args) => solid('box', ...args)
     const pole = (u, y, v, r, h, col) => solid('pole', u, y, v, r, h, r, col)
     const beam = (from, to, r, col, shape = 'pole') => kit.beam(pos(...from), pos(...to), r, col, shape)
@@ -181,8 +181,8 @@ export function workshop(scene, map, kit, assets, profile) {
     for (const m of [
       glassMesh,
       signMesh,
-      stone.add(scene, { map: assets.stone }),
-      wood.add(scene, { map: assets.wood }),
+      stone.add(scene, { map: assets.stone, normalMap: assets.stoneNormal }),
+      wood.add(scene, { map: assets.wood, normalMap: assets.woodNormal }),
     ])
       m.userData.skipMirror = true
     for (const [m, window] of [

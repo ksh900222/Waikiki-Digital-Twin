@@ -15,13 +15,13 @@ export function visibility(scene, close) {
     const object = new T.InstancedMesh(g, material, items.length)
     object.name = g.name || g.type
     object.frustumCulled = false
-    object.castShadow = object.receiveShadow = true
+    object.castShadow = object.receiveShadow = !g.userData.noShadow
     object.instanceMatrix.setUsage(T.DynamicDrawUsage)
     object.setColorAt(0, items[0][1])
     object.instanceColor.setUsage(T.DynamicDrawUsage)
     object.userData.skipMirror = close
     const bed = g.userData.smallPlants
-    const tile = bed ? 10 : 48
+    const tile = bed || g.userData.palmLOD ? 10 : 48
     const cells = new Map()
     for (const [m, c, distance] of items) {
       const x = Math.floor(m.elements[12] / tile),
@@ -77,6 +77,11 @@ export function visibility(scene, close) {
     for (const { object, cells, matrices, colors } of batches) {
       let count = 0
       for (const { sphere, center, distance, start, end } of cells) {
+        const lod = object.geometry.userData.palmLOD
+        if (lod) {
+          const nearby = origin.y < 21 && center.distanceToSquared(origin) < 48 * 48
+          if (nearby !== (lod === 'near')) continue
+        }
         const range = distance + sphere.radius - (object.geometry.userData.smallPlants ? 7 : close ? 23 : 0)
         if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
         object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)

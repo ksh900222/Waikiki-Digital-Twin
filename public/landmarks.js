@@ -1,3 +1,6 @@
+import { arcade, boutique } from './boutiques.js'
+import { outrigger } from './outrigger.js'
+import { inscription } from './finishes.js'
 import { gateway, merchandise } from './bazaar.js'
 import { noodleHouse } from './kuhio.js'
 import { lane, laneAngle } from './inland.js'
@@ -46,7 +49,7 @@ function showroom(f, w, car) {
     box(4.59 * j, 4.07, 0.44, 0.29, 3.6, 0.35, 0xefe7da)
     box(2.95 * j, 4.07, 0.35, 0.052, 3.6, 0.07, 0x27292a)
     sign(j * 2.22, 4.63, -5.24, 3.55, 0.65, j < 0 ? 'ENERGY' : 'CHARGING', '#2b3033', '#fafbff', 'SIZE Arial')
-    for (const x of [-1.7, 0, 1.7]) box(x, 5.707, -2.41 + j * 1.19, 1.53, 0.04, 0.36, 0xffffff)
+    for (const x of [-1.7, 0, 1.7]) solid('glow', x, 5.707, -2.41 + j * 1.19, 1.53, 0.04, 0.36, 0xffffff)
   }
   // Two storeys share a deep, limestone-framed reveal. The blue-grey
   // band between them stops at the stone piers rather than wrapping them.
@@ -64,12 +67,12 @@ function showroom(f, w, car) {
   }
   for (const j of [-1, 1]) {
     box(4.59 * j, 9.51, -2.51, 0.22, 4.18, 5.78, 0xb2ada1)
-    for (const x of [-1.7, 0, 1.7]) box(x, 11.524, -2.4 + j * 1.21, 1.53, 0.05, 0.36, 0xffffff)
+    for (const x of [-1.7, 0, 1.7]) solid('glow', x, 11.524, -2.4 + j * 1.21, 1.53, 0.05, 0.36, 0xffffff)
   }
   for (const x of [-3.08, -1.87, 1.13, 2.75]) box(x, 9.51, 0.36, 0.036, 4.1, 0.082, 0x20272d)
   for (const y of [5.723, 7.45, 11.58]) box(0, y, 0.425, w, 0.105, 0.13, 0xe2e6e7)
   for (let j = 0; j < 56; j++) box(-4.43 + j * 0.16, 6.57, 0.411, 0.015, 1.65, 0.023, 0x82959e, 0, 0, 0, 28)
-  sign(-2.65, 6.64, 0.455, 2.69, 0.508, 'T E S L A', '#97a6b1', '#ffffff', 'bold SIZE Arial')
+  inscription(f, 'TESLA', -2.65, 6.64, 0.46, 2.44, 0.324, 0xffffff)
   solid(car, -1.64, 7.485, -1.42, 1, 1, 1, 0xffffff, 0, 0, PI + 0.155, 72)
   box(0, 2.304, 0.35, w, 0.116, 0.12, 0x333537)
   for (const x of [-2.11, -0.45, 2.11]) box(x, 4.04, 0.36, 0.038, 3.5, 0.07, 0x313339)
@@ -77,6 +80,15 @@ function showroom(f, w, car) {
   box(-3.63, 2.97, -1.1, 0.43, 1.36, 0.32, 0xeaeaea)
   box(-3.63, 3.46, -0.927, 0.38, 0.26, 0.04, 0x202729)
   solid(car, 0.26, 2.298, -2.11, 1, 1, 1, 0x475565, 0, 0, -0.38, 75)
+  for (const [x, y, z, a] of [
+    [0.26, 2.294, -2.11, -0.38],
+    [-1.64, 7.483, -1.42, PI + 0.155],
+  ]) {
+    const floor = f.sub(x, z, a)
+    floor.solid('shadow', 0, y, 0, 5.36, 1, 2.62, 0xffffff)
+    for (const i of [-1, 1])
+      for (const j of [-1, 1]) floor.solid('shadow', i * 1.44, y + 0.002, j * 0.83, 0.76, 1, 0.57, 0xffffff)
+  }
   f.lamp(0, 4.9, 0.78, 6)
   for (let x = -4.5; x <= 4.5; x += 0.5) f.block(x, 0.31, 0.32)
 }
@@ -92,21 +104,21 @@ function market({ strip, shop, sedan }, map) {
       z = radius * (cos(a) - 1) + 2.58
     const f = front.sub(x, z, a),
       w = 2 * radius * Math.tan(span / (2 * n))
-    f.box(0, 6.84, -0.15, w + 0.045, 1.31, 0.29, 0x7e4031)
-    f.cladding(0, 6.84, 0.008, w + 0.004, 1.27, true)
-    f.sign(
-      0,
-      6.86,
-      0.032,
-      w + 0.005,
-      0.79,
-      'I N T E R N A T I O N A L   M A R K E T   P L A C E',
-      '#794335',
-      '#fff0db',
-      'bold SIZE Arial',
-      i / n,
-      (i + 1) / n,
-    )
+    f.solid('koa', 0, 6.84, -0.15, w + 0.043, 1.31, 0.33, 0x914934)
+    if (i < 4 || i >= 20)
+      for (let j = -1; j <= 1; j++)
+        f.solid(
+          'koa',
+          j * 0.31,
+          6.84,
+          0.043,
+          0.054,
+          1.29,
+          0.059,
+          0x633423,
+          0,
+          ((i + j) % 2 === 0 ? 1 : -1) * 0.23,
+        )
     for (const h of [6.16, 7.53]) f.box(0, h, -0.12, w + 0.09, 0.15, 0.46, sand)
     f.box(0, 7.69, -0.39, w + 0.09, 0.18, 0.91, ivory)
     f.solid('orb', 0, 7.91, -0.3, 1.34, 0.41, 0.66, 0x38592b)
@@ -125,22 +137,20 @@ function market({ strip, shop, sedan }, map) {
       )
     front.box(x, 6.32, z / 2 - 1.65, 0.96, 0.43, z + 3.3, 0x765341)
   }
-  front.box(0, 6.52, -5.9, 21, 1.02, 9.2, 0x6b5036)
+  arcade(front)
+  front.solid('koa', 0, 6.52, -5.9, 21, 1.02, 9.2, 0x6b5036)
   front.box(0, 9.58, -10.1, 22, 5.78, 0.4, 0x22423f)
   front.display(0, 9.65, -9.84, 20, 4.8, 3)
   front.box(0, 12.45, -10.4, 21.4, 0.41, 2.8, 0x40312b)
   front.box(0, 12.64, -9.02, 21.6, 0.23, 0.6, sand)
   for (let x = -9; x <= 9; x += 3) front.box(x, 9.68, -9.6, 0.28, 5.6, 0.29, bronze)
-  for (let j = -8; j <= 8; j += 2) {
-    front.box(j, 9.46, -3.8, 0.22, 0.28, 6, bronze, 0.12)
-    front.box(j, 9.53, -3.8, 0.11, 0.1, 6, sand, 0.12)
-    front.pole(j, 8.17, -3.24, 0.065, 1.2, bronze)
-  }
-  for (let j = 0; j < 6; j++) front.box(0, 9.36 + j * 0.12, -1 - j, 18, 0.18, 0.16, bronze)
-  front.box(0, 8.77, -3.24, 18, 0.1, 0.1, bronze)
+  front.solid('koa', 0, 7.41, -4, 20, 0.46, 9.51, bronze)
+  front.pane(0, 8.19, -0.32, 18, 1.09)
+  front.box(0, 8.74, -0.32, 18, 0.074, 0.076, bronze)
+  for (let j = -9; j <= 9; j += 2) front.pole(j, 8.17, -0.32, 0.043, 1.14, bronze)
   for (const side of [-1, 1]) {
     for (const x of [5.35, 9.45]) {
-      front.box(side * x, 4.15, 0.28, 0.69, 4.1, 0.69, sand)
+      front.solid('shell', side * x, 4.15, 0.28, 0.69, 4.1, 0.69, sand)
       front.box(side * x, 2.51, 0.28, 0.86, 0.6, 0.86, 0x736557)
       front.box(side * x, 5.91, 0.28, 0.9, 0.31, 0.9, ivory)
       front.block(side * x, 0.28, 0.62)
@@ -162,8 +172,8 @@ function market({ strip, shop, sedan }, map) {
     map.streetTrees.push([...front.at(side * 6, 2), true, 13])
     map.streetTrees.push([...front.at(side * 7, -5), true, 14.5])
   }
-  front.box(0, 5.58, 0.3, 5.35, 0.99, 0.28, 0x262528)
-  front.sign(0, 5.58, 0.46, 5.18, 0.96, '◉   Target', '#252528', '#faf8f7', 'bold SIZE Arial')
+  front.box(0, 5.58, 0.3, 4.31, 0.84, 0.28, 0x262528)
+  front.sign(0, 5.58, 0.46, 4.24, 0.81, '◉   Target', '#252528', '#faf8f7', 'bold SIZE Arial')
   front.box(0, 6.36, -10.5, 10, 0.64, 9, bronze)
   front.shade(0, -5, 14, 0.88)
   for (const [u, w, name, tile] of [
@@ -177,7 +187,11 @@ function market({ strip, shop, sedan }, map) {
       showroom(f, w, sedan)
       continue
     }
-    shop(f, w, name, tile, 4.43, 1)
+    if (u < 0) {
+      boutique(f, w, tile === 1)
+      continue
+    }
+    shop(f, w, name, tile, 3.69, 1)
     f.box(0, 9.23, 0.04, w, 6.16, 0.77, sand)
     f.box(0, 9.27, 0.52, w - 0.95, 4.34, 0.3, 0x28434e)
     for (let k = -1; k <= 1; k++) f.box(k * w * 0.282, 9.27, 0.71, 0.095, 4.37, 0.2, 0xb7aba1)
@@ -190,6 +204,35 @@ function market({ strip, shop, sedan }, map) {
   for (let b = -1; b <= 1; b += 2) tower.beam([b * 2, 13, 2.06], [-b * 2, 17, 2.06], 0.17, sand, 'box')
   tower.box(0, 17.44, 0, 5.88, 0.42, 5.88, ivory)
   tower.box(0, 17.12, 0, 5.62, 0.26, 5.62, bronze)
+  // The side return of the showroom faces a small planted forecourt.
+  const wing = strip(5.29, -14.94).sub(0, 0, PI / 2)
+  wing.solid('shell', 0, 7.21, 0, 4.84, 10.02, 0.25, sand)
+  for (const [h, height, tile] of [
+    [4.07, 3.25, 0],
+    [9.43, 4.14, 3],
+  ]) {
+    wing.display(0, h, 0.163, 4.15, height, tile)
+    wing.pane(0, h, 0.238, 4.18, height)
+    for (const x of [-2.08, -0.76, 0.76, 2.08]) wing.box(x, h, 0.279, 0.079, height, 0.14, bronze)
+  }
+  planter(wing.sub(0, 1.03), 3.98, 2.24, true)
+  const link = strip(8.76, -16.39)
+  link.solid('koa', 0, 4.38, 0, 6.34, 4.42, 0.34, bronze)
+  link.display(0, 3.99, 0.193, 6.1, 3.54, 4)
+  link.pane(0, 4.01, 0.55, 6.16, 3.51)
+  for (let j = -2; j <= 2; j++) link.solid('brass', j * 1.52, 4.02, 0.59, 0.069, 3.66, 0.11, bronze)
+  link.solid('koa', 0, 6.14, 0.83, 6.53, 0.34, 2.62, bronze)
+  for (let j = -6; j <= 6; j++) link.solid('koa', j * 0.51, 5.92, 1.09, 0.091, 0.12, 2.52, 0x9c6742)
+  link.sign(0, 6.1, 2.18, 3.45, 0.305, 'W A I K I K I   S U R F', '#513427', '#ffeec6')
+  for (const s of [-1, 1]) {
+    link.solid('shell', s * 2.97, 4.06, 1.91, 0.36, 3.81, 0.36, sand)
+    link.block(s * 2.97, 1.91, 0.39)
+    link.lamp(s * 1.27, 5.91, 1.71, 5)
+  }
+  for (let j = -6; j <= 6; j++) link.block(j * 0.5, 0.65, 0.36)
+  planter(strip(17.56, -13.74), 3.62, 2.24, true)
+  for (const u of [10.7, 18.81, 29.32, 36.25])
+    map.streetTrees.push([...strip(u, -13.54).at(0, 0), true, 11 + 2 * sin(u)])
   // Open-air court, banyan limbs and aerial roots.
   const tree = strip(-17, -46)
   tree.pole(0, 2.49, 0, 9, 0.66, 0x896c58)
@@ -426,19 +469,7 @@ export function landmarks(work, map) {
     2,
   )
   terrace(strip(-72.25, 12.96, true))
-  parade(
-    -42,
-    8,
-    17.27,
-    [
-      ['Tori Richard', 2],
-      ['OUTRIGGER', 3],
-      ['Honolulu Cookie Company', 5],
-      ['QUIKSILVER', 4],
-      ['Nā Hōkū', 1],
-    ],
-    1,
-  )
+  outrigger(work, map)
   parade(
     16,
     41,

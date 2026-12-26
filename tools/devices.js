@@ -87,6 +87,8 @@ for (const [mode, config] of [
       'bay',
       'panorama',
       'west',
+      'block',
+      'outrigger',
       'walk',
       'portico',
       'market',
@@ -124,7 +126,7 @@ for (const [mode, config] of [
       const blocked = places
         .filter(([key, label, x, z, air]) => !air && map.blocked(x, z))
         .map((row) => row[0])
-      for (const start of ['center', 'walk', 'dukes', 'stalls', 'udon']) {
+      for (const start of ['block', 'center', 'walk', 'dukes', 'stalls', 'udon']) {
         nav.go(start)
         nav.tour()
         for (let i = 0; nav.s.tour && i < 5000; i++) {
@@ -143,7 +145,7 @@ for (const [mode, config] of [
       nav.go('walk')
       for (let n = 0; n < 5; n++) await new Promise(requestAnimationFrame)
       const cars = scene.children.filter(
-        (o) => o.visible && o.name === 'Kenney traffic' && o.geometry.name === 'Kenney car',
+        (o) => o.visible && o.name === 'Street traffic' && o.geometry.name !== '',
       )
       const start = cars.map((o) => o.position.clone())
       for (let n = 0; n < 4; n++) await new Promise(requestAnimationFrame)
@@ -179,7 +181,7 @@ for (const [mode, config] of [
     await p.waitForFunction(
       () => {
         const { s } = window.inspect.nav
-        return s.tour && s.x > -86 && s.z < -137 && Math.cos(s.yaw) > .56
+        return s.tour && s.x > -86 && s.z < -137 && Math.cos(s.yaw) > 0.56
       },
       null,
       { timeout: 9000 },

@@ -1,3 +1,5 @@
+import { sidewalk } from './sidewalk.js'
+import { surfacing } from './finishes.js'
 import { lane } from './inland.js'
 import { traffic } from './traffic.js'
 import * as T from './three.module.min.js'
@@ -6,16 +8,14 @@ import { avenue, angle, local, center } from './avenue.js'
 import { workshop } from './storefronts.js'
 import { landmarks } from './landmarks.js'
 
-function pavers(red, assets) {
+function pavers(assets) {
   return paint(768, 768, (c) => {
     c.fillStyle = '#847969'
     c.fillRect(0, 0, 768, 768)
-    const size = red ? 48 : 192
+    const size = 192
     for (let y = 0; y < 768; y += size)
       for (let x = (-((y / size) % 2) * size) / 2; x < 768; x += size) {
-        c.fillStyle = red
-          ? pick(['#d1997e', '#cdac91', '#dab497', '#ad7a68', '#c3917d', '#bb8f79'])
-          : pick(['#c4bdb0', '#c2bcae', '#d5cfc1'])
+        c.fillStyle = pick(['#c4bdb0', '#c2bcae', '#d5cfc1'])
         c.fillRect(x + 1, y + 1, size - 2, size - 2)
         c.fillStyle = '#ffffff50'
         c.fillRect(x + 1, y + 1, size - 2, 1)
@@ -76,7 +76,10 @@ function pave(scene, map, assets) {
         path.uv[k] = u
         path.uv[k + 1] = v
       }
-    map.lighting.attach(path.add(scene, { map: pavers(i, assets) }, false))
+    if (i) {
+      for (let j = 0; j < path.uv.length; j++) path.uv[j] *= 1.19
+      map.lighting.attach(surfacing(path, scene, assets))
+    } else map.lighting.attach(path.add(scene, { map: pavers(assets) }, false))
   })
 }
 const green = 0x295044,
@@ -271,13 +274,14 @@ export function streets(scene, map, data, assets, profile) {
   pave(scene, map, assets)
   landmarks(work, map)
   markings(work, map)
+  sidewalk(work)
   const { frame, strip } = work
   for (const [x, z] of data.lamps) {
     const [u, v] = local(x, z)
     if (u > 77 && u < 96 && v > 0) continue
     streetlight(frame(x, z, angle + (v > center(u) ? PI : 0)))
   }
-  for (const u of [-192, -160, -113, -81, -51, -32, 5.75, 108, 151, 185, 214, 259])
+  for (const u of [-192, -160, -113, -81, -51, -34.7, 5.75, 108, 151, 185, 214, 259])
     streetlight(strip(u, center(u) - 7.79))
   bikes(strip(57, -7.84))
   for (const [x, z] of data.stops) {
@@ -343,7 +347,7 @@ export function streets(scene, map, data, assets, profile) {
       }
     }
   }
-  const move = traffic(scene, profile, assets.cars, assets.sedan)
+  const move = traffic(scene, profile, assets.cars, assets.fleet)
   landscaping(map, work)
   const updateGlass = work.finish()
   kit.flush()
@@ -387,10 +391,15 @@ function landscaping(map, { strip }) {
     bed(f, 3.25)
   }
   for (const [u, v] of [
-    [-49, -11],
-    [-20, -8],
+    [-39.3, -11.61],
+    [-30.6, 13.52],
+    [-9.93, 14.47],
+    [8.45, -13.88],
+    [24.7, -13.42],
+    [-49, -11.68],
+    [-20, -7.92],
     [-9, -12.5],
-    [-4, -9.74],
+    [-4, -11.74],
     [15, -15],
     [51, -12],
     [65, -10.8],

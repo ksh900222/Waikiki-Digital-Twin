@@ -66,6 +66,32 @@ def sedan():
             tex.save(file, quality=88)
 
 
+def fleet():
+    models = [
+        ("black-suv", 4.53),
+        ("black-crossover-suv", 4.51),
+        ("single-cab-pickup-truck", 5.14),
+        ("black-coupe-suv", 4.83),
+    ]
+    maps = {k: Image.new("RGB", (2*w, 2*w)) for k, w in
+            [("diffuse", 1536), ("normal", 768), ("orm", 768)]}
+    with (path / "fleet.bin").open("wb") as out:
+        for i, (slug, length) in enumerate(models):
+            p, n, uv, ix, images = load(slug)
+            pos = p.copy()
+            pos[:, 1] -= p[:, 1].min()
+            pos *= length / np.ptp(pos[:, 2])
+            x, y = i % 2, i // 2
+            for name, atlas in maps.items():
+                w = atlas.width // 2
+                tex = Image.open(io.BytesIO(images[name]))
+                atlas.paste(tex.resize((w, w), Image.Resampling.LANCZOS), (x*w, y*w))
+            pack(out, pos[:, [2, 1, 0]] * [1, 1, -1], n[:, [2, 1, 0]] * [1, 1, -1],
+                 (uv + [x, y]) * 0.5, ix)
+    for name, atlas in maps.items():
+        atlas.save(path / ("fleet-" + name + ".jpg"), quality=91)
+
+
 def people():
     models = [
         ("man-in-hawaiian-shirt", 1.79),
@@ -89,4 +115,5 @@ def people():
 
 if __name__ == "__main__":
     sedan()
+    fleet()
     people()

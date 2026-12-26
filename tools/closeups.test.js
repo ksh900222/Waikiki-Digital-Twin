@@ -6,6 +6,7 @@ import { unpack } from '../public/closeups.js'
 for (const [file, heights] of [
   ['pedestrians', [1.79, 1.66, 1.73, 1.81]],
   ['sedan', [1.45]],
+  ['fleet', [2, 1.61, 1.88, 1.62]],
 ]) {
   test(file + ' packed meshes have valid indices, UVs and ground contact', () => {
     const bytes = readFileSync(new URL('../public/assets/' + file + '.bin', import.meta.url))

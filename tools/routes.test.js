@@ -145,3 +145,26 @@ test('market camera follows the heading of the path and turns toward the stalls'
   assert.ok(laneView(40).yaw > 1.1)
   assert.ok(laneView(258).yaw < 1.9)
 })
+
+test('the one-block walking tour covers 100 m and stops', () => {
+  const { go, tour, tick, s } = create()
+  go('block')
+  const start = [s.x, s.z]
+  tour()
+  for (let i = 0; s.tour && i < 1750; i++) {
+    tick(0.04)
+    assert.ok(!map.blocked(s.x, s.z))
+  }
+  assert.equal(s.tour, false)
+  assert.ok(Math.abs(Math.hypot(s.x - start[0], s.z - start[1]) - 100) < 0.01)
+})
+
+test('hotel arch admits a pedestrian and the reception desk stops them', () => {
+  const { go, tick, s } = create()
+  go('outrigger')
+  const start = [s.x, s.z]
+  s.keys.add('KeyW')
+  for (let i = 0; i < 160; i++) tick(0.05)
+  const distance = Math.hypot(s.x - start[0], s.z - start[1])
+  assert.ok(distance > 12 && distance < 13)
+})

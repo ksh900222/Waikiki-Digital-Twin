@@ -21,8 +21,8 @@ export function atmosphere(scene, renderer, assets, profile) {
     near: 10,
     far: 1300,
   })
-  sunlight.shadow.bias = -0.00017
-  sunlight.shadow.normalBias = 0.095
+  sunlight.shadow.bias = profile.name === 'desktop' ? -0.000046 : -0.00017
+  sunlight.shadow.normalBias = profile.name === 'desktop' ? 0.033 : 0.095
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFSoftShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -76,7 +76,9 @@ export function atmosphere(scene, renderer, assets, profile) {
       camera.position.y < 15
         ? profile.name === 'phone'
           ? 65
-          : 108
+          : profile.name === 'desktop'
+            ? 56
+            : 108
         : Math.min(510, 180 + camera.position.y * 1.25)
     if (
       Math.abs(last - minute) < 0.55 &&

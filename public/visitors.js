@@ -8,7 +8,7 @@ import { env } from './environment.js'
 
 export function visitors(scene, map, profile, people, texture) {
   const detailed = pedestrians(people, texture)
-  const range = profile.name === 'phone' ? 12 : profile.name === 'ipad' ? 17 : 23
+  const range = profile.name === 'phone' ? 12 : profile.name === 'ipad' ? 17 : 32
   const shore = new Batch(),
     water = new Batch()
   const colors = [0x193750, 0xe8e5dc, 0xffb736, 0x317794, 0x145857, 0xd65847, 0x83aca7, 0xf0825a, 0x19333d]
@@ -192,6 +192,7 @@ export function visitors(scene, map, profile, people, texture) {
         )
     }
     const close = detailed((j + Math.floor(j / 4)) % 4, true)
+    close.scale.setScalar(1 + 0.035 * sin(j * 3.27))
     scene.add(close)
     walkers.push({ walker, close, start: j * 16.87, side: j % 2 ? 1 : -1 })
   }
@@ -213,13 +214,15 @@ export function visitors(scene, map, profile, people, texture) {
     for (const group of crowds) group.visible = camera.position.y < 38 && env.light.value > 0.16
     for (const o of shoppers) {
       const d = o.position.distanceTo(camera.position)
-      o.visible = env.light.value > 0.16 && d < range + 5 && d > 1.75 && camera.position.y < 13
+      o.castShadow = profile.name === 'desktop' && d < 38
+      o.visible = env.light.value > 0.16 && d < range + 5 && d > 0.65 && camera.position.y < 13
     }
     for (const { walker, close, start, side } of walkers) {
       const u = ((start + side * env.clock.value * 1.22 + 4400) % 440) - 163
       const [x, z] = avenue(u, center(u) + (side > 0 ? 9.33 : -9.18))
       const distance = Math.hypot(camera.position.x - x, camera.position.z - z)
-      const visible = camera.position.y < 26 && distance < 96 && distance > 0.85 && !map.blocked(x, z)
+      const visible = camera.position.y < 26 && distance < 96 && distance > 0.58 && !map.blocked(x, z)
+      close.castShadow = profile.name === 'desktop' && distance < 38
       close.visible = visible && distance < range && camera.position.y < 13
       walker.visible = visible && !close.visible
       if (visible) {

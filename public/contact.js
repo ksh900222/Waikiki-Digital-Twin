@@ -44,15 +44,22 @@ export function contactPass(renderer, scene, camera, profile, map) {
           float occ=0.;
           vec2 dir=vec2(.866,.5);
           mat2 turn=mat2(-.73737,.67549,-.67549,-.73737);
-          for(int i=0;i<12;i++){
-            float r=.038+1.35*pow((float(i)+.5)/12.,2.);
+          for(int i=0;i<18;i++){
+            float r=.027+1.45*pow((float(i)+.5)/18.,2.);
             vec2 delta=dir*clamp(r*focal/z,1.2,86.)/viewport;
             float a=z-depth(tc+delta), b=z-depth(tc-delta);
             occ+=max(0.,horizon(a,r)+horizon(b,r)-.073);
             dir=turn*dir;
           }
-          rgb*=exp(-occ*.122*(1.-smoothstep(45.,90.,z)));
+          rgb*=exp(-occ*.096*(1.-smoothstep(45.,90.,z)));
         }
+        // Warm sunlit surfaces and preserve cooler skylight in shadows.
+        float luma=dot(rgb,vec3(.2126,.7152,.0722));
+        vec3 balance=mix(vec3(.94,.98,1.032),vec3(1.045,1.019,.989),smoothstep(.028,.47,luma));
+        rgb=pow(max(vec3(0.),rgb*balance),vec3(1.065))*1.146;
+        vec3 bright=max(vec3(0.),rgb-.72);
+        rgb=min(rgb,vec3(.72))+bright/(1.+bright*1.76);
+        rgb*=1.-.17*dot(tc-.5,tc-.5);
         gl_FragColor=vec4(rgb,1.);
         #include <colorspace_fragment>
       }`,

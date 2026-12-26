@@ -7,9 +7,21 @@ import { env } from './environment.js'
 export function sedan(bytes, assets) {
   const [g] = unpack(bytes)
   g.name = 'Electric sedan'
-  const { evPaint, evFinish, evNormal } = assets
+  g.material = finish(assets, assets.evPaint, assets.evFinish, assets.evNormal)
+  return g
+}
+export function fleet(bytes, assets) {
+  const cars = unpack(bytes)
+  const m = finish(assets, assets.fleetPaint, assets.fleetFinish, assets.fleetNormal)
+  cars.forEach((car, i) => {
+    car.name = ['SUV', 'Crossover', 'Pickup', 'Coupe SUV'][i]
+    car.material = m
+  })
+  return cars
+}
+function finish(assets, evPaint, evFinish, evNormal) {
   for (const t of [evPaint, evFinish, evNormal]) t.flipY = false
-  g.material = new T.MeshStandardMaterial({
+  const material = new T.MeshStandardMaterial({
     map: evPaint,
     metalnessMap: evFinish,
     roughnessMap: evFinish,
@@ -18,7 +30,7 @@ export function sedan(bytes, assets) {
     roughness: 0.86,
     normalScale: new T.Vector2(0.66, 0.66),
   })
-  g.material.onBeforeCompile = (s) => {
+  material.onBeforeCompile = (s) => {
     s.uniforms.skyMap = { value: assets.sky }
     s.uniforms.dayLevel = env.light
     s.fragmentShader =
@@ -38,5 +50,5 @@ export function sedan(bytes, assets) {
       #include <opaque_fragment>`,
       )
   }
-  return g
+  return material
 }

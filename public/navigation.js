@@ -1,10 +1,12 @@
 import { lane, laneLength, laneView, kitchen, nearestLanePoint } from './inland.js'
-import { avenue, local, center, promenade } from './avenue.js'
+import { avenue, local, center, marketWalk, promenade } from './avenue.js'
 import { clamp, toWorld } from './map.js'
 // key, label, X, Z, eye altitude (0 = surface), target X, Z, altitude
 const onStreet = (u, v, a, b, h) => [...avenue(u, v), 0, ...avenue(a, b), h]
 export const places = [
   ['walk', '칼라카우아 보도', ...onStreet(-36, -9.67, -11, -10.14, 6.86)],
+  ['block', '칼라카우아 100m 산책', ...onStreet(-60, center(-60) - 10.1, -42, -14.47, 5.41)],
+  ['outrigger', '아웃리거 현관', ...onStreet(-14.5, 10.52, -14.5, 17.6, 5.26)],
   ['market', '인터내셔널 마켓 플레이스', ...onStreet(-14.48, 10.64, -14.48, -14, 8.16)],
   ['courtyard', '마켓 반얀트리 안뜰', ...onStreet(-14.5, -30.8, -17, -47, 6.92)],
   ['portico', '모아나 정문', ...onStreet(86.23, -10.6, 86.23, 23, 12.4)],
@@ -51,6 +53,7 @@ export function controller(map, update) {
     streetStart,
     marketStart,
     inland,
+    shortWalk,
     offset = 0
   function surface() {
     const floor = map.floor(s.x, s.z)
@@ -98,6 +101,7 @@ export function controller(map, update) {
     const [u, v] = local(s.x, s.z)
     marketStart = s.air || s.swim ? null : nearestLanePoint(s.x, s.z)
     inland = v < center(u) && v > -40
+    shortWalk = s.place === 'block' && inland && u >= -60.1 && u < 40
     streetStart =
       !s.air && !s.swim && (Math.abs(v - center(u)) < 28 || v < -45 || s.place === 'courtyard')
         ? u < -155 || u > 245 || v < -55
@@ -125,15 +129,16 @@ export function controller(map, update) {
       surface()
       if (d >= laneLength) stop()
     } else if (streetStart !== null) {
-      const u = Math.min(284, streetStart + pathT * 2.24)
+      const end = shortWalk ? 40 : 284
+      const u = Math.min(end, streetStart + pathT * (shortWalk ? 1.58 : 2.24))
       const {
         point: [x, z],
         yaw,
         pitch,
-      } = promenade(u, inland)
+      } = shortWalk ? marketWalk(u) : promenade(u, inland)
       Object.assign(s, { x, z, yaw, pitch })
       surface()
-      if (u >= 284) stop()
+      if (u >= end) stop()
     } else {
       const u = -171 + pathT * (s.swim ? 3 : 3.9)
       ;[s.x, s.z] = toWorld(u, map.beach(u) + offset)

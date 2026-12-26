@@ -1,4 +1,4 @@
-import { sedan } from './sedan.js'
+import { sedan, fleet } from './sedan.js'
 import { planting } from './planting.js'
 import { contactPass } from './contact.js'
 import { carKit } from './traffic.js'
@@ -38,6 +38,21 @@ async function start() {
     concrete: 'm-gravel_concrete_02',
     water: 'waternormals',
     shops: 'showrooms',
+    paving: 'pavement_03-Diffuse',
+    pavingNormal: 'pavement_03-nor_gl',
+    pavingARM: 'pavement_03-arm',
+    pavingHeight: 'pavement_03-Displacement',
+    asphalt: 'asphalt_04-Diffuse',
+    asphaltNormal: 'asphalt_04-nor_gl',
+    asphaltARM: 'asphalt_04-arm',
+    asphaltHeight: 'asphalt_04-Displacement',
+    stoneNormal: 'm-coral_stone_wall_nor_gl',
+    stoneRough: 'm-coral_stone_wall_rough_1k',
+    woodNormal: 'm-brown_planks_04_nor_gl',
+    woodRough: 'm-brown_planks_04_rough_1k',
+    fleetPaint: 'fleet-diffuse',
+    fleetFinish: 'fleet-orm',
+    fleetNormal: 'fleet-normal',
     people: 'pedestrians',
     evPaint: 'ev-diffuse',
     evNormal: 'ev-normal',
@@ -57,6 +72,7 @@ async function start() {
   if (profile.compactWater) files.water = 'm-' + files.water
   files.normal = 'm-coast_sand_01_nor_gl'
   const progress = $('loading').querySelector('progress')
+  progress.max = 10 + Object.keys(files).length
   async function loadFile(name, format) {
     const response = await fetch('assets/' + name)
     if (!response.ok) throw new Error(name + ' ' + response.status)
@@ -64,29 +80,33 @@ async function start() {
     progress.value++
     return data
   }
-  const [data, terrain, ridge, streetData, vehicles, ferns, calathea, ev, people] = await Promise.all([
-    loadFile('waikiki.json', 'json'),
-    loadFile('oahu.bin', 'arrayBuffer'),
-    loadFile('diamond-head.bin', 'arrayBuffer'),
-    loadFile('streets.json', 'json'),
-    loadFile('vehicles.bin', 'arrayBuffer'),
-    loadFile('fern_02-lod.bin', 'arrayBuffer'),
-    loadFile('calathea_orbifolia_01-lod.bin', 'arrayBuffer'),
-    loadFile('sedan.bin', 'arrayBuffer'),
-    loadFile('pedestrians.bin', 'arrayBuffer'),
-    ...Object.entries(files).map(async ([key, path]) => {
-      assets[key] = texture(
-        await loader.loadAsync('assets/' + path + '.jpg'),
-        ['water', 'normal', 'barkNormal', 'cutout', 'evNormal', 'evFinish'].includes(key),
-      )
-      progress.value++
-    }),
-  ])
+  const [data, terrain, ridge, streetData, vehicles, ferns, calathea, ev, people, fleetData] =
+    await Promise.all([
+      loadFile('waikiki.json', 'json'),
+      loadFile('oahu.bin', 'arrayBuffer'),
+      loadFile('diamond-head.bin', 'arrayBuffer'),
+      loadFile('streets.json', 'json'),
+      loadFile('vehicles.bin', 'arrayBuffer'),
+      loadFile('fern_02-lod.bin', 'arrayBuffer'),
+      loadFile('calathea_orbifolia_01-lod.bin', 'arrayBuffer'),
+      loadFile('sedan.bin', 'arrayBuffer'),
+      loadFile('pedestrians.bin', 'arrayBuffer'),
+      loadFile('fleet.bin', 'arrayBuffer'),
+      ...Object.entries(files).map(async ([key, path]) => {
+        assets[key] = texture(
+          await loader.loadAsync('assets/' + path + '.jpg'),
+          ['water', 'normal', 'cutout', 'evFinish', 'fleetFinish'].includes(key) ||
+            /(Normal|ARM|Height|Rough)$/.test(key),
+        )
+        progress.value++
+      }),
+    ])
   const map = makeMap(data),
     kit = instances(scene, profile)
   map.streets = streetData
   assets.plant = planting(assets, profile, ferns, calathea)
   assets.sedan = sedan(ev, assets)
+  assets.fleet = [assets.sedan, ...fleet(fleetData, assets)]
   assets.cars = carKit(vehicles, assets)
   map.lighting = groundLight(scene, map, profile)
   const sky = atmosphere(scene, renderer, assets, profile)
@@ -140,7 +160,7 @@ async function start() {
     camera.fov = Number($('fov').value) + (camera.aspect < 0.85 ? 11 : 0)
     camera.updateProjectionMatrix()
   }
-  $('quality').value = '1'
+  $('quality').value = profile.name === 'desktop' && query.get('quality') === 'high' ? '1.5' : '1'
   resize()
   window.addEventListener('resize', resize)
   const time = bind(nav, resize, query)
@@ -151,6 +171,7 @@ async function start() {
   if (query.get('auto') === '1') nav.tour()
   let last = performance.now(),
     seconds = 0
+  let lastShadow = -1
   function frame(now) {
     // The first rAF timestamp can precede the synchronous warm-up frame.
     now = Math.max(last, now)
@@ -168,6 +189,10 @@ async function start() {
     kit.update(camera)
     streetView(camera, seconds, renderer)
     reflect(renderer, camera, seconds)
+    if (profile.name === 'desktop' && s.y < 12 && seconds - lastShadow > 0.065) {
+      renderer.shadowMap.needsUpdate = true
+      lastShadow = seconds
+    }
     drawMap(s)
     render()
     requestAnimationFrame(frame)

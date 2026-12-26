@@ -35,6 +35,26 @@ export function pedestrians(bytes, texture) {
     const mat = new T.MeshLambertMaterial({ map: texture })
     mat.customProgramCacheKey = () => (moving ? 'stride' : 'idle')
     mat.onBeforeCompile = (s) => {
+      s.vertexShader =
+        'varying vec2 outfit;\n' +
+        s.vertexShader.replace(
+          '#include <uv_vertex>',
+          `
+      #include <uv_vertex>
+      outfit=vec2(position.y/joints.x,fract(length(modelMatrix[1].xyz)*18.));
+      `,
+        )
+      s.fragmentShader =
+        'varying vec2 outfit;\n' +
+        s.fragmentShader.replace(
+          '#include <color_fragment>',
+          `
+        #include <color_fragment>
+        vec3 cloth=mix(vec3(1.18,.65,.55),vec3(.45,.87,1.15),outfit.y);
+        float shirt=smoothstep(.48,.54,outfit.x)*(1.-smoothstep(.77,.84,outfit.x));
+        diffuseColor.rgb*=mix(vec3(1.),cloth,shirt);
+      `,
+        )
       s.uniforms.elapsed = env.clock
       s.vertexShader =
         'uniform float elapsed;attribute vec4 joints;\n' +
@@ -69,6 +89,12 @@ export function pedestrians(bytes, texture) {
     }
     return mat
   })
+  const depths = materials.map((mat, i) => {
+    const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
+    depth.customProgramCacheKey = () => (i ? 'walk-depth' : 'idle-depth')
+    depth.onBeforeCompile = mat.onBeforeCompile
+    return depth
+  })
   const shadow = new T.MeshBasicMaterial({
     map: paint(64, 64, (c) => {
       const gradient = c.createRadialGradient(32, 32, 2, 32, 32, 32)
@@ -84,6 +110,7 @@ export function pedestrians(bytes, texture) {
   return (index, walking) => {
     const o = new T.Mesh(bodies[index % 4], materials[+walking])
     o.receiveShadow = true
+    o.customDepthMaterial = depths[+walking]
     o.name = walking ? 'Walker' : 'Shopper'
     o.userData.skipMirror = true
     const contact = new T.Mesh(plane, shadow)

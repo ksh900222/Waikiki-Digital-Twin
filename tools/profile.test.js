@@ -67,3 +67,9 @@ test('Diamond Head heights and peak location', () => {
   assert.ok(Math.abs(800 + 8 * (index % 321) - 1584) < 45)
   assert.ok(Math.abs(760 + 8 * Math.floor(index / 321) - 1912) < 45)
 })
+
+test('desktop high quality keeps supersampling up to the UHD pixel budget', () => {
+  const profile = setup('desktop')
+  assert.equal(pixelRatio(profile, 1440, 900, 1, 1.5, 0.7), 1.5)
+  assert.equal(pixelRatio(profile, 3840, 2160, 2, 1.5, 0.8), 1)
+})
