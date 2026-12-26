@@ -1,6 +1,7 @@
 import * as T from '../three.module.min.js'
 import { Batch, texture } from '../geometry.js'
-import { avenue, local } from '../avenue.js'
+import { avenue } from '../avenue.js'
+import { centre as origin, major, minor, rim, poolUV } from './pool.js'
 import { env } from '../environment.js'
 import { contains } from '../map.js'
 
@@ -10,8 +11,7 @@ const [flag, normal, light] = await Promise.all(
   ),
 )
 flag.anisotropy = 8
-const height = 2.274,
-  origin = avenue(88, -50)
+const height = 2.274
 export const deckLights = [
   [72.1, -45],
   [72.1, -54],
@@ -26,12 +26,11 @@ export const deckLights = [
   [87.1, -21],
   [74, -38],
 ]
-export const rim = (a, r = 0) => [88 + (10.1 + r) * Math.cos(a), -50 + (6.95 + r) * Math.sin(a)]
 export function basin(scene, map, assets, profile) {
-  const edge = Array.from({ length: 160 }, (_, i) => avenue(...rim((Math.PI * i) / 80)))
+  const edge = Array.from({ length: 160 }, (_, i) => rim((Math.PI * i) / 80))
   const old = map.blocked
   map.blocked = (x, z) =>
-    old(x, z) || (Math.abs(x - origin[0]) < 12 && Math.abs(z - origin[1]) < 12 && contains(edge, x, z))
+    old(x, z) || (Math.abs(x - origin[0]) < major && Math.abs(z - origin[1]) < major && contains(edge, x, z))
   const deck = new Batch(),
     pool = new Batch(),
     tile = new Batch()
@@ -52,30 +51,34 @@ export function basin(scene, map, assets, profile) {
     { map: flag, normalMap: normal, normalScale: new T.Vector2(0.56, 0.56) },
     false,
   )
+  const axes = { value: new T.Vector2(major, minor) }
   paving.material.onBeforeCompile = (s) => {
     s.uniforms.day = env.light
+    s.uniforms.axes = axes
     s.uniforms.bollards = { value: deckLights.map((p) => new T.Vector2(...avenue(...p))) }
     s.fragmentShader =
-      'uniform float day; uniform vec2 bollards[' +
+      'uniform float day; uniform vec2 axes; uniform vec2 bollards[' +
       deckLights.length +
       '];\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-     float d=length((vMapUv*6.75-vec2(${origin[0]},${origin[1]}))*vec2(.94,1.09));
+     vec2 rel=vMapUv*6.75-vec2(${origin[0]},${origin[1]});
+     vec2 p=vec2(rel.x+rel.y,rel.y-rel.x)*.70710678;
+     float d=length(p-p/max(.001,length(p/axes)));
      float warmth=.0;
      for(int i=0;i<${deckLights.length};i++){
        vec2 offset=bollards[i]-vMapUv*6.75;
        warmth+=1.6/(1.+dot(offset,offset)*1.6);
      }
      outgoingLight+=diffuseColor.rgb*vec3(1.,.59,.26)*warmth*(1.-day);
-     outgoingLight+=vec3(.015,.09,.13)*exp(-abs(d-8.)*.38)*(1.-day);
+     outgoingLight+=vec3(.015,.09,.13)*exp(-d*.38)*(1.-day);
      #include <opaque_fragment>`,
       )
   }
   for (let i = 0; i < 160; i++) {
     const pt = (k, r, y) => {
-      const [x, z] = avenue(...rim((Math.PI * (i + k)) / 80, r))
+      const [x, z] = rim((Math.PI * (i + k)) / 80, r)
       return [x, y, z]
     }
     tile.quad(
@@ -102,10 +105,10 @@ export function basin(scene, map, assets, profile) {
   const pos = water.geometry.attributes.position,
     uv = water.geometry.attributes.uv
   for (let i = 0; i < pos.count; i++) {
-    const [u, v] = local(pos.getX(i), pos.getZ(i))
-    uv.setXY(i, u - 88, v + 50)
+    uv.setXY(i, ...poolUV(pos.getX(i), pos.getZ(i)))
   }
   const uniforms = {
+    axes,
     waves: { value: assets.water },
     caustics: { value: light },
     sun: env.sunDir,
@@ -125,6 +128,7 @@ export function basin(scene, map, assets, profile) {
    varying vec3 P; varying vec2 poolUV;
    uniform sampler2D mirrored,waves,caustics;
    uniform mat4 viewToPool;
+   uniform vec2 axes;
    uniform float day,t,weight;
    uniform vec3 sun;
    ` +
@@ -136,10 +140,10 @@ export function basin(scene, map, assets, profile) {
      vec3 V=normalize(cameraPosition-P);
      vec3 N=normalize(vec3(rip.x*.21,1.,rip.y*.21));
      float facing=clamp(dot(V,N),0.,1.);
-     float depth=smoothstep(-10.,5.,poolUV.x);
+     float depth=smoothstep(-axes.x,.5*axes.x,poolUV.x);
      vec2 q=poolUV+rip*.27;
-     float radius=length(q/vec2(10.1,6.95));
-     float curb=length((q+vec2(10.5,0.))*vec2(1.1,.77));
+     float radius=length(q/axes);
+     float curb=length((q+vec2(axes.x+.4,0.))*vec2(1.1,.77));
      float stairs=1.-smoothstep(2.4,2.5,curb);
      float tread=smoothstep(.025,.13,fract(curb*2.5));
      float ca=texture2D(caustics,q*.17+t*.016).r+texture2D(caustics,q.yx*.231-t*.022).r;
@@ -150,7 +154,7 @@ export function basin(scene, map, assets, profile) {
      float spot=0.;
      for(int k=0;k<6;k++){
        float a=float(k)*1.047+.32;
-       vec2 d=q-vec2(9.4,6.3)*vec2(cos(a),sin(a));
+       vec2 d=q-(axes-.68)*vec2(cos(a),sin(a));
        spot+=2.3/(1.+dot(d,d));
      }
      vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24))+(1.-day)*(vec3(.003,.19,.56)+bed*.21+spot*vec3(.18,.46,.84));

@@ -289,7 +289,7 @@ export function bind(nav, resize, query) {
     const params = nav.s.place + '|' + Math.floor(minute) + '|' + ui.$('quality').value
     if (last !== params) {
       const q = new URLSearchParams({
-        place: ['pool', 'pool-view', 'princess'].includes(nav.s.place) ? 'biki' : nav.s.place,
+        place: ['pool', 'pool-plan', 'pool-view', 'princess'].includes(nav.s.place) ? 'biki' : nav.s.place,
         time: ui.$('time').lastElementChild.textContent,
       })
       if (ui.$('quality').value === '1.5') q.set('quality', 'high')

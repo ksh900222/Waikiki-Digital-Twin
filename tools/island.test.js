@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { contains, makeMap } from '../public/map.js'
+import { major, minor, centre, rim, poolUV, ropeX, ropeHalf } from '../public/island/pool.js'
 import { controller } from '../public/island/routes.js'
 import { occluders, hidden } from '../public/island/culling.js'
 
@@ -69,6 +70,27 @@ for (const [file, total] of [
     }
     assert.equal(i, data.byteLength)
   })
+test('Princess waterline matches the elongated NW-SE outline and the shallow-end divider', () => {
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  const ring = map.pools.find((p) => contains(p, ...centre))
+  assert.ok(ring)
+  const [x, z] = rim(0)
+  assert.ok(x > centre[0] && z > centre[1] && Math.abs(x - centre[0] - (z - centre[1])) < 0.01)
+  const width = Math.hypot(...poolUV(...rim(Math.PI / 2)))
+  const length = Math.hypot(...poolUV(...rim(0)))
+  assert.ok(Math.abs(length / width - 1.68) < 0.02)
+  assert.ok(Math.abs((ropeX / major) ** 2 + (ropeHalf / minor) ** 2 - 1) < 1e-6)
+  for (let j = 0; j < 160; j++) {
+    const a = (j * Math.PI) / 80
+    const [u, v] = poolUV(...rim(a))
+    assert.ok(Math.abs((u / major) ** 2 + (v / minor) ** 2 - 1) < 1e-6)
+    const [dx, dz] = rim(a, 0.22).map((t, i) => t - rim(a)[i])
+    assert.ok(Math.abs(Math.hypot(dx, dz) - 0.22) < 1e-6)
+  }
+  const nav = controller(map, () => {})
+  nav.go('pool-plan')
+  assert.ok(nav.s.air && nav.s.pitch < -1.55 && Math.hypot(nav.s.x - centre[0], nav.s.z - centre[1]) < 0.5)
+})
 for (const [key, minLength] of [
   ['pool', 60],
   ['princess', 49],
@@ -95,6 +117,10 @@ for (const [key, minLength] of [
       const d = Math.hypot(x - s.x, z - s.z)
       assert.ok(d < 0.4)
       length += d
+      if (key === 'pool') {
+        const [u, v] = poolUV(s.x, s.z)
+        assert.ok(Math.hypot(u / major, v / minor) > 1.1)
+      }
       assert.ok(!map.blocked(s.x, s.z) && !contains(map.canal, s.x, s.z))
     }
     assert.ok(!s.tour && length > minLength)

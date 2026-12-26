@@ -8,9 +8,9 @@
 
 [새 웹 버전 열기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html) · [하얏트](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arcade) · [해변 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=beach&auto=1) · [쿠히오 거리 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kuhio-ave&auto=1) · [알라와이 운하 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=canal&auto=1)
 
-[셰러턴 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&quality=high&time=12:20) · [상가에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=princess&quality=high&time=12:20&auto=1) · [객실 쪽 전망](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-view&quality=high&time=12:20)
+[수영장 수직 항공뷰](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-plan&quality=high&time=12:20) · [셰러턴 수영장](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool&quality=high&time=12:20) · [상가에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=princess&quality=high&time=12:20&auto=1) · [객실 쪽 전망](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=pool-view&quality=high&time=12:20)
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 32개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 세 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 33개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 시각으로 기존 웹을 새 탭에서 엽니다. 수영장 관련 네 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
@@ -21,11 +21,13 @@
 
 [Google 어스](https://earth.google.com/web/@21.27715,-157.826055,0a,260d,35y,0h,0t,0r)와 [스트리트뷰](https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=21.27691,-157.82652&heading=44&pitch=11&fov=99)에서 두 상가 지붕과 진입로를 확인했습니다. [호텔 사진](https://www.princesskaiulani.jp/gallery)과 [1층 상가 안내도](https://collectionsofwaikiki.com/maps/princess-kaiulani/)를 참고해 타원형 수영장, 스플래시 바, 반원 무대와 매장을 배치했습니다. 건물 윤곽은 기존 OSM 데이터를 따릅니다. 현장 사진과 지도 이미지는 웹 자산에 포함하지 않았습니다.
 
-매장 폭과 진열, 객실 내부, 가구와 조명 배치는 추정한 부분이 있습니다. 입점 현황은 참고 자료의 촬영·제작 시점에 따라 다를 수 있습니다. 자동 투어는 상가 앞에서 데크까지 약 59m, 수영장 둘레 약 63m를 걷습니다. 물 안으로는 들어가지 않습니다. 주요 호텔과 상업 건물은 OSM 건물별로 외벽과 난간 유형을 지정하고, 그 외 구역은 높이와 건물별 변형을 적용합니다.
+[수영장 상공](https://earth.google.com/web/@21.27715,-157.826055,0a,78d,35y,0h,0t,0r)에서 보이는 수면의 비율과 방향을 참고했습니다. 모델의 수면은 약 19.8m × 11.8m로 추정한 타원이며, 긴 축이 북서쪽에서 남동쪽을 향합니다. 위치 이동에서 **셰러턴 수영장 수직 항공뷰**를 선택하면 북쪽을 위로 두고 지도를 대조할 수 있습니다.
+
+매장 폭과 진열, 객실 내부, 가구와 조명 배치는 추정한 부분이 있습니다. 입점 현황은 참고 자료의 촬영·제작 시점에 따라 다를 수 있습니다. 자동 투어는 상가 앞에서 데크까지 약 60m, 수영장 둘레 약 61m를 걷습니다. 물 안으로는 들어가지 않습니다. 주요 호텔과 상업 건물은 OSM 건물별로 외벽과 난간 유형을 지정하고, 그 외 구역은 높이와 건물별 변형을 적용합니다.
 
 ### 새 버전 검증과 재생성
 
-저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 32개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
+저장소 루트에서 `npm ci`와 `npm start`를 실행하고 별도 터미널에서 `node tools/island_browser.js`로 Chrome 33개 시점, 구역 해제와 로딩 오류를 확인합니다. `--measure`를 붙이면 1920×1080 그리기 버퍼에서 칼라카우아 100m 전 구간과 쿠히오 거리·운하·해변 각 32초의 애니메이션 프레임 간격을 기록합니다. `heapMiB`는 Chrome의 자바스크립트 힙이며, `tileBuffersMiB`는 세부 인스턴스 행렬·색상과 조명 페이지의 크기입니다. 브라우저 전체와 GPU 전용 메모리는 별도입니다. 결과는 `previews/island/`에 보관됩니다.
 
 생성 자산이 포함되어 있어 실행에는 Blender가 필요하지 않습니다. 지형을 변경하거나 메시를 재생성할 때는 Mac용 Blender 5.2에서 다음을 실행합니다.
 

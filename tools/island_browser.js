@@ -53,7 +53,7 @@ try {
       (key) =>
         document.querySelector('[data-key="' + key + '"]').classList.contains('selected') &&
         new URL(document.querySelector('#original').href).searchParams.get('place') ===
-          (['pool', 'pool-view', 'princess'].includes(key) ? 'biki' : key) &&
+          (['pool', 'pool-plan', 'pool-view', 'princess'].includes(key) ? 'biki' : key) &&
         window.islandStats.pending === 0,
       key,
     )
@@ -120,6 +120,7 @@ try {
     if (
       [
         'pool',
+        'pool-plan',
         'pool-view',
         'princess',
         'walk',

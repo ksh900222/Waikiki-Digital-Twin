@@ -1,7 +1,8 @@
 import { landmarks as base } from '../landmarks.js'
 import { local } from '../avenue.js'
 import { parasol, pad, pillow } from './models.js'
-import { rim, deckLights } from './water.js'
+import { deckLights } from './water.js'
+import { major, minor, centre, bearing, ropeX, ropeHalf } from './pool.js'
 import { retail } from './retail.js'
 import * as T from '../three.module.min.js'
 const { PI, sin, cos } = Math
@@ -59,7 +60,7 @@ function furniture(f) {
   const pair = (x, z, a, covered = true) => {
     const g = f.sub(x, z, a)
     if (covered) shade(g.sub(0, -0.82))
-    if ((x === 74.23 && covered) || (x === 101.79 && z < -49) || (z === -60.18 && x > 83 && x < 90)) cabana(g)
+    if ((x === 74.23 && covered) || (x === 101.79 && z < -49) || (z === -59.38 && x > 83 && x < 90)) cabana(g)
     for (const side of [-1, 1]) lounger(g.sub(0.58 * side, 0, cos(n * 19) * 0.034), ++n)
     g.solid(disc, 0, 2.778, 0.565, 0.436, 0.048, 0.436, 0xc37539)
     g.pole(0, 2.55, 0.565, 0.055, 0.45, bronze)
@@ -69,23 +70,22 @@ function furniture(f) {
       g.pole(0.12, 3.032, 0.56, 0.011, 0.109, cream)
     }
   }
-  for (let i = 0; i < 5; i++) pair(80.6 + 3.61 * i, -60.18, 0, i !== 0 && i !== 4)
+  for (let i = 0; i < 5; i++) pair(80.6 + 3.61 * i, -59.38, 0, i !== 0 && i !== 4)
   for (let i = 0; i < 4; i++) pair(101.79, -55.13 + i * 3.34, -PI / 2, i !== 3)
   for (let i = 0; i < 3; i++) pair(74.23, -53.89 + i * 3.25, PI / 2, i !== 2)
   pair(79.1, -41.1, PI - 0.48)
-  pair(90.76, -39.82, PI)
+  pair(90.76, -40.62, PI)
   pair(94.4, -40.9, PI + 0.29)
   for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) shade(f.sub(62.82 + j * 4.58, -56.23 + i * 4.92))
 }
 function rails(f) {
   // Separate the shallow steps at the west end from the main basin.
-  const end = 6.95 * Math.sqrt(1 - (6.23 / 10.1) ** 2)
-  f.beam([81.77, 2.302, -50 - end], [81.77, 2.302, -50 + end], 0.021, cream)
+  const end = ropeHalf
+  f.beam([ropeX, 2.302, -end], [ropeX, 2.302, end], 0.021, cream)
   for (let i = -21; i <= 21; i++)
-    f.solid('ball', 81.77, 2.31, -50 + (i * end) / 22, 0.104, 0.11, 0.164, i % 2 ? 0xf3f4ef : 0x2065a3)
+    f.solid('ball', ropeX, 2.31, (i * end) / 22, 0.104, 0.11, 0.164, i % 2 ? 0xf3f4ef : 0x2065a3)
   for (const a of [-0.63, 2.97, -1.91]) {
-    const [u, v] = rim(a)
-    const g = f.sub(u, v, Math.atan2(-cos(a) * 6.95, -sin(a) * 10.1))
+    const g = f.sub(major * cos(a), minor * sin(a), Math.atan2(-cos(a) * minor, -sin(a) * major))
     for (const side of [-1, 1]) {
       const x = side * 0.31
       g.solid(disc, x, 2.35, -0.35, 0.148, 0.04, 0.148, steel)
@@ -374,7 +374,7 @@ export function landmarks(work, map) {
     f.block(x, z, 0.21)
   }
   furniture(f)
-  rails(f)
+  rails(work.frame(...centre, bearing))
   plantBeds(f, map)
   bar(strip(61.87, -49, PI / 2))
   const desk = strip(105.3, -38.2, true)
