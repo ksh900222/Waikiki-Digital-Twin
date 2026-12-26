@@ -2,7 +2,24 @@
 <html lang="ko">
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
   <link rel="icon" href="data:," /><title>칼라카우아 100m · WebGL</title>
+  <link rel="stylesheet" href="/tour/touch.css" />
   <style>
+    canvas {
+      touch-action: none;
+    }
+    body.touch {
+      overscroll-behavior: none;
+      user-select: none;
+    }
+    .touch small {
+      display: none;
+    }
+    @media (max-width: 580px) {
+      body.touch {
+        --thumb-y: calc(100dvh - 190px);
+      }
+    }
+
     body {
       margin: 0;
       background: #102c36;

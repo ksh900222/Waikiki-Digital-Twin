@@ -1,3 +1,4 @@
+@import './touch.css';
 :root {
   font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   color: #fff;
@@ -351,25 +352,6 @@ a {
   font-size: 14px;
   white-space: nowrap;
 }
-#stick {
-  position: fixed;
-  pointer-events: none;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  border: 1px solid #fff8;
-  background: #102f4355;
-  translate: -50% -50%;
-}
-#stick span {
-  position: absolute;
-  left: 32px;
-  top: 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #fff9;
-}
 @media (hover: hover) {
   button:hover,
   .panel button:hover,
@@ -487,5 +469,94 @@ a {
   }
   #status {
     bottom: calc(var(--bottom) + 68px);
+  }
+}
+
+.touch #mapButton:not(.large) {
+  top: calc(max(16px, env(safe-area-inset-top)) + 58px);
+  bottom: auto;
+  width: clamp(68px, 19vw, 98px);
+  border-width: 2px;
+}
+.touch #mapButton.large {
+  z-index: 3;
+}
+.touch #status {
+  pointer-events: none;
+  bottom: calc(var(--bottom) + 72px);
+  max-width: 93vw;
+  white-space: normal;
+  text-align: center;
+}
+.touch #choices button {
+  min-height: 46px;
+}
+.touch #help {
+  bottom: calc(var(--bottom) + 73px);
+}
+.touch .panel {
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+.touch #hud .credit {
+  left: auto;
+  right: var(--gutter);
+}
+.touch #hud header {
+  left: max(var(--gutter), env(safe-area-inset-left));
+  right: max(var(--gutter), env(safe-area-inset-right));
+}
+.touch #mapButton {
+  left: max(var(--gutter), env(safe-area-inset-left));
+}
+@media (max-width: 740px) {
+  .touch .brand h1 + div {
+    display: none;
+  }
+  .touch h1 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .touch .brand svg {
+    width: 28px;
+  }
+  .touch #hud #original {
+    top: 54px;
+  }
+  .touch nav button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 355px) {
+  .touch .brand svg {
+    display: none;
+  }
+  .touch nav button {
+    font-size: 10.5px;
+  }
+  .touch .tools #time {
+    padding: 0 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 580px) {
+  .touch #mapButton:not(.large) {
+    width: 61px;
+    top: 62px;
+  }
+  .touch #help {
+    bottom: var(--bottom);
+    right: max(var(--gutter), env(safe-area-inset-right));
+  }
+  .touch nav button {
+    height: 40px;
+  }
+  .touch #hud nav {
+    max-width: calc(100vw - 134px);
+  }
+  .touch #hud nav button {
+    padding-inline: 6px;
+  }
+  .touch #hud #original {
+    top: 48px;
   }
 }

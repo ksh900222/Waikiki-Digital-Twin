@@ -1,3 +1,4 @@
+import { touchControls } from '/tour/touch.js'
 import * as T from './three.module.min.js'
 const ui = (id) => document.getElementById(id)
 async function get(file, method = 'arrayBuffer') {
@@ -197,12 +198,28 @@ async function main() {
   }
   window.onkeyup = (e) => keys.delete(e.code)
   window.onblur = () => keys.clear()
+  let forward = 0,
+    strafe = 0
+  touchControls(canvas, {
+    start: () => tour(false),
+    air: () => false,
+    fov: () => cam.fov,
+    move(x, y) {
+      strafe = x
+      forward = y
+    },
+    look(dx, dy) {
+      yaw += T.MathUtils.radToDeg(dx)
+      pitch = T.MathUtils.clamp(pitch - T.MathUtils.radToDeg(dy), -83, 83)
+    },
+  })
   canvas.onpointerdown = (e) => {
+    if (e.pointerType === 'touch') return
     tour(false)
     canvas.setPointerCapture(e.pointerId)
   }
   canvas.onpointermove = (e) => {
-    if (canvas.hasPointerCapture(e.pointerId)) {
+    if (e.pointerType !== 'touch' && canvas.hasPointerCapture(e.pointerId)) {
       yaw += e.movementX * 0.16
       pitch = T.MathUtils.clamp(pitch - e.movementY * 0.16, -83, 83)
     }
@@ -229,8 +246,8 @@ async function main() {
     } else {
       yaw += 80 * dt * (pressed('ArrowRight') - pressed('ArrowLeft'))
       pitch = T.MathUtils.clamp(pitch + 65 * dt * (pressed('ArrowUp') - pressed('ArrowDown')), -82, 82)
-      const f = pressed('KeyW') - pressed('KeyS'),
-        s = pressed('KeyD') - pressed('KeyA')
+      const f = forward + pressed('KeyW') - pressed('KeyS'),
+        s = strafe + pressed('KeyD') - pressed('KeyA')
       const r = T.MathUtils.degToRad(yaw),
         n = Math.max(1, Math.ceil((dt * 1.72 * speed) / 0.08)),
         v = (dt * 1.72 * speed) / n / Math.max(1, Math.hypot(f, s)),

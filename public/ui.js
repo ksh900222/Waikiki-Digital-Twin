@@ -1,3 +1,4 @@
+import { touchControls } from './touch.js'
 import { places } from './navigation.js'
 import { toWorld, clamp } from './map.js'
 export const $ = (id) => document.getElementById(id)
@@ -140,57 +141,38 @@ export function bind(nav, resize, query) {
     if (!e.metaKey && !e.ctrlKey) s.keys.add(e.code)
   })
   window.addEventListener('keyup', (e) => s.keys.delete(e.code))
-  const touches = new Map()
-  let stick = null
-  function release(id) {
-    touches.delete(id)
-    if (stick === id) {
-      stick = null
-      s.joy = [0, 0]
-      $('stick').hidden = true
-    }
+  window.addEventListener('blur', () => s.keys.clear())
+  function look(dx, dy) {
+    nav.stop()
+    s.yaw += dx
+    s.pitch = clamp(s.pitch - dy, -1.55, 1.47)
   }
-  window.addEventListener('blur', () => {
-    s.keys.clear()
-    for (const id of touches.keys()) release(id)
+  touchControls(world, {
+    start() {
+      close()
+      $('hud').hidden = false
+      nav.stop()
+    },
+    move(x, y) {
+      s.joy = [x, y]
+    },
+    look,
+    air: () => s.air,
+    elevate: nav.elevate,
+    fov: () => +$('fov').value,
   })
+  let mouse
   world.onpointerdown = (e) => {
+    if (e.pointerType === 'touch') return
     close()
     world.setPointerCapture(e.pointerId)
-    if ($('hud').hidden && e.pointerType === 'touch') $('hud').hidden = false
-    const x = e.clientX,
-      y = e.clientY
-    touches.set(e.pointerId, { x, y })
-    if (e.pointerType === 'touch' && x < innerWidth * 0.4 && touches.size === 1) {
-      stick = e.pointerId
-      Object.assign($('stick').style, { left: x + 'px', top: y + 'px' })
-      $('stick').firstChild.style.transform = ''
-      $('stick').hidden = false
-    }
+    mouse = [e.clientX, e.clientY]
   }
   world.onpointermove = (e) => {
-    const p = touches.get(e.pointerId)
-    if (!p) return
-    const dx = e.clientX - p.x,
-      dy = e.clientY - p.y
-    if (stick === e.pointerId) {
-      const r = Math.max(37, Math.hypot(dx, dy))
-      s.joy = [dx / r, -dy / r]
-      $('stick').firstChild.style.transform = 'translate(' + (dx / r) * 35 + 'px,' + (dy / r) * 35 + 'px)'
-      return
-    }
-    nav.stop()
-    if (touches.size === 2 && stick === null && s.air) {
-      const b = [...touches.values()].find((v) => v !== p)
-      nav.elevate((Math.hypot(p.x - b.x, p.y - b.y) - Math.hypot(e.clientX - b.x, e.clientY - b.y)) * 0.51)
-    } else {
-      s.yaw += dx * 0.004
-      s.pitch = clamp(s.pitch - dy * 0.004, -1.55, 1.47)
-    }
-    p.x = e.clientX
-    p.y = e.clientY
+    if (e.pointerType === 'touch' || !mouse || !world.hasPointerCapture(e.pointerId)) return
+    look((e.clientX - mouse[0]) * 0.004, (e.clientY - mouse[1]) * 0.004)
+    mouse = [e.clientX, e.clientY]
   }
-  world.onlostpointercapture = (e) => release(e.pointerId)
   world.onwheel = (e) => {
     if (s.air) nav.elevate(e.deltaY * 0.12)
     else {

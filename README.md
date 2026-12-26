@@ -8,6 +8,8 @@
 
 [카이 프레시에서 수영장까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=passage&time=13:20&auto=1&quality=high) · [정원 입구](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=tiki&time=13:20) · [차량 진입로](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=arrival&time=13:20) · [수영장에서 쿠히오 해변까지](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=to-sea&time=13:20&auto=1) · [파도와 모래](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=13:20)
 
+휴대폰에서는 왼쪽 이동 패드나 화면 왼쪽을 누른 채 원하는 방향으로 미세요. 멀리 밀수록 빨라지고 손을 떼면 멈춥니다. 오른쪽을 드래그해 시선을 돌리면서 동시에 움직일 수 있습니다. 항공뷰에서는 화면 중앙에서 두 손가락을 모으면 올라가고 벌리면 내려갑니다.
+
 하단의 **속도** 버튼이나 **R** 키로 이동 속도를 1배, 2배, 4배, 8배 순으로 바꿉니다. Shift를 누르는 동안 최대 8배까지 가속합니다. 속도 조절은 직접 걷기, 수영, 비행과 자동 투어에 적용됩니다. 수영장부터 약 218m를 걷는 코스는 시뮬레이터용으로 설정한 경로입니다.
 
 [호텔과 상가의 위성 영상](https://earth.google.com/web/@21.2772167,-157.8259785,0a,236d,35y,0h,0t,0r), [호텔 입구와 수영장 보행 영상](https://www.youtube.com/watch?v=DPV5Tx5hfbw&t=17s), [현관 사진](https://milestomemories.com/review-sheraton-princess-kaiulani/), [모아나 앞 해변 영상](https://www.youtube.com/watch?v=DPV5Tx5hfbw&t=986s)을 대조했습니다. 촬영 시점은 서로 다릅니다. 목각상과 난간, 상점 진열, 서핑보드 보관 위치, 객실 마감은 장면에 맞춰 재구성했습니다. 바다는 해안선으로부터의 거리에 따라 물결, 포말, 모래와 빛의 산란을 표현하며 실제 조석 자료를 사용하지 않습니다. 선체, 보드, 바위, 목각상은 Blender에서 `tools/island_furniture.py`로 생성합니다.
