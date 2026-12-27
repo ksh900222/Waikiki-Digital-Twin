@@ -1,3 +1,4 @@
+import { walkViews } from './beachWalkDining.js'
 import { targetViews } from './targetCafe.js'
 import { breakfastViews } from './kuhioBreakfast.js'
 import { greek, greekViews } from './paradise.js'
@@ -11,6 +12,7 @@ import { cookieViews } from './cookies.js'
 // regular entrance for visitors who do not choose an interior viewpoint.
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
+  ...walkViews,
   ...targetViews,
   ...breakfastViews,
   [greek]: greekViews,

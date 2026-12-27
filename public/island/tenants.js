@@ -12,6 +12,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  Taormina: ['dining', 10.65, 0x88431d, 0x856651, 'back'],
+  'Yard House': ['bar', 13.24, 0x37241e, 0x604536, 'right'],
   Starbucks: ['coffee', 9.16, 0x006f50, 0xcccbc3, 'back'],
   Target: ['market', 9.16, 0xba0e1a, 0xcccbc3, 'back'],
   [grind]: ['coffee', 5.26, 0x453630, 0xd6d1c1, 'back'],
@@ -238,6 +240,8 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Taormina' ? 10.56 :
+    title === 'Yard House' ? 13.58 :
     title === 'Starbucks' ? 10.24 :
     title === 'Target' ? 8.38 :
     title === grind ? 4.29 :

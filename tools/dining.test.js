@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  Taormina: 8.84,
+  'Yard House': 9.3,
   Target: 5.02,
   Starbucks: 6.9,
   'Ride and Grind': 3.44,
@@ -460,4 +462,20 @@ test('IMP ground floor has two glazed zones with flanking windows and accessible
     assert.ok(panes.every(([x, y, , dx, dy]) => Math.abs(x) + dx / 2 <= w / 2 && 1.555 + y - dy / 2 < 0.08))
     assert.equal(panes.filter(([x]) => Math.abs(x) < 1).length, 2)
   }
+})
+
+test('Beach Walk dining terraces reflect the sidelights but leave the central walk-in aperture open', async () => {
+  const { walkFront, walkPlans } = await import('../public/island/beachWalkDining.js')
+  const face = new Proxy({
+    room(x, y, z, w, h, name, tile, panes) {
+      assert.equal(w, widths[name])
+      assert.equal(panes.length, 3)
+      assert.equal(panes.filter(([, , , , dy]) => dy > 2).length, 2)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2)
+        assert.ok(Math.abs(u) - dx / 2 > 2.7 || h / 2 + v - dy / 2 > 2.45)
+      }
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  for (const name of Object.keys(walkPlans)) walkFront(face, name)
 })

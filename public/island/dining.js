@@ -1,3 +1,4 @@
+import { walkPlans } from './beachWalkDining.js'
 import { targetRoom } from './targetCafe.js'
 import { brunch, grind, brunchRoom, grindRoom } from './kuhioBreakfast.js'
 import { greek, yogurt } from './paradise.js'
@@ -32,6 +33,8 @@ const oak = 0xd0a468,
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
+  Taormina: [0xe9d8be, 0xfff4d1, 0xb19776, 0.37, 1],
+  'Yard House': [0x694937, 0x332d2c, 0x49392f, 0.18, 0],
   Starbucks: [0xf4efea, 0xfffefa, 0xddd9cb, 0.16, 1],
   Target: [0xf4efea, 0xfffefa, 0xddd9cb, 0.16, 1],
   [grind]: [0xf9f7f0, 0xfbfaf6, 0xddd9cc, 0.16, 0],
@@ -129,7 +132,7 @@ function furniture(room, parts) {
     g.foot(0.896, 0.883)
     g.put('tube', 0, 0.38, 0, 0.099, 0.759, 0.099, black)
     g.put('tube', 0, 0.039, 0, 0.502, 0.057, 0.502, black)
-    if (name === 'The Capital Grille') {
+    if (name === 'The Capital Grille' || name === 'Taormina') {
       g.put(round ? 'tube' : 'box', 0, 0.571, 0, 0.949, 0.412, 0.919, ivory)
       for (const side of sides) {
         g.put('glass', side * 0.279, 0.921, 0.154, 0.071, 0.142, 0.071, white)
@@ -396,6 +399,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  ...walkPlans,
   Target: targetRoom,
   Starbucks: targetRoom,
   [grind]: grindRoom,
@@ -871,7 +875,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (!Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 
