@@ -68,7 +68,8 @@ function level(room, assets, up) {
     put(part, mid, y, -start / 2, width, slab / 2, start, tone)
     put(part, mid, y, (B - end) / 2, width, slab / 2, d - end, tone)
   }
-  deck(-slab / 4, up && !fendi ? 'fabric' : 'floor', up && !fendi ? 0xe00069 : floor)
+  const pinkCarpet = up && name === 'BALENCIAGA'
+  deck(-slab / 4, pinkCarpet ? 'fabric' : 'floor', pinkCarpet ? 0xe00069 : floor)
   deck(h + slab / 4, 'box', ceiling)
   for (const s of S) put('lining', s * (W + 0.035), h / 2, B / 2, 0.07, h + slab, d, wall)
   put('lining', 0, h / 2, B - 0.035, w, h + slab, 0.07, wall)

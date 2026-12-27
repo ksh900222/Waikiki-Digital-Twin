@@ -7,7 +7,7 @@ import { projection } from '../public/island/showrooms.js'
 test('cropped reflection meets the actual pane for offset entrances and oblique visitors', () => {
   const cam = new PerspectiveCamera()
   for (const entry of [0, 0.87, 7.83])
-    for (const setback of [0.024, 0.101, 0.56]) {
+    for (const setback of [0.024, 0.101, 0.56, 2.453]) {
       const room = { w: 8, spec: { entry, depth: 11 }, panels: panes(setback, 8, 3) }
       for (const eye of [new Vector3(entry, 1.57, -0.37), new Vector3(entry - 1.29, 1.57, -4.16)]) {
         const left = 0.87,

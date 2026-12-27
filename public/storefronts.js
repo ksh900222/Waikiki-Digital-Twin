@@ -120,6 +120,7 @@ export function workshop(scene, map, kit, assets, profile) {
     const lamp = (u, y, v, r) => map.lighting.lamp(...pos(u, y, v), r)
     const plant = (...args) => assets.plant({ solid }, ...args)
     return {
+      projected: Boolean(profile.showrooms),
       room,
       pane,
       plant,
