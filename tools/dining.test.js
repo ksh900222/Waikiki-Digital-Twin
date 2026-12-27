@@ -85,7 +85,7 @@ const widths = {
   'Kaiwa teppan & sushi': 8.2,
   'Tim Ho Wan': 7.640000000000001,
   'Spada Bar & Restaurant': 7.32,
-  'Aloha Greek': 9.94,
+  'Aloha Greek': 2.26,
   Shingen: 9.1,
   'Tempura Kiki': 9.1,
   'Izakaya 855-ALOHA': 8.33,

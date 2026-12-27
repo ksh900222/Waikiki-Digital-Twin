@@ -1,3 +1,4 @@
+import { wash, washViews, laundry } from './paradise.js'
 import { suzies, suziesViews, furnish151 } from './kaiulani151.js'
 import { laneViews, laneFinishes, lanePlans } from './kaiulani159.js'
 import { deli, deliViews, furnishDeli } from './delicatessen.js'
@@ -7,6 +8,7 @@ import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  [wash]: washViews,
   [suzies]: suziesViews,
   ...resortViews,
   ...marketViews,
@@ -22,6 +24,7 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  [wash]: [0xf6f3ee, 0xfdfcf6, 0xbdbab0, 0.22, -1],
   [suzies]: [0xede5df, 0xe7e4df, 0xe1cebc, 0.19, -1],
   ...resortFinishes,
   ...marketFinishes,
@@ -48,6 +51,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === wash) return laundry(f)
   if (name === suzies) return furnish151(f)
   if (Object.hasOwn(lanePlans, name)) return lanePlans[name](f)
   if (name === deli) return furnishDeli(f)

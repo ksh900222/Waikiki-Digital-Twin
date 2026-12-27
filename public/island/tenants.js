@@ -1,3 +1,4 @@
+import { greek, wash } from './paradise.js'
 import { suzies } from './kaiulani151.js'
 import { ocean, oceanSite } from './blueOcean.js'
 import { sunGrill } from './sunGrill.js'
@@ -75,7 +76,8 @@ const bays = {
   'Maguro Spot': ['grill', 7.11, 0x28495e, 0x948e81, 'front'],
   'Double Fat Ice Cream': ['gelato', 7.47, 0x307479, 0x948771, 'front'],
   'La Cucaracha Waikiki': ['dining', 10.96, 0xab4232, 0x87563c, 'back'],
-  'Aloha Greek': ['dining', 9.65, 0xf0c434, 0xc4c2bc, 'right'],
+  [wash]: ['laundry', 7.5, 0x22598c, 0xc5bfad, 'pair'],
+  [greek]: ['dining', 7.5, 0xf0c434, 0xc4c2bc, 'right'],
   Shingen: ['sushi', 8.4, 0x8c4626, 0x826445, 'pair'],
   'Tempura Kiki': ['sushi', 9.75, 0xb88846, 0x898279, 'back'],
   'Izakaya 855-ALOHA': ['sushi', 8.4, 0x4a3023, 0x96683c, 'island'],
@@ -229,6 +231,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === greek || title === wash ? 4.32 :
     title === suzies ? 19.2 :
     Object.hasOwn(lunchSites, title) ? lunchSites[title].width :
     title === beachGrill ? grillWidth :

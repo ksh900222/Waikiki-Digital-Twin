@@ -1,3 +1,4 @@
+import { greek, wash } from './paradise.js'
 import { suzies } from './kaiulani151.js'
 import { ocean } from './blueOcean.js'
 import { sunGrill } from './sunGrill.js'
@@ -17,6 +18,8 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [greek]: '카이울라니 150 · 1층',
+  [wash]: '카이울라니 150 · 2018년 복원',
   [suzies]: '카이울라니 151 · 1층',
   [ocean]: '쿠히오 2449 · 조리실 시점',
   [sunGrill]: '릴리우오칼라니 140 · 푸드트럭',
@@ -123,7 +126,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -144,7 +147,7 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
-      if (name === suzies) {
+      if (name === greek || name === wash || name === suzies) {
         const p = point.clone().addScaledVector(n, 4.179)
         if (!map.blocked(p.x, p.z)) return p
       }
@@ -256,6 +259,7 @@ export function retailControls(rooms) {
       '위치 이동에서 매장을 고르거나 유리 앞에서 들어가기를 누르세요. 내부에서는 조이스틱이나 WASD로 이동합니다. 뒤돌기로 거리를 바라보고 유리 반사를 켜고 끄며 비교해 보세요.'
     $('controls').append(help)
     function jump(room) {
+      room.activate?.()
       nav.go('walk')
       const { point, start: p } = room
       Object.assign(s, {

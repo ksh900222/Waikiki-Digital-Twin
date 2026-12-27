@@ -127,6 +127,9 @@ export function showrooms(scene, profile, assets) {
     const n = new T.Vector3(-side.z, 0, side.x)
     const center = point.clone()
     center.y += h / 2
+    const variants = name?.variants
+    const change = name?.change
+    if (variants) name = variants[0]
     const main = name?.main ? [...rooms].find((r) => r.name === name.main) : null
     if (main) name = main.name
     const spec = main?.spec || fit(name, tile, w, point.x * 27 + point.z * 19)
@@ -143,12 +146,26 @@ export function showrooms(scene, profile, assets) {
       spec,
       bounds: new T.Sphere(center, Math.hypot(w, h) * 0.5),
     }
-    rooms.add(room)
+    const entries = [room]
+    if (variants) {
+      for (const other of variants.slice(1))
+        entries.push({ ...room, name: other, spec: fit(other, tile, w), inactive: true })
+      entries.forEach((entry, i) => {
+        entry.activate = () => {
+          if (!entry.inactive) return
+          entries.forEach((r) => { r.inactive = r !== entry })
+          change(i)
+        }
+      })
+    }
+    for (const entry of entries) rooms.add(entry)
     f.box(x, y, z - 0.015, w, h, 0.024, 0x413832)
     for (const [u, v, g, width, height] of room.panels) f.pane(x + u, y + v, z + g, width, height)
     return () => {
-      rooms.delete(room)
-      if (active.has(room)) cleanup(room, active.get(room))
+      for (const entry of entries) {
+        rooms.delete(entry)
+        if (active.has(entry)) cleanup(entry, active.get(entry))
+      }
     }
   }
   function build(room) {
@@ -231,6 +248,7 @@ export function showrooms(scene, profile, assets) {
     let nearest = null,
       score = Infinity
     for (const room of rooms) {
+      if (room.inactive) continue
       const { bounds, n, side, point, w, h } = room
       if (bounds.center.distanceToSquared(eye) > (phone ? 38 : 58) ** 2 || !frustum.intersectsSphere(bounds))
         continue

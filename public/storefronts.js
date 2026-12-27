@@ -27,8 +27,8 @@ export function workshop(scene, map, kit, assets, profile) {
     const key = typeof text === 'function' ? text : [text, bg, fg, font].join('/')
     if (labels.has(key)) return labels.get(key)
     const i = labels.size
-    // Pack the detailed district into 75 rows without growing the phone texture.
-    const h = assets.signColumns ? 54 : 60,
+    // Pack the detailed district into 78 rows without growing the phone texture.
+    const h = assets.signColumns ? 52 : 60,
       w = 340,
       left = (i % columns) * w,
       top = Math.floor(i / columns) * h
@@ -69,6 +69,7 @@ export function workshop(scene, map, kit, assets, profile) {
       batch.point(...points[k], 0xffffff, u + a * w, v + b * h)
     batch.idx.push(i, i + 1, i + 2, i, i + 2, i + 3)
   }
+  let signUV
   function frame(x, z, a) {
     const pos = (u, y, v) => [x + u * cos(a) + v * sin(a), y, z - u * sin(a) + v * cos(a)]
     const at = (u, v) => {
@@ -101,6 +102,17 @@ export function workshop(scene, map, kit, assets, profile) {
     ) {
       const [s, t, du, dv] = label(text, bg, fg, font)
       panel(signs, rect(u, y, v, w, h), [s + start * du, t, du * (end - start), dv])
+    }
+    // A shared opening can switch tenants without rebuilding the street.
+    function variantSign(u, y, v, w, h, variants) {
+      const cells = variants.map((args) => label(...args))
+      const index = signs.p.length / 3
+      panel(signs, rect(u, y, v, w, h), cells[0])
+      return (i) => {
+        const [s, t, ds, dt] = cells[i]
+        signUV.set([s, t, s + ds, t, s + ds, t + dt, s, t + dt], index * 2)
+        signUV.needsUpdate = true
+      }
     }
     function pane(u, y, v, w, h) {
       reflections.add(pos(u, y, v), a, w)
@@ -143,6 +155,7 @@ export function workshop(scene, map, kit, assets, profile) {
       beam,
       solid,
       sign,
+      variantSign,
       display,
       cladding,
       block,
@@ -213,6 +226,7 @@ export function workshop(scene, map, kit, assets, profile) {
     const glassMesh = glass.add(scene, { map: assets.shops }, false)
     glassMesh.userData.pane = true
     const signMesh = signs.add(scene, { map: texture(new T.CanvasTexture(atlas)) }, false)
+    signUV = signMesh.geometry.attributes.uv
     for (const m of [
       glassMesh,
       signMesh,

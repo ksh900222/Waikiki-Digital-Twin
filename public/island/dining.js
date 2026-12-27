@@ -1,3 +1,4 @@
+import { greek, yogurt } from './paradise.js'
 import { ocean, oceanRoom } from './blueOcean.js'
 import { sunGrill, sunCourt } from './sunGrill.js'
 import { monarch, grove, lunchPlans } from './plateLunch.js'
@@ -74,7 +75,7 @@ export const finishes = {
   'Ribs & Broth': [0x8d643c, 0xc6a887, 0x75726d, 0.58, 1],
   "Nana's Green Tea": [0x4a4945, 0xddd6ca, 0xc0b499, 0.24, 1],
   'Acai Republic': [0xfaf4e7, 0xf9f9f9, 0xe8d5aa, 0.17, 0],
-  'Aloha Greek': [0xf4c342, 0xfffaf4, 0xc4c2bc, 0.15, 1],
+  [greek]: [0xf9df76, 0xfffaf4, 0xc4c2bc, 0.15, 1],
   'Aloha Hot Dog & Banh Mi': [0xffebe0, 0xfffdfa, 0xc0a486, 0.19, 1],
   Hapas: [0xb35835, 0xbf9673, 0x9f7858, 0.78, 1],
 }
@@ -821,21 +822,7 @@ const plans = {
     planter(1.26, -4.791)
     for (const s of sides) box(0, 2.873, -3.02 + s * 1.463, 7.997, 0.043, 0.056, black)
   },
-  'Aloha Greek': ({ B, W, d, h, box, put, island, table, screen, host, frame }) => {
-    box(0, h / 2, B, 2 * W, h, 0.127, 0xfbd24e)
-    box(W - 0.073, h / 2, -d / 2, 0.135, h, d, 0xeab4b2)
-    island(W - 0.841, -4.788, -right, 7.472, 0xb2b6af, ivory)
-    for (let j = 0; j < 6; j++) {
-      const g = frame(W - 0.826, -2.032 - j * 1.083, -right)
-      g.put('metal', 0, 1.074, 0, 0.881, 0.063, 0.663, 0xbabaa9)
-      g.put('glass', 0, 1.312, 0, 0.913, 0.432, 0.653, ivory)
-      for (let k = -1; k <= 1; k++)
-        g.put('tube', k * 0.262, 1.151, 0.101, 0.243, 0.086, 0.253, [0x8e3443, 0xd5b044, 0x659555][k + 1])
-    }
-    for (const z of [-1.851, -4.404, -6.863]) table(-W + 1.683, z, ivory, black)
-    host(0.348, -7.462, 3.522)
-    screen(0.031, 1.993, B + 0.115, 2.831)
-  },
+  [greek]: yogurt,
   'Aloha Hot Dog & Banh Mi': ({ h, host, kitchen, put, box, screen }) => {
     host(0, -2.622, 5.473)
     kitchen(-0.744, -5.734, 5.118)
@@ -874,7 +861,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 
@@ -1096,7 +1083,7 @@ function trim(f) {
       for (const x of [1.13, 2.874])
         box(x * side, 2.741, name === 'Hapas' ? -4.111 : -2.51, 0.023, 0.74, 0.023, black)
   }
-  if (name === 'Aloha Greek' || name === 'Acai Republic' || name === 'Kai Poke') {
+  if (name === 'Acai Republic' || name === 'Kai Poke') {
     for (let i = 0; i < 3; i++) wallArt(-1, -1.711 - i * 1.867, 1.474, i % 2 ? teal : 0x387798)
     put('logo', 0, 2.332, B + 0.141, 2.145, 0.443, 0.029, ivory)
   }

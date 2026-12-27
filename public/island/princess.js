@@ -1,3 +1,4 @@
+import { greek, wash, paradiseFront, garage } from './paradise.js'
 import { suzies, suziesFront } from './kaiulani151.js'
 import { ocean, oceanFront } from './blueOcean.js'
 import { sunGrill, sunFront } from './sunGrill.js'
@@ -359,6 +360,8 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === wash) return paradiseFront(f)
+        if (args[1] === greek) return garage(f, args[0])
         if (args[1] === ocean) {
           work.shop(f, args[0], '', -1, args[3])
           return oceanFront(work, parasol)

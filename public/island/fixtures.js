@@ -1,3 +1,4 @@
+import { greek, wash, paradiseLabels } from './paradise.js'
 import { sunGrill, sunSigns } from './sunGrill.js'
 import { lunchSites, plateMenu } from './plateLunch.js'
 import { coffeeMenu, coffeePlans } from './islandCoffee.js'
@@ -190,6 +191,7 @@ export function components(room, assets, dining) {
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (Object.hasOwn(lunchSites, name)) plateMenu(ctx, name)
+  if (name === greek || name === wash) paradiseLabels(ctx, name)
   if (name === sunGrill) sunSigns(ctx)
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)

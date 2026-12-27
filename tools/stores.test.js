@@ -11,6 +11,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'iDo Laundry': 2.26,
   Suzies: 2.24,
   'Alo Cafe': 3.74,
   'Hoku Wireless': 5.48,
@@ -272,4 +273,22 @@ test('151 Kaʻiulani reserves the north frontage, with two clear doors inset beh
   assert.ok(glass.every(([u, v, , dx, dy]) => Math.abs(u) + dx / 2 < w / 2 && v + dy / 2 < h / 2))
   assert.ok(Math.abs(y - h / 2 - 2.235) < 1e-5)
   assert.equal(panes.filter(([,y]) => y === 3.716).length,12)
+})
+
+test('Paradise Hotel uses one entrance with a selectable historical interior and matching facade', async () => {
+  const { paradiseFront, greek, wash } = await import('../public/island/paradise.js')
+  const switched = []
+  const mock = new Proxy({
+    variantSign: () => (i) => switched.push(i),
+    sub: () => mock,
+    room(x, y, z, width, height, tenant, tile, panes) {
+      assert.deepEqual(tenant.variants, [greek, wash])
+      assert.equal(width, widths[wash])
+      assert.ok(panes.every(([u, , , w]) => u + w / 2 < 0.145))
+      tenant.change(1)
+      tenant.change(0)
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  paradiseFront(mock)
+  assert.deepEqual(switched, [1, 1, 1, 0, 0, 0])
 })
