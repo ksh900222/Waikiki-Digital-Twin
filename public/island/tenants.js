@@ -25,7 +25,7 @@ const bays = {
   TUDOR: ['watch', 8.4, 0x891923, 0x8a7362, 'left'],
   FENDI: ['bag', 9.4, 0xb79a66, 0xeee0cb, 'island'],
   MONCLER: ['dress', 10.4, 0x2c2b2b, 0xa89081, 'pair'],
-  KITH: ['shoe', 10.7, 0x505050, 0xd3c9b4, 'island'],
+  KITH: ['shoe', 10.7, 0x505050, 0xfffaf0, 'island'],
   'Rip Curl': ['surf', 9, 0x2b4e59, 0xac875e, 'right'],
   'ABC STORES': ['market', 10.7, 0x244d7b, 0xe5dfcd, 'pair'],
   "Hy's Steakhouse": ['steak', 20.76, 0x56251d, 0x774033, 'right'],
@@ -147,7 +147,7 @@ export function fit(title, tile, w, seed = 0) {
           ? 9.68
           : title === 'JUST FUN SOCKS'
             ? 5.1
-            : w
+            : title === 'KITH' ? 12.6 : w
   const entry = type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,

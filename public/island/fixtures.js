@@ -134,7 +134,7 @@ export function components(room, assets) {
     labels: { value: atlas },
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     dims: { value: new T.Vector3(w, h, d) },
-    tile: { value: pale ? 1 : 0 },
+    tile: { value: name === 'KITH' ? 2 : pale ? 1 : 0 },
     warmth: { value: dark ? 1 : pale ? 0.22 : 0.65 },
   }
   function lighting() {
@@ -182,7 +182,10 @@ export function components(room, assets) {
         float grout=smoothstep(.0,.024,min(min(planks.x,1.-planks.x),min(planks.y,1.-planks.y)*8.));
         vec3 grain=texture2D(albedo,vec2(p.z*.18+offset,p.x*.38)).rgb;
         vec3 marble=texture2D(stone,st*.25).rgb;
-        a*=mix((vec3(.48)+grain*1.32)*(.88+.24*offset)*(.68+.32*grout), (.58+marble)*(.76+.24*min(line.x,line.y)),tile);
+        if(tile>1.5) {
+          float radius=length(vec2(max(abs(p.x)-2.06,0.),p.z+5.7));
+          a*=mix(vec3(.95,.66,.46), vec3(.84+.10*offset)*(.62+.38*grout),smoothstep(2.21,2.23,radius));
+        } else a*=mix((vec3(.48)+grain*1.32)*(.88+.24*offset)*(.68+.32*grout), (.58+marble)*(.76+.24*min(line.x,line.y)),tile);
         vec2 uv=vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5);
         a*=.19+.81*texture2D(labels,clamp(uv,vec2(.003),vec2(.997,.493))).r;
         gloss=.19;

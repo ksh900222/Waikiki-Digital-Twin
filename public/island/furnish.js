@@ -263,7 +263,51 @@ export function furnish(room, assets) {
     }
   }
   const counterZ = -d + 1.57
-  if (corner) {
+  if (name === 'KITH') {
+    // Honolulu gallery: two open-ended curved vitrines around a stone spine.
+    // Segment frames keep the shelf, planting bed and collision mask aligned.
+    const mid = -5.7, stone = 0xd8c6ae, seatColor = 0x608880
+    frame(0, mid).foot(1.18, 5.38)
+    box(0, h / 2, mid, 0.48, h, 4.41, stone)
+    box(0, 0.235, mid, 1.18, 0.47, 4.21, seatColor)
+    put('board', 0, h - 0.032, mid, 4.12, 0.064, 4.43, 0xcf966b)
+    for (const s of sides) {
+      put('tube', 0, 0.235, mid + s * 2.105, 1.18, 0.47, 1.18, seatColor)
+      put('tube', 0, h / 2, mid + s * 2.205, 0.48, h, 0.48, stone)
+      put('tube', s * 2.06, h - 0.032, mid, 4.43, 0.064, 4.43, 0xcf966b)
+      box(s * 2.07, h - 0.081, mid, 0.078, 0.037, 3.5, ink)
+      for (let j = 0; j < 14; j++) {
+        const a = s * Math.PI * (j + 0.5) / 14
+        const g = frame(s * 2.06 + Math.sin(a) * 2.22, mid + Math.cos(a) * 2.22, a)
+        g.foot(0.51, 0.53)
+        g.put('metal', 0, 0.142, 0, 0.56, 0.284, 0.52, 0xbfb29a)
+        g.box(0, 0.284, 0, 0.55, 0.018, 0.455, 0x493826)
+        for (let i = -2; i <= 2; i++)
+          g.put('oval', i * 0.079, 0.51 - 0.04 * Math.abs(i), 0.084 * Math.sin(i + j), 0.125, 0.57, 0.113,
+            [0x2e602a, 0x65912c, 0x224e25][(j + i + 2) % 3], -i * 0.43)
+        g.put('glass', 0, h / 2 + 0.145, 0, 0.50, h - 0.29, 0.01, white)
+        if (j % 3 === 0) g.box(0, h / 2, 0, 0.012, h, 0.016, ink)
+        g.box(0, h - 0.081, -0.47, 0.40, 0.037, 0.078, ink)
+        g.put('spot', 0, h - 0.105, -0.47, 0.061, 0.026, 0.061, white)
+        for (let i = 0; i < 4; i++) {
+          const y = 0.86 + i * 0.37
+          const tone = [white, ink, 0xb9a38a, 0x456376, 0xa45d49][(j + 3 * i) % 5]
+          g.put('glass', 0, y, 0, 0.54, 0.022, 0.34, white)
+          g.box(0, y, 0.17, 0.54, 0.013, 0.011, 0x7cb7ad)
+          g.put('oval', 0, y + 0.037, 0, 0.321, 0.059, 0.15, white)
+          g.put('oval', 0, y + 0.076, 0, 0.31, 0.092, 0.144, tone)
+          g.put('oval', -0.081, y + 0.12, 0, 0.144, 0.094, 0.139, tone)
+        }
+      }
+      const edge = s * (W - 0.43)
+      put('board', s * (W - 0.09), h / 2, mid, 0.174, h, 9.8, 0xbe8d61)
+      for (const z of [-3.25, -7.96]) {
+        rail(frame(edge, z, s * Math.PI / 2), 4.22)
+        put('light', edge, 2.066, z, 0.37, 0.024, 4.22, bright)
+      }
+      rack(frame(s * 3.2, back + 0.36), 3.35, 5, 'shoe')
+    }
+  } else if (corner) {
     // Warm perimeter, fluorescent coolers on the left and black track lights.
     // The back room narrows behind the pool-side treatment suite (unit 23).
     const g = frame(17.16, -11.95, Math.atan2(23, 6))
