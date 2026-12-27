@@ -3,6 +3,11 @@ import { cookieViews } from './cookies.js'
 // regular entrance for visitors who do not choose an interior viewpoint.
 export const diningViews = {
   ...cookieViews,
+  'Kai Fresh': {
+    entry: ['주문 창구', 0, -0.34, 0, -0.135],
+    till: ['계산대와 메뉴', -1.39, -0.57, -0.312, -0.111],
+    glass: ['과일과 투명 가림판', 0.94, -0.65, 0.186, -0.26],
+  },
   'Musubi Cafe Iyasume Monarch': {
     entry: ['모나크 · 팬과 기념품', 0.347, -0.682, -0.17, -0.07],
     case: ['도시락과 벽면 메뉴', -0.568, -3.684, -1.271, -0.276],

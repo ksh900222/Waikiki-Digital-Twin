@@ -7,8 +7,11 @@ import { chronoViews } from '../public/island/chronoViews.js'
 import { gemsViews } from '../public/island/gemsViews.js'
 import { fit } from '../public/island/tenants.js'
 
+import { boutiqueViews } from '../public/island/boutiques.js'
+
 // Actual shop openings along the walkable route.
 const widths = {
+  'Tori Richard': 6.54,
   'Hawaii’s Gold & Gems': 6.72,
   TUDOR: 8.985,
   '123 Body & Feet Relaxation': 3.87,
@@ -118,7 +121,7 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
           room.obstacles,
           width,
           depth,
-          wellnessViews[name] ?? chronoViews[name] ?? gemsViews[name],
+          wellnessViews[name] ?? chronoViews[name] ?? gemsViews[name] ?? boutiqueViews[name],
         ) >
           depth * 0.62,
         name,

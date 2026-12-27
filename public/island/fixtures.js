@@ -1,3 +1,4 @@
+import { freshSigns } from './kaiFresh.js'
 import * as T from '../three.module.min.js'
 import { pouch, packetLabels, giftWrap } from './packages.js'
 import { env } from '../environment.js'
@@ -134,6 +135,7 @@ export function components(room, assets, dining) {
     'Il Gelato': ['Pistachio / Vanilla', 'Espresso / Gelato', 'Latte / Mocha'],
     'Waffle and Berry': ['Classic / Banana', 'Acai / Berry', 'Coconut / Honey'],
   }[name]
+  if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
     ctx.fillStyle = '#282425'
     ctx.fillRect(0, 134, 512, 122)
@@ -228,6 +230,7 @@ export function components(room, assets, dining) {
     box,
     tube,
     oval,
+    rind: oval,
     cone,
     spot: tube,
     stock: box,
@@ -439,6 +442,13 @@ export function components(room, assets, dining) {
         a=texture2D(packagePrint,vec2((slot+.028+tex.x*.944)/6.,tex.y)).rgb;
         a*=.956+.044*cos(tex.x*68.+sin(tex.y*8.)*3.);
         gloss=.19;
+       #endif
+       #ifdef PART_rind
+        vec2 cell=tex*vec2(15.,12.);
+        cell.x+=.5*mod(floor(cell.y),2.);
+        float ridge=dot(abs(fract(cell)-.5),vec2(1.,.84));
+        a*=mix(vec3(1.,.93,.56),vec3(.23,.39,.13),smoothstep(.29,.49,ridge));
+        a*=.38+.62*smoothstep(.04,.19,ridge);
        #endif
        #ifdef PART_carton
         vec4 ink=texture2D(wrap,tex);

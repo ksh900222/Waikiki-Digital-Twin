@@ -3,6 +3,7 @@ import { cookieFronts, cookieTrim } from './cookies.js'
 // The aperture is centred on the room, the customer entrance may be offset.
 export const fronts = {
   ...cookieFronts,
+  'Tori Richard': [6.54, 0, 1.052, 'T O R I   R I C H A R D', '#183245', '#96dcff'],
   'Holoholo Café & Market': [7.92, 0, 1.367, 'HOLOHOLO', '#303231', '#f6dd42'],
   Mikawon: [2.17, 0, 0.86, 'Korean Restaurant', '#fff2d5', '#a23828'],
   'Musubi & Bento IYASUME': [3.48, 0, 0.788, 'Musubi & Bento  IYASUME', '#fff7e9', '#272329'],
@@ -22,9 +23,10 @@ export function shopFront(f, name, w, y, h, top) {
   const [span, door, half, text, bg, fg] = fronts[name]
   const market = name === 'Holoholo Café & Market',
     korean = name === 'Mikawon',
-    juice = name === 'Jamba'
+    juice = name === 'Jamba',
+    tori = name === 'Tori Richard'
   const b = y - h / 2,
-    frame = korean ? 0x713b26 : market || juice ? metal : dark
+    frame = korean ? 0x713b26 : market || juice || tori ? metal : dark
   const glass = []
   // Leave the open leaf clear in both passes. Include the transom above it.
   const height = Math.min(2.4, h - 0.14)
@@ -51,6 +53,11 @@ export function shopFront(f, name, w, y, h, top) {
   f.box(0, b + height, 0.447, span, 0.075, 0.094, frame)
   f.box(0, top - 0.389, 0.423, w, 0.811, 0.467, korean ? white : frame)
   if (Object.hasOwn(cookieFronts, name)) return cookieTrim(f, name, span, half, b, top)
+  if (tori) {
+    f.box(0, top - 0.426, 0.68, span, 0.828, 0.17, 0x183245)
+    f.sign(0, top - 0.43, 0.772, 5.684, 0.756, text, bg, fg, 'SIZE Arial')
+    return
+  }
   if (market) {
     // The atlas stores every word on a 340 × 60 strip. Sample a
     // letter-sized region for each individually painted character.

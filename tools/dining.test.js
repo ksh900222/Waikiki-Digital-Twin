@@ -9,6 +9,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Kai Fresh': 4.18,
   'Honolulu Cookie Company Beach Walk': 5.84,
   'Honolulu Cookie Company Marriott': 4.91,
   'Honolulu Cookie Company Outrigger': 5.42,
@@ -252,4 +253,13 @@ test('Cookie branches have individual footprints, two glazed exhibits and a clea
     assert.ok(bounds.every(([x, z, dx, dz]) => z + dz < -1.3 || Math.abs(x) - dx > 0.4))
   }
   assert.equal(plans.size, 3)
+})
+
+test('Kai Fresh has a full-width service counter but only the fruit display is shielded', () => {
+  const { bounds, parts, spec } = sample('Kai Fresh', widths['Kai Fresh'])
+  assert.ok(bounds.some(([x, z, half]) => x === 0 && half === spec.width / 2 && z === -2.09))
+  const shield = parts.find((p) => p.kind === 'glass' && p.dx > 2)
+  assert.ok(shield.u - shield.dx / 2 > -0.5 && shield.u + shield.dx / 2 < spec.width / 2)
+  assert.equal(parts.filter((p) => p.kind === 'rind').length, 3)
+  for (const [, , z] of Object.values(diningViews['Kai Fresh'])) assert.ok(z > -1.44)
 })

@@ -125,9 +125,10 @@ export function outrigger({ strip }, map) {
     const edge = tile === 1 ? 0x103651 : 0x543727
     b.box(0, 4, -2.06, w, 3.82, 0.14, edge)
     const cookie = b.projected && title === 'Honolulu Cookie Company'
-    if (cookie) {
+    const tailored = cookie || (b.projected && title === 'Tori Richard')
+    if (tailored) {
       b.box(0, 3.78, 0.066, w, 3.11, 0.125, edge)
-      shopFront(b, cookieStore, w - 0.16, 3.78, 3.11, 5.89)
+      shopFront(b, cookie ? cookieStore : title, w - 0.16, 3.78, 3.11, 5.89)
     } else {
       b.display(0, 3.94, -1.96, w - 0.16, 3.43, tile, title, 0)
       b.pane(0, 3.81, 0.39, w - 0.25, 3.18)
@@ -154,7 +155,7 @@ export function outrigger({ strip }, map) {
     }
     for (const s of [-1, 1]) {
       b.solid('shell', s * (w / 2 - 0.079), 6, -0.4, 0.16, 7.75, 2.03, white)
-      if (cookie) continue
+      if (tailored) continue
       for (const i of [0.041, 1.06, w * 0.331]) b.solid('brass', s * i, 3.84, 0.436, 0.061, 3.15, 0.092, edge)
       b.pole(0.152 * s, 3.59, 0.53, 0.037, 0.58, gold)
       b.solid('koa', s * w * 0.307, 2.58, -0.24, w * 0.339, 0.59, 0.98, edge)

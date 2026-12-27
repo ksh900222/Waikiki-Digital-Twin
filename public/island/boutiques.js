@@ -1,5 +1,14 @@
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
+export const boutiqueViews = {
+  'Tori Richard': {
+    entry: ['쇼윈도와 통로', 0, -0.42, 0, -0.13],
+    shirts: ['셔츠 진열대', -0.602, -4.25, -0.19, -0.151],
+    glass: ['쇼윈도 안쪽', 1.61, -2.298, 2.95, -0.239],
+    till: ['가방과 계산대', 1.89, -6.035, -0.113, -0.116],
+  },
+}
 export const boutiqueFinishes = {
+  'Tori Richard': [0xffefd9, 0xfff6e8, 0xe1c7a3, 0.37, 1],
   'Mānoa Chocolate': [0x1e573e, 0xefeee2, 0x504f4d, 0.53, 0],
   'Island Slippery': [0xc6ac88, 0xfbefe0, 0xd8c9b4, 0.53, 0],
   Kahala: [0x193f56, 0xfbeed7, 0xbd9469, 0.53, 1],
@@ -249,6 +258,79 @@ export function boutique(name, f) {
   }
   function perimeter(side) {
     for (let i = 0; i < 3; i++) rail(wall(side, -1.42 + ((B + 2.17) * (i + 0.5)) / 3, 0.421), (-B - 2.29) / 3)
+  }
+  if (name === 'Tori Richard') {
+    // Later window displays replaced the original opening-day car.
+    tracks(1.86)
+    for (const [x, z, tone, dress] of [
+      [-2.54, -0.689, 0xe9ddce, false],
+      [-1.645, -0.652, 0x2c3545, true],
+      [1.67, -0.814, 0xd25449, false],
+      [2.512, -0.648, 0x8575a7, true],
+    ]) {
+      model(x, z, tone, dress)
+      for (const side of S) {
+        put('oval', x + side * 0.113, 0.172, z + 0.053, 0.123, 0.092, 0.231, linen)
+        put('oval', x + side * 0.113, 0.293, z, 0.099, 0.234, 0.104, linen)
+        put('oval', x + side * 0.336, 0.884, z, 0.073, 0.209, 0.081, linen)
+      }
+    }
+    for (const s of S) {
+      for (let j = 0; j < 2; j++) {
+        const z = -2.516 - 2.516 * j
+        rail(wall(s, z, 0.402), 2.348)
+        for (let i = -1; i <= 1; i++) shirt(wall(s, z + i * 0.695, 0.41), 0, 2.279, 0, color(6 + j + i + s))
+      }
+      bounce(2.055 * s, 2.588, -0.84, 0.77)
+    }
+    folded(frame(-1.56, -2.74), 1.48, 0.722, 0xd2ae89)
+    folded(frame(1.552, -3.82), 1.521, 0.837, 0xcfaa81)
+    // Recessed timber shirt bar, lighted lattice dividers and bag shelves.
+    const wood = 0xb38b68
+    for (const s of S) {
+      const g = frame(s * 2.188, B + 0.354)
+      g.foot(1.93, 0.674)
+      g.put('board', 0, 1.33, -0.271, 1.93, 2.66, 0.071, 0x765342)
+      for (const j of [-1, 0, 1]) g.put('board', j * 0.941, 1.33, 0, 0.054, 2.66, 0.616, wood)
+      for (let i = 0; i < 5; i++) {
+        const y = 0.164 + i * 0.514
+        g.put('board', 0, y, 0, 1.922, 0.052, 0.616, wood)
+        for (const side of S) {
+          const x = 0.459 * side
+          if (s < 0) {
+            for (let j = 0; j < 6; j++)
+              g.put('aloha', x, y + 0.061 + j * 0.062, 0.074, 0.552, 0.061, 0.436, color(i * 2 + side + 2))
+          } else {
+            g.box(x, y + 0.168, 0.06, 0.398, 0.274, 0.196, i % 2 ? linen : 0xc8854d)
+            for (const t of S) g.put('metal', x + t * 0.087, y + 0.35, 0.122, 0.013, 0.146, 0.018, 0x7e4f31, t * 0.24)
+            g.box(x, y + 0.417, 0.122, 0.152, 0.018, 0.018, 0x7e4f31)
+          }
+        }
+      }
+      for (let j = 0; j < 10; j++) {
+        const x = s * 0.883,
+          y = 0.163 + j * 0.244
+        box(x, y, B + 0.121, 0.488, 0.235, 0.033, 0xbad4d1)
+        for (const t of S) box(x + t * 0.086, y, B + 0.148, 0.026, 0.253, 0.035, wood, t * 0.49)
+      }
+    }
+    desk(1.792, -7.667, 2.119, wood)
+    folded(frame(-0.979, -6.874), 2.133, 0.894, wood)
+    for (const [x, y, z, c] of [
+      [-1.48, 2.418, -6.867, linen],
+      [-0.964, 2.183, -6.749, linen],
+      [-0.396, 2.362, -6.931, ink],
+    ]) {
+      put('tube', x, (y + h) / 2, z, 0.015, h - y, 0.015, ink)
+      put('tube', x, y, z, 0.339, 0.465, 0.339, c)
+      for (let i = 0; i < 16; i++) {
+        const a = (i * Math.PI) / 8
+        box(x + 0.17 * Math.sin(a), y, z + 0.17 * Math.cos(a), 0.015, 0.453, 0.015, wood)
+      }
+      put('spot', x, y - 0.237, z, 0.311, 0.015, 0.311, linen)
+      bounce(x, y - 0.239, z, 0.781)
+    }
+    return
   }
   if (name === 'Sunshine Swimwear') {
     for (let i = -10; i <= 10; i++) put('board', i * 0.406, h - 0.046, B / 2, 0.357, 0.087, -B, oak)

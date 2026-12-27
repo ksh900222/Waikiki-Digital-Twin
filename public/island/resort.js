@@ -77,37 +77,23 @@ function terrace(g, blue) {
 }
 function counter(g) {
   g.solid('koa', 0, 4.07, 0.16, 9.62, 3.66, 0.31, walnut)
-  interior(g, 0, 0, 4.092, 0.35, 7.55, 2.68, 'Kai Fresh')
-  for (let j = -5; j <= 5; j++) {
-    g.solid('koa', j * 0.852, 5.364, 0.981, 0.075, 0.17, 1.7, teak)
-    if (j % 2 === 0) {
-      g.solid(tube, j * 0.852, 5.234, 1.392, 0.159, 0.09, 0.159, iron)
-      g.solid('glow', j * 0.852, 5.184, 1.392, 0.13, 0.02, 0.13, 0xffe0ad)
-      g.lamp(j * 0.852, 5.12, 1.392, 3.6)
-    }
+  // The shop is open to the arcade. The only transparent shield is
+  // the one mounted on the counter, behind the customer standing area.
+  g.room(0, 3.608, 1.75, 4.18, 2.74, 'Kai Fresh', 3, 0, [0, 2.09, 0.045, 0])
+  for (const s of [-1, 1]) {
+    g.solid('koa', s * 2.172, 3.602, 1.07, 0.168, 2.738, 1.456, walnut)
+    g.solid('shell', s * 3.493, 3.579, 0.519, 2.465, 2.694, 0.226, 0xe7dfd1)
+    for (let i = 0; i < 23; i++) g.box(s * (2.348 + i * 0.103), 3.592, 0.656, 0.042, 2.673, 0.074, 0xc3b7a3)
+    pot(g, s * 3.83, 1.125, 0.742, 3 + s)
   }
-  g.solid('koa', 0, 5.546, 1.07, 9.4, 0.213, 1.842, walnut)
-  g.solid('koa', 0, 5.32, 1.938, 9.48, 0.36, 0.19, 0x4e3426)
-  g.sign(0, 5.31, 2.05, 2.59, 0.347, 'KAI  FRESH', '#355b53', '#f3f3df', 'bold SIZE Arial')
-  g.solid('koa', 0, 2.816, 1.09, 7.89, 1.16, 1.28, walnut)
-  for (let i = -29; i <= 29; i++)
-    g.solid('koa', i * 0.132, 2.863, 1.75, 0.116, 1.02, 0.068, i % 3 ? teak : 0x754031)
-  g.solid('shell', 0, 3.42, 1.283, 8.16, 0.108, 1.378, ivory)
-  g.sign(0, 2.918, 1.804, 1.55, 0.412, 'Kai Fresh', '#f9f6eb', '#246b71', 'italic bold SIZE Georgia')
-  for (const side of [-1, 1]) {
-    g.solid('koa', side * 3.936, 4.359, 1.473, 0.237, 1.954, 0.25, teak)
-    g.solid('koa', side * 3.155, 4.477, 0.713, 1.262, 1.132, 0.058, iron)
-    for (const [i, text] of ['FRESH  JUICE', 'PINEAPPLE', 'MANGO', 'LILIKO‘I', 'COCONUT'].entries())
-      g.sign(side * 3.155, 4.855 - i * 0.19, 0.753, 1.135, 0.155, text, '#222826', i ? '#ece6db' : '#ffcb71')
-    for (let j = 0; j < 7; j++) {
-      const x = side * (1.59 + j * 0.287)
-      g.solid(tube, x, 3.567, 1.59, 0.147, 0.19, 0.147, [0xe9a737, 0xdc7c47, 0x7c4160][j % 3])
-      g.solid(tube, x, 3.667, 1.59, 0.16, 0.022, 0.16, ivory)
-      g.pole(x + 0.025, 3.732, 1.59, 0.009, 0.143, 0x29675d)
-    }
-    pot(g, 4.31 * side, 1.333, 0.86, side + 3)
-  }
-  for (let x = -3.8; x < 4; x += 0.47) g.block(x, 1.69, 0.42)
+  g.solid('koa', 0, 5.093, 1.02, 9.52, 0.284, 2.015, walnut)
+  g.solid('shell', 0, 4.945, 1.13, 9.37, 0.06, 1.75, ivory)
+  g.solid('koa', 0, 4.794, 1.729, 4.514, 0.266, 0.152, walnut)
+  for (let i = -3; i <= 3; i++) g.solid('glow', i * 1.176, 4.907, 1.891, 0.097, 0.021, 0.097, ivory)
+  for (let i = -6; i <= 6; i++) g.block(i * 0.326, 0.262, 0.3)
+  g.box(2.392, 2.764, 1.872, 0.474, 1.04, 0.475, 0x694a3a)
+  g.box(2.392, 3.064, 2.117, 0.378, 0.133, 0.023, iron)
+  g.block(2.392, 1.872, 0.28)
 }
 function jewelry(g) {
   // The Kalākaua shop is already registered. Reuse its room coordinates

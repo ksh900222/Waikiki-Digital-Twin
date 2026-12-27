@@ -1,4 +1,5 @@
 import { beach, marriott, outrigger } from './cookies.js'
+import { boutiqueViews } from './boutiques.js'
 import { fronts } from './central.js'
 import { galleryViews, clearFloor, levelAt } from './galleryLevels.js'
 import { diningViews } from './diningViews.js'
@@ -7,7 +8,7 @@ import { chronoViews } from './chronoViews.js'
 import { gemsViews } from './gemsViews.js'
 import { MathUtils } from '../three.module.min.js'
 
-const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
+const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
   [beach]: '비치워크',
