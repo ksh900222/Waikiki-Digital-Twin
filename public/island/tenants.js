@@ -1,3 +1,4 @@
+import { ocean, oceanSite } from './blueOcean.js'
 import { sunGrill } from './sunGrill.js'
 import { lunchSites, monarch, grove } from './plateLunch.js'
 import { beachGrill, grillWidth, grillDepth } from './kuhioGrill.js'
@@ -7,6 +8,7 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [ocean]: ['grill', oceanSite.depth, 0x173884, 0x827465, 'back'],
   [sunGrill]: ['grill', 7, 0xce4927, 0x63733e, 'back'],
   [monarch]: ['grill', lunchSites[monarch].depth, 0x902536, 0x514b45, 'back'],
   [grove]: ['grill', lunchSites[grove].depth, 0x8a3222, 0x5e5047, 'left'],

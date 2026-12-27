@@ -24,7 +24,7 @@ export function workshop(scene, map, kit, assets, profile) {
   const labels = new Map()
   // Cache repeated street signs.
   function label(text, bg, fg, font) {
-    const key = [text, bg, fg, font].join('/')
+    const key = typeof text === 'function' ? text : [text, bg, fg, font].join('/')
     if (labels.has(key)) return labels.get(key)
     const i = labels.size
     // Pack the detailed district into 75 rows without growing the phone texture.
@@ -42,7 +42,17 @@ export function workshop(scene, map, kit, assets, profile) {
     ctx.shadowColor = 'rgba(0,0,0,.68)'
     ctx.shadowBlur = scale * 2.5
     ctx.shadowOffsetY = scale * 2
-    ctx.fillText(text, left + w / 2, top + h * 0.545, w * 0.91)
+    if (typeof text === 'function') {
+      // Repeated illustrated signs share a single atlas cell.
+      ctx.save()
+      ctx.translate(left, top)
+      ctx.beginPath()
+      ctx.rect(0, 0, w, h)
+      ctx.clip()
+      ctx.shadowBlur = ctx.shadowOffsetY = 0
+      text(ctx, w, h)
+      ctx.restore()
+    } else ctx.fillText(text, left + w / 2, top + h * 0.545, w * 0.91)
     ctx.shadowBlur = ctx.shadowOffsetY = 0
     const rect = [(left + 2) / atlasWidth, 1 - (top + h - 2) / 4096, (w - 4) / atlasWidth, (h - 4) / 4096]
     labels.set(key, rect)

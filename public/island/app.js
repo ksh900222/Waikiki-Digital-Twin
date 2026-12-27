@@ -1,3 +1,4 @@
+import { oceanParking } from './blueOcean.js'
 import { lunchFronts } from './plateLunch.js'
 import { showrooms } from './showrooms.js'
 import { roomPlaces } from './balconies.js'
@@ -55,6 +56,17 @@ export function roads(scene, map, kit, assets) {
     roughness: 0.43,
     normalScale: new T.Vector2(0.32, 0.32),
   })
+  function park(x, y, z, angle) {
+    const model = assets.fleet[parked.length % assets.fleet.length]
+    const car = new T.Mesh(model, model.material)
+    car.name = 'Parked car'
+    car.position.set(x, y, z)
+    car.rotation.y = angle
+    car.userData.skipMirror = true
+    car.receiveShadow = true
+    scene.add(car)
+    parked.push({ car, show: persistent(car, parked.length % assets.fleet.length, 36) })
+  }
   city.roads(
     scene,
     map,
@@ -62,19 +74,13 @@ export function roads(scene, map, kit, assets) {
       ...kit,
       put(shape, x, y, z, w, h, d, col, angle, ...other) {
         if (shape.name !== 'Kenney car') return kit.put(shape, x, y, z, w, h, d, col, angle, ...other)
-        const model = assets.fleet[parked.length % assets.fleet.length]
-        const car = new T.Mesh(model, model.material)
-        car.name = 'Parked car'
-        car.position.set(x, y, z)
-        car.rotation.y = angle
-        car.userData.skipMirror = true
-        car.receiveShadow = true
-        scene.add(car)
-        parked.push({ car, show: persistent(car, parked.length % assets.fleet.length, 36) })
+        park(x, y, z, angle)
       },
     },
     assets,
   )
+  // Append these last to preserve the vehicle identities on existing streets.
+  for (const [x, z, a] of oceanParking()) park(x, 2.244, z, a)
 }
 function decorate(m, key, patch) {
   const base = m.onBeforeCompile,

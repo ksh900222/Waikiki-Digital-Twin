@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Blue Ocean Seafood & Steak': 9.6,
   "O'sun Grill": 8.78,
   'Me BBQ': 8.88,
   'Hanul BBQ': 11.53,
@@ -387,4 +388,28 @@ test('Liliuokalani food truck has an open hatch between two sliding panes facing
   assert.ok(truck.parts.some((p) => p.kind === 'metal' && p.v < -2 && p.dy > 0.4))
   assert.ok(truck.parts.some((p) => p.kind === 'menu' && p.y < 1))
   assert.equal(truck.light.length, 3)
+})
+
+test('Blue Ocean opens four partial sliders into one galley with a clear customer aisle', async () => {
+  const { oceanFront, oceanSite, oceanParking, ocean } = await import('../public/island/blueOcean.js')
+  const openings = [], blocks = []
+  const frame = (x, z, a) => new Proxy({
+    room(...args) { openings.push(args) },
+    block(u, v, radius) { blocks.push([x + u, z + v, radius]) },
+    sub(u, v) { return frame(x + u, z + v, a) },
+  }, { get: (obj, k) => obj[k] || (() => {}) })
+  oceanFront({ frame: () => frame(0, 0, 0) }, {})
+  assert.equal(openings.length, 1)
+  const [, y, , w, h, name, , panes] = openings[0]
+  assert.equal(name, ocean)
+  assert.equal(w, widths[ocean])
+  assert.ok(Math.abs(y - h / 2 - 2.235) < 1e-6)
+  assert.equal(panes.length, 4)
+  assert.ok(panes.every(([u, v, , dx, dy]) => Math.abs(u) + dx / 2 < w / 2 && v + dy / 2 < h / 2 && dx < 0.8))
+  for (let u = -9; u < 5; u += 0.1)
+    assert.ok(blocks.every(([x, z, r]) => Math.hypot(x - u, z - 1.9) > r + 0.3))
+  for (const [x, z] of oceanParking()) {
+    const depth = (x - oceanSite.x) * Math.sin(oceanSite.a) + (z - oceanSite.z) * Math.cos(oceanSite.a)
+    assert.ok(depth > 9.9 && depth < 10.6)
+  }
 })

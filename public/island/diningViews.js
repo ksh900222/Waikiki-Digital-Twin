@@ -1,3 +1,4 @@
+import { ocean, oceanViews } from './blueOcean.js'
 import { sunGrill, sunViews } from './sunGrill.js'
 import { lunchViews } from './plateLunch.js'
 import { coffeeViews } from './islandCoffee.js'
@@ -7,6 +8,7 @@ import { cookieViews } from './cookies.js'
 // regular entrance for visitors who do not choose an interior viewpoint.
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
+  [ocean]: oceanViews,
   [sunGrill]: sunViews,
   ...lunchViews,
   [beachGrill]: grillViews,
