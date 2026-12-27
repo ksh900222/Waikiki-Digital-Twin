@@ -31,7 +31,7 @@ export function terrace(f) {
     beam([x, 8.43, 0.48], [x, 6.12, 2.32], 0.028, iron)
   }
   for (const x of [-14, -8, -2, 4, 14]) {
-    if (x === 4 || x === -14) f.display(x, 3.92, 0.27, 5.65, 3.44, 3)
+    if (x === 4 || x === -14) f.display(x, 3.92, 0.27, 5.65, 3.44, 3, 'The Cheesecake Factory')
     else {
       box(x, 3.97, 0.28, 5.59, 3.43, 0.045, 0x291e1b)
       if (x === -8) {

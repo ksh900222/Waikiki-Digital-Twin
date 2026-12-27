@@ -122,7 +122,7 @@ export function outrigger({ strip }, map) {
     const b = f.sub(x, 0)
     const edge = tile === 1 ? 0x103651 : 0x543727
     b.box(0, 4, -2.06, w, 3.82, 0.14, edge)
-    b.display(0, 3.94, -1.96, w - 0.16, 3.43, tile)
+    b.display(0, 3.94, -1.96, w - 0.16, 3.43, tile, title, 0)
     b.pane(0, 3.81, 0.39, w - 0.25, 3.18)
     b.solid('shell', 0, 2.25, -0.78, w, 0.14, 2.55, stone)
     b.box(0, 5.6, -0.63, w, 0.55, 2.29, edge)

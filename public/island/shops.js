@@ -1,37 +1,12 @@
 import * as T from '../three.module.min.js'
 import { inscription } from '../finishes.js'
 
-// Illustrated interiors sit behind three-dimensional frames, counters and
-// glazing. Keep the UVs inside each photograph to avoid filtering seams.
-const atlases = await Promise.all(
-  ['interiors', 'lobbies'].map((name) => new T.TextureLoader().loadAsync('island/' + name + '.jpg')),
-)
-const rooms = atlases.flatMap((atlas, index) => {
-  atlas.colorSpace = T.SRGBColorSpace
-  atlas.anisotropy = 8
-  const borders = index ? [0, 0.256, 0.519, 0.771, 1] : [0, 0.25, 0.5, 0.75, 1]
-  return Array.from({ length: 4 }, (_, row) => {
-    const plane = new T.PlaneGeometry()
-    const uv = plane.attributes.uv
-    for (let i = 0; i < uv.count; i++)
-      uv.setY(i, T.MathUtils.lerp(1 - borders[row + 1] + 0.008, 1 - borders[row] - 0.008, uv.getY(i)))
-    plane.material = new T.MeshStandardMaterial({
-      map: atlas,
-      emissiveMap: atlas,
-      emissive: 0xffffff,
-      emissiveIntensity: 0.33,
-      roughness: 0.81,
-    })
-    return plane
-  })
-})
 const milk = 0xfdf6e6,
   oak = 0x905533,
   ink = 0x252628,
   brass = 0xb99967
-export function interior(f, index, x, y, z, w, h) {
-  f.solid(rooms[index], x, y, z, w, h, 1, 0xffffff, 0, 0, 0, 145)
-  f.pane(x, y, z + 0.26, w, h)
+export function interior(f, index, x, y, z, w, h, name = '') {
+  f.room(x, y, z + 0.045, w, h, name, [3, 1, 3, 6, 6, 6, 6, 7][index], 0.215)
 }
 export function blades(f, w, y, z, depth, col, step = 0.27) {
   const n = Math.ceil(w / step)
@@ -196,8 +171,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
-  if (back >= 0 && back < rooms.length) interior(f, back, 0, y, 0.15, w, opening)
-  else f.display(0, y, 0.155, w, opening, Math.max(0, t))
+  f.room(0, y, 0.31, w, opening, title, back >= 0 ? [3, 1, 3, 6, 6, 6, 6, 7][back] : t, 0.101)
   const frame = f.sub(door, 0.52)
   for (const side of [-1, 1]) {
     const end = side * w * 0.5

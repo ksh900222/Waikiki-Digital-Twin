@@ -41,7 +41,7 @@ function showcase(f, w, watch) {
 export function boutique(f, w, watch) {
   const trim = watch ? 0x74502a : dark
   f.box(0, 4.25, -2.16, w, 4.18, 0.16, dark)
-  f.display(0, 3.96, -2.048, w - 0.25, 3.54, watch ? 1 : 0)
+  f.display(0, 3.96, -2.048, w - 0.25, 3.54, watch ? 1 : 0, watch ? 'ROLEX' : 'BALENCIAGA', 0)
   f.pane(0, 3.89, 0.405, w - 0.32, 3.34)
   f.solid('shell', 0, 2.24, -0.91, w, 0.11, 2.89, stone)
   for (const s of [-1, 1]) {

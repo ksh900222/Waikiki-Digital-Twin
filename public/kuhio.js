@@ -54,7 +54,7 @@ export function noodleHouse(work, map) {
     [-8.24, 'SATO SEAFOOD', 3, '#173c45'],
     [8.24, 'KONO’S NORTHSHORE', 3, '#762c26'],
   ]) {
-    f.display(u, 3.45, 0.68, 8.21, 2.42, tile)
+    f.display(u, 3.45, 0.68, 8.21, 2.42, tile, title)
     sign(u, 4.248, 0.76, 3.9, 0.47, title, col, '#fff0d0')
     for (let j = -2; j <= 2; j++) box(u + 1.99 * j, 3.42, 0.768, 0.149, 2.44, 0.194, cedar)
     box(u, 2.43, 0.72, 8.15, 0.39, 0.28, cedar)

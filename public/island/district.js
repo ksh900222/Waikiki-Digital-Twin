@@ -284,7 +284,7 @@ function inland({ strip }) {
   ebi.solid('shell', -14.7, 2.133, -1.25, 16.5, 0.202, 18.93, linen)
   ebi.solid('shell', 0, 2.131, 4.11, 27, 0.195, 8.24, linen)
   ebi.solid('koa', 0, 4.01, 0.19, 6.38, 3.56, 0.16, wood)
-  interior(ebi, 2, 0, 3.728, 0.292, 5.62, 2.922)
+  interior(ebi, 2, 0, 3.728, 0.292, 5.62, 2.922, 'EbiNomi')
   for (const x of [-2.68, -1.38, 0.84, 2.677]) ebi.box(x, 3.75, 0.638, 0.088, 2.99, 0.15, graphite)
   ebi.box(0, 5.524, 0.316, 6.3, 0.631, 0.39, 0x151414)
   ebi.sign(0, 5.522, 0.53, 2.66, 0.592, 'EbiNomi', '#151414', '#daeaff', 'italic bold SIZE Arial')

@@ -95,7 +95,11 @@ export function workshop(scene, map, kit, assets, profile) {
       reflections.add(pos(u, y, v), a, w)
       clear.quad(...rect(u, y, v, w, h), 0xffffff)
     }
-    function display(u, y, v, w, h, tile) {
+    function room(u, y, v, w, h, name, tile, glass = 0.024) {
+      profile.showrooms.open({ pos, box, pane }, u, y, v, w, h, name, tile, glass)
+    }
+    function display(u, y, v, w, h, tile, name = '', gap = 0.024) {
+      if (profile.showrooms && w > 1.8 && h > 1.8) return room(u, y, v, w, h, name, tile, gap)
       reflections.add(pos(u, y, v), a, w)
       panel(glass, rect(u, y, v, w, h), [
         (tile % 2) * 0.5 + 0.004,
@@ -115,7 +119,24 @@ export function workshop(scene, map, kit, assets, profile) {
     const shade = (u, v, r, alpha) => map.lighting.shade(...at(u, v), r, alpha)
     const lamp = (u, y, v, r) => map.lighting.lamp(...pos(u, y, v), r)
     const plant = (...args) => assets.plant({ solid }, ...args)
-    return { pane, plant, at, pos, sub, box, pole, beam, solid, sign, display, cladding, block, shade, lamp }
+    return {
+      room,
+      pane,
+      plant,
+      at,
+      pos,
+      sub,
+      box,
+      pole,
+      beam,
+      solid,
+      sign,
+      display,
+      cladding,
+      block,
+      shade,
+      lamp,
+    }
   }
   const strip = (u, v, reverse = false) => frame(...avenue(u, v), angle + (reverse ? PI : 0))
   function shop(f, width, title, tile, height = 4.1, style = 0) {
@@ -128,7 +149,7 @@ export function workshop(scene, map, kit, assets, profile) {
     const cream = style === 1 ? '#ded2be' : bg
     const face = style === 1 ? '#28251f' : '#fff3d9'
     box(0, y + h / 2, 0.17, width, h, 0.32, 0x373b3c)
-    if (tile >= 0) display(0, y + (h - 0.73) / 2, 0.345, w, h - 0.73, tile)
+    if (tile >= 0) display(0, y + (h - 0.73) / 2, 0.345, w, h - 0.73, tile, title)
     else cladding(0, y + h / 2, 0.345, w, h)
     for (const side of [-1, 1]) {
       box((side * w) / 2, y + h / 2, 0.42, 0.29, h, 0.46, style === 1 ? 0xede3d2 : 0xd7c7ab)
@@ -195,9 +216,11 @@ export function workshop(scene, map, kit, assets, profile) {
       m.material.customProgramCacheKey = () => (m === showroom ? 'clear-glass' : window ? 'shops' : 'signage')
       m.material.onBeforeCompile = (s) => {
         s.uniforms.lightLevel = env.light
+        s.uniforms.solar = env.sunDir
+        s.uniforms.shopGlass = profile.showrooms?.controls.glass || { value: 1 }
         s.uniforms.clouds = { value: assets.sky }
         s.fragmentShader =
-          'uniform float lightLevel; uniform sampler2D clouds;\n' +
+          'uniform float lightLevel; uniform vec3 solar; uniform float shopGlass; uniform sampler2D clouds;\n' +
           s.fragmentShader.replace(
             '#include <opaque_fragment>',
             (window
@@ -207,7 +230,21 @@ export function workshop(scene, map, kit, assets, profile) {
           vec3 reflection=mix(vec3(.043,.072,.075),sky,smoothstep(-.08,.46,ray.y));
           // STREET REFLECTION
           float grazing=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
-          ${m === showroom ? 'outgoingLight=reflection*lightLevel;diffuseColor.a=.15+.49*grazing;' : 'outgoingLight=mix(diffuseColor.rgb*(.56-.29*lightLevel)+outgoingLight*.14,reflection,(.26+.63*grazing)*lightLevel);'}
+          ${
+            m === showroom
+              ? profile.showrooms
+                ? `
+          float cosine=clamp(abs(dot(normalize(vViewPosition),normal)),0.,1.);
+          // Schlick response for two glass-air boundaries and a grazing sun glint.
+          float fresnel=.042+.958*pow(1.-cosine,5.);
+          float reflected=2.*fresnel/(1.+fresnel);
+          float sunDisk=pow(max(0.,dot(normalize(ray),solar)),650.);
+          outgoingLight=reflection*(.8+.26*lightLevel)+vec3(1.,.84,.53)*sunDisk*lightLevel*3.4;
+          diffuseColor.a=shopGlass*min(.94,reflected+.105*lightLevel+.21*sunDisk*lightLevel);
+          `
+                : 'outgoingLight=reflection*lightLevel;diffuseColor.a=.15+.49*grazing;'
+              : 'outgoingLight=mix(diffuseColor.rgb*(.56-.29*lightLevel)+outgoingLight*.14,reflection,(.26+.63*grazing)*lightLevel);'
+          }
         `
               : `
           outgoingLight+=diffuseColor.rgb*(.79-.53*lightLevel);

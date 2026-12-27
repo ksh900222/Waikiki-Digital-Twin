@@ -21,14 +21,17 @@ function clipAtWindow(mirror, plane) {
 
 export function windows(scene, profile) {
   const panes = []
-  const active = profile.name === 'desktop'
-  const target = active ? new T.WebGLRenderTarget(1024, 704) : null
+  const mobile = profile.name !== 'desktop'
+  const active = !mobile || !!profile.showrooms
+  const target = active ? new T.WebGLRenderTarget(mobile ? 320 : 1024, mobile ? 256 : 704) : null
   const mirror = new T.PerspectiveCamera()
+  mirror.userData.shopReflection = true
   const projection = new T.Matrix4(),
     plane = new T.Vector4(0, 0, 0, 100)
   const forward = new T.Vector3(),
     offset = new T.Vector3(),
     previous = new T.Vector3()
+  const lastEye = new T.Vector3()
   let stamp = -Infinity
   function add(center, angle, width) {
     if (active)
@@ -69,14 +72,22 @@ export function windows(scene, profile) {
   function update(renderer, camera, time) {
     if (!active) return
     const eye = camera.position
-    if (eye.y > 10) {
+    if (eye.y > 10 || profile.showrooms?.controls.visit || profile.showrooms?.controls.glass.value === 0) {
       plane.set(0, 0, 0, 100)
       stamp = -Infinity
       return
     }
     camera.getWorldDirection(forward)
-    if (time - stamp < 0.044 && previous.dot(forward) > 0.98) return
+    if (time - stamp < (mobile ? 0.11 : 0.044) && previous.dot(forward) > 0.98) return
     if (renderer.shadowMap.needsUpdate) return
+    if (
+      mobile &&
+      time - stamp < 0.35 &&
+      previous.dot(forward) > 0.99999 &&
+      lastEye.distanceToSquared(eye) < 0.0001
+    )
+      return
+    lastEye.copy(eye)
     previous.copy(forward)
     stamp = time
     let best = null,
@@ -85,9 +96,9 @@ export function windows(scene, profile) {
       offset.subVectors(eye, p.point)
       const d = offset.dot(p.n),
         span = offset.length()
-      if (d < 0.09 || span > 42 || forward.dot(p.n) > 0.32) continue
+      if (d < 0.09 || span > (mobile ? 10 : 42) || forward.dot(p.n) > 0.32) continue
       const along = -forward.dot(offset)
-      if (along < -0.35 * p.width) continue
+      if ((mobile && (along < span * 0.45 || d < 0.35)) || along < -0.35 * p.width) continue
       const cost = span - 0.63 * along + 0.38 * d
       if (cost < score) {
         best = p

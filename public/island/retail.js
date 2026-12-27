@@ -1,6 +1,4 @@
-import { board } from './models.js'
 import { PI } from '../geometry.js'
-import * as T from '../three.module.min.js'
 const white = 0xfff6e9,
   wood = 0x74402b,
   metal = 0x483d35
@@ -18,82 +16,72 @@ const tenants = [
   ['crocs', 2, 10, 0x477424, 'shoes'],
   ['Hawaii’s Gold & Gems', 1, 7, 0x54322c, 'jewels'],
 ]
-const disc = new T.CylinderGeometry(0.5, 0.5, 1, 24)
 const goods = [
   0xd48949, 0x4395a6, 0xffebe5, 0x66956d, 0xf3c548, 0xc65a54, 0x6aabc0, 0x344862, 0xedd1ab, 0x866272,
 ]
-function stock(f, w, type) {
-  const width = (w - 2.56) * 0.5
-  for (const side of [-1, 1]) {
-    const g = f.sub(side * (1.11 + width * 0.5), 0.86)
-    const size = width - 0.07
-    if (type === 'surf' || type === 'dress') {
-      for (let k = -1; k <= 1; k++) {
-        const x = size * 0.302 * k
-        if (type === 'surf') {
-          g.solid(board, x, 3.63, 0, 0.508, 2.54, 0.129, goods[4 + k], -0.077, 0.063 * k)
-          g.box(x, 3.63, 0.059, 0.035, 2.28, 0.018, white, -0.077, 0.063 * k)
-        } else {
-          g.pole(x, 2.875, 0, 0.033, 1.25, metal)
-          g.solid('ball', x, 3.969, 0, 0.368, 0.83, 0.198, goods[k + 3])
-          g.solid('pole', x, 3.34, 0, 0.416, 0.74, 0.28, goods[k + 3])
-          g.solid('ball', x, 4.43, 0, 0.19, 0.245, 0.19, 0xc09672)
-        }
-      }
-      continue
-    }
-    const count = Math.max(2, Math.floor(size / 0.43))
-    g.solid('koa', 0, 2.577, 0, size, 0.627, 0.478, type === 'jewels' ? 0x693929 : 0xce9661)
-    const rows = type === 'ice' || type === 'jewels' ? 1 : 4
-    for (let j = 0; j < rows; j++) {
-      const y = 2.94 + j * 0.438
-      g.box(0, y, 0, size, 0.051, 0.48, 0xdcb47a)
-      g.solid('glow', 0, y - 0.03, 0.203, size - 0.025, 0.021, 0.034, 0xffdaa1)
-      for (let i = 0; i < count; i++) {
-        const x = ((i + 0.5) / count - 0.5) * size,
-          c = goods[(i + 3 * j + (side === 1 ? 4 : 1)) % 10]
-        if (type === 'ice') {
-          g.solid('ball', x, y + 0.135, 0, 0.373, 0.219, 0.381, [0xe89fa8, 0xfff2be, 0x754335][i % 3])
-          g.sign(x, y + 0.154, 0.216, 0.329, 0.098, ['STRAWBERRY', 'VANILLA', 'CHOCOLATE'][i % 3], '#722337')
-        } else if (type === 'jewels') {
-          g.solid('ball', x, y + 0.259, 0, 0.313, 0.467, 0.239, i % 2 ? 0x202126 : white)
-          for (let k = -4; k < 5; k++)
-            g.solid(
-              'ball',
-              x + 0.027 * k,
-              y + 0.218 + 0.009 * k * k,
-              0.117 - 0.003 * k * k,
-              0.03,
-              0.033,
-              0.026,
-              0xf6c361,
-            )
-        } else if (type === 'hats') {
-          g.solid(disc, x, y + 0.048, 0, 0.432, 0.034, 0.378, c)
-          g.solid(disc, x, y + 0.127, 0, 0.286, 0.151, 0.243, c)
-          g.solid(disc, x, y + 0.087, 0, 0.29, 0.04, 0.247, metal)
-        } else if (type === 'shoes') {
-          g.solid('ball', x, y + 0.092, 0, 0.351, 0.14, 0.178, c, 0, 0.11, 0.52)
-          g.solid('ball', x - 0.067, y + 0.15, 0.031, 0.193, 0.075, 0.13, 0x2d3638)
-        } else if (type === 'toy') {
-          g.solid('ball', x, y + 0.194, 0, 0.341, 0.304, 0.23, c)
-          for (const s of [-1, 1]) {
-            g.solid('ball', x + 0.116 * s, y + 0.314, 0, 0.091, 0.129, 0.097, c)
-            g.solid('ball', x + 0.065 * s, y + 0.223, 0.112, 0.031, 0.038, 0.021, metal)
-          }
-        } else {
-          g.box(x, y + 0.197, 0, 0.198, 0.317, 0.17, c)
-          for (let k = 0; k < 3; k++) g.box(x, y + 0.235 + k * 0.034, 0.088, 0.2, 0.014, 0.011, white)
-        }
-      }
-    }
-    if (rows === 1) g.pane(0, 3.26, 0.273, size, 0.69)
-  }
-}
 function bay(work, f, name, tile, width, color, type) {
-  work.shop(f, width, '', tile, 3.95)
-  const bg = '#' + color.toString(16).padStart(6, '0')
-  f.solid('koa', 0, 5.564, 0.652, width - 0.12, 0.754, 0.21, color)
+  const crocs = name === 'crocs'
+  const open = type === 'ice' || type === 'jewels' || type === 'surf' || type === 'socks' || type === 'hats'
+  const aperture = crocs ? width * 0.54 : width - 0.28
+  const offset = crocs ? 0.87 : 0
+  const g = f.sub(offset, 0)
+  f.box(0, 3.992, 0.153, width, 3.56, 0.31, 0x38322a)
+  g.room(0, 3.721, 0.415, aperture, 2.967, name, tile, open ? 0 : 0.075)
+  const trim = type === 'surf' ? 0x312f2e : crocs ? 0x817e74 : 0xc6a476
+  for (const s of [-1, 1]) {
+    const edge = (s * aperture) / 2
+    g.box(edge, 3.713, 0.503, 0.096, 2.988, 0.12, trim)
+    if (crocs) {
+      const size = width / 2 - s * offset - aperture / 2
+      const mid = offset + edge + (s * size) / 2
+      f.solid('shell', mid, 3.713, 0.426, size, 3.01, 0.261, 0xe4ded0)
+      for (let j = 0; j < 30; j++) f.box(mid, 2.26 + 0.1 * j, 0.561, size, 0.009, 0.013, 0x9e9385)
+    }
+    if (!open) g.box(s * Math.min(aperture * 0.236, 1.2), 3.713, 0.507, 0.046, 2.983, 0.075, trim)
+  }
+  g.box(0, 5.142, 0.51, aperture, 0.083, 0.142, trim)
+  if (open)
+    for (const s of [-1, 1]) {
+      const span = type === 'jewels' ? aperture * 0.22 : aperture * 0.134
+      const x = s * (aperture - span) * 0.5
+      g.pane(x, 3.708, 0.5, span, 2.89)
+      g.box(x - s * span * 0.5, 3.708, 0.51, 0.04, 2.89, 0.051, trim)
+      if (name === 'AKELA JEWELRY') {
+        g.box(x, 2.595, 0.625, span - 0.056, 0.711, 0.4, wood)
+        for (const y of [2.986, 3.768, 4.527]) {
+          g.solid('brass', x, y, 0.64, span - 0.049, 0.034, 0.388, 0xdac082)
+          g.solid('glow', x, y + 0.02, 0.754, span - 0.063, 0.018, 0.039, white)
+          if (y < 4.5)
+            for (const s of [-1, 1]) {
+              g.solid('ball', x + s * 0.162, y + 0.236, 0.648, 0.225, 0.367, 0.154, s === 1 ? white : metal)
+              for (let j = -3; j <= 3; j++)
+                g.solid(
+                  'ball',
+                  x + s * 0.162 + 0.022 * j,
+                  y + 0.181 + 0.012 * j * j,
+                  0.726,
+                  0.029,
+                  0.029,
+                  0.029,
+                  0xecc869,
+                )
+            }
+        }
+        g.pane(x, 3.762, 0.861, span - 0.053, 1.626)
+      }
+    }
+  else if (!crocs) g.box(0, 2.286, 0.512, aperture, 0.089, 0.135, trim)
+  f.shade(0, 0.34, width * 0.6, 0.37)
+  const signTone =
+    {
+      'JUST FUN SOCKS': 0xa42925,
+      crocs: 0x887e71,
+      'AKELA JEWELRY': 0xd1b888,
+      'Häagen-Dazs': 0xece4da,
+      'Angels by the Sea': 0x65b099,
+    }[name] || color
+  const bg = '#' + signTone.toString(16).padStart(6, '0')
+  f.solid('koa', 0, 5.564, 0.652, width - 0.12, 0.754, 0.21, signTone)
   f.sign(
     0,
     5.566,
@@ -102,7 +90,7 @@ function bay(work, f, name, tile, width, color, type) {
     0.667,
     name,
     bg,
-    '#fff6db',
+    name === 'Häagen-Dazs' ? '#611628' : name === 'AKELA JEWELRY' ? '#3a2a24' : '#fff6db',
     tile === 3 || tile === 1 ? 'italic bold SIZE Georgia' : 'bold SIZE Arial',
   )
   f.solid('glow', 0, 5.17, 0.691, width - 0.33, 0.026, 0.068, 0xffdc9a)
@@ -110,9 +98,7 @@ function bay(work, f, name, tile, width, color, type) {
     const x = (width / 2 - 0.134) * side
     f.solid('shell', x, 4, 0.423, 0.237, 3.5, 0.528, 0xddc7a6)
     f.solid('koa', x, 2.47, 0.458, 0.271, 0.49, 0.546, wood)
-    f.solid('brass', 1.06 * side, 3.76, 0.623, 0.055, 3, 0.064, 0xe3b777)
   }
-  stock(f, width, type)
   const blade = f.sub(width * 0.5 - 0.45, 2.07, PI / 2)
   blade.box(0, 5.67, 0, 1.51, 0.066, 0.072, metal)
   blade.box(0, 5.279, 0, 1.26, 0.556, 0.087, color)
@@ -125,8 +111,13 @@ function roof(g, w, d) {
   g.solid('koa', 0, 6.081, 0, w + 0.97, 0.268, face * 2, wood)
   for (const side of [-1, 1]) {
     const h = g.sub(0, 0, side === 1 ? 0 : PI)
-    for (let j = 0; j <= Math.round(w / 3.9); j++) {
-      const x = (j / Math.round(w / 3.9) - 0.5) * (w - 0.16)
+    // Keep the supports on the jambs at the jewellery and sock shops.
+    const count = Math.round(w / 3.9)
+    const supports =
+      side === 1 && w === 56
+        ? [-27.92, -24, -18.5, -14.5, -9.5, -5, 1.5, 6, 11, 16, 21, 27.92]
+        : Array.from({ length: count + 1 }, (_, i) => (i / count - 0.5) * (w - 0.16))
+    for (const x of supports) {
       h.solid('plaster', x, 4.139, face - 0.31, 0.31, 3.93, 0.31, white)
       h.solid('shell', x, 2.663, face - 0.31, 0.452, 1, 0.462, 0xba9f86)
       h.solid('koa', x, 5.806, face - 1.54, 0.166, 0.27, 3.11, wood)
@@ -144,7 +135,6 @@ function roof(g, w, d) {
 }
 const bronze = 0x472b24
 export function retail(work, map) {
-  corner(work, map)
   const { strip } = work
   roof(strip(52, -22.47), 56, 11.08)
   roof(strip(103, -23.52), 28, 13.2)
@@ -154,9 +144,27 @@ export function retail(work, map) {
     bay(work, strip(u + w / 2, -16.93), name, tile, w, c, type)
     u += w
   }
-  bay(work, strip(92.2, -16.92), 'Kai Fresh', 3, 6.4, 0x33604a, 'ice')
-  bay(work, strip(101.1, -16.92), 'Hawaiian Casuals', 4, 11.4, 0x20618c, 'surf')
-  bay(work, strip(111.9, -16.92), 'A B C   STORES', 5, 10.2, 0x244d7b)
+  // The directory places ABC (41) west of HI Paradise. Unit 25
+  // continues around the corner, past the ATM at the garden entrance.
+  const front = strip(103, -16.92)
+  front.room(0, 3.76, 0.415, 27.82, 3.04, 'Hawaiian Casuals', 5, 0)
+  for (let i = -2; i <= 2; i++) {
+    const g = front.sub(i * 5.56, 0)
+    for (let j = -2; j <= 2; j++) {
+      if (i !== 0 || Math.abs(j) >= 2) g.box(j * 1.19, 3.764, 0.534, 0.051, 3.04, 0.087, 0xd4c4a2)
+      if (i !== 0 || Math.abs(j) >= 2) g.pane(j * 1.04, 3.735, 0.513, 1.04, 3.02)
+    }
+    g.box(0, 4.802, 0.549, 5.5, 0.065, 0.113, 0xc2ae8a)
+    g.solid('koa', 0, 5.572, 0.521, 5.57, 0.587, 0.318, wood)
+    const edge = g.sub(-2.78, 0)
+    edge.solid('shell', 0, 3.85, 0.506, 0.678, 3.29, 0.428, 0xd4d0bf)
+    for (let j = 0; j < 29; j++) edge.box(0, 2.27 + j * 0.11, 0.724, 0.672, 0.008, 0.018, 0x908972)
+    edge.box(0, 4.83, 0.921, 0.074, 0.092, 0.634, metal)
+    edge.solid('glow', 0, 4.691, 1.196, 0.115, 0.201, 0.117, 0xffe0ae)
+    edge.lamp(0, 4.627, 1.277, 4.75)
+  }
+  front.sign(0, 5.527, 0.692, 4.825, 0.511, 'HAWAIIAN CASUALS', '#3b3429', '#ffba66')
+  corner(work, map)
   for (const [x, v, w] of [
     [52, -28.03, 56],
     [99, -30.19, 20],
@@ -166,27 +174,28 @@ export function retail(work, map) {
     for (let k = 0; k < Math.floor(w / 4); k++) {
       const p = w / Math.floor(w / 4),
         u = -w / 2 + p * (k + 0.5)
-      f.display(u, 4.05, 0.049, p - 0.13, 3.32, k % 6)
+      if (x === 99 && k === 0) f.room(u, 4.05, 0.086, p - 0.13, 3.32, '123 Body & Feet Relaxation', 0)
+      else f.display(u, 4.05, 0.049, p - 0.13, 3.32, k % 6)
       f.solid('koa', u - p * 0.5, 4, 0.114, 0.133, 3.66, 0.167, wood)
       f.box(u, 4.99, 0.121, p, 0.081, 0.11, bronze)
     }
   }
 }
 
-// The ABC return runs back at an angle to the porte-cochere. Keep the
+// The Hawaiian Casuals return runs back at an angle to the porte-cochere. Keep the
 // sidewalk edge clear between the vendors and the entrance to the pool.
 function corner(work, map) {
   const { strip } = work
   const front = strip(120, -28.5).sub(0, 0, Math.atan2(23, 6))
   const length = Math.hypot(23, 6)
+  front.room(0, 3.76, 0.135, length - 0.045, 3.04, { main: 'Hawaiian Casuals' }, 5, 0)
   for (let i = 0; i < 6; i++) {
     const g = front.sub(((i - 2.5) * length) / 6, 0)
     g.solid('koa', 0, 4.14, -1.72, 4, 3.9, 3.51, wood)
-    g.display(0, 3.825, 0.05, 3.88, 3.007, [5, 5, 4, 1, 2, 4][i])
     g.pane(0, 3.825, 0.201, 3.83, 2.96)
     for (const x of [-1.91, -0.62, 0.62]) g.solid('brass', x, 3.799, 0.21, 0.059, 3.075, 0.083, bronze)
     g.solid('koa', 0, 5.53, 0.14, 3.978, 0.68, 0.23, 0x503328)
-    if (i === 1) g.sign(0, 5.55, 0.26, 3.663, 0.608, 'A B C   STORES', '#244d7b')
+    if (i === 1) g.sign(0, 5.55, 0.26, 3.663, 0.608, 'HAWAIIAN CASUALS', '#3b3429')
     g.solid('koa', 0, 6.103, 0.071, 4, 0.205, 4.48, wood)
     g.solid('koa', 0, 6.102, 2.211, 3.98, 0.341, 0.191, bronze)
     g.solid('shell', -1.934, 4.109, 1.986, 0.188, 3.92, 0.207, white)

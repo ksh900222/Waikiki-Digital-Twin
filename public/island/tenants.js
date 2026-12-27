@@ -1,0 +1,165 @@
+// Approximate customer areas in metres, limited to the sales floor. Addresses
+// identify the frontage, not a survey of partitions or staff-only areas.
+const bays = {
+  'HI PARADISE': ['bag', 7.3, 0x236e65, 0xe5c8ab, 'right'],
+  'Häagen-Dazs': ['gelato', 8.4, 0x822035, 0x87492c, 'right'],
+  'AKELA JEWELRY': ['jewel', 7.8, 0xb2915c, 0xe8dcc6, 'pair'],
+  'Angels by the Sea': ['dress', 8.4, 0x55a79f, 0xae8464, 'right'],
+  'Kawaii Kawaii': ['card', 7.2, 0xeb92a8, 0xf0dfce, 'pair'],
+  'O’NEILL': ['surf', 8.8, 0x312e2b, 0x85492e, 'left'],
+  'JUST FUN SOCKS': ['sock', 8.8, 0xb1281d, 0xb38b62, 'island'],
+  'CHAPEL HATS': ['hat', 8.4, 0x302622, 0xbfa888, 'round'],
+  crocs: ['shoe', 9.4, 0x73922b, 0xb0aaa3, 'pair'],
+  'Hawaii’s Gold & Gems': ['jewel', 9, 0x5d3528, 0xd6b894, 'left'],
+  'Kai Fresh': ['juice', 4.5, 0x246463, 0x84563f, 'back'],
+  'Hawaiian Casuals': ['corner', 23.55, 0x284e44, 0xd6c4ab, 'pair'],
+  '123 Body & Feet Relaxation': ['salon', 7.8, 0x836047, 0xc89b75, 'back'],
+  ROLEX: ['watch', 9.6, 0x114b33, 0xe6d6b8, 'pair'],
+  BALENCIAGA: ['bag', 10, 0x323232, 0xb2b0ad, 'left'],
+  'KONA Coffee Purveyors': ['coffee', 10.5, 0x584739, 0x988274, 'left'],
+  EbiNomi: ['grill', 5.8, 0x214349, 0xb8a491, 'back'],
+  'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0x9b6b4c, 'right'],
+  'Honolulu Cookie Company': ['sweet', 7.7, 0x346348, 0xc59365, 'pair'],
+  'H&M': ['dress', 13.5, 0xba2b28, 0xe4dfd6, 'pair'],
+  SEIKO: ['watch', 7.4, 0x171f2a, 0xd9c9ab, 'right'],
+  TUDOR: ['watch', 8.4, 0x891923, 0x8a7362, 'left'],
+  FENDI: ['bag', 9.4, 0xb79a66, 0xeee0cb, 'island'],
+  MONCLER: ['dress', 10.4, 0x2c2b2b, 0xa89081, 'pair'],
+  KITH: ['shoe', 10.7, 0x505050, 0xd3c9b4, 'island'],
+  'Rip Curl': ['surf', 9, 0x2b4e59, 0xac875e, 'right'],
+  'ABC STORES': ['market', 10.7, 0x244d7b, 0xe5dfcd, 'pair'],
+  "Hy's Steakhouse": ['steak', 20.76, 0x56251d, 0x774033, 'right'],
+  'Coco Mango': ['dress', 7.5, 0xbb8365, 0xd5b292, 'pair'],
+  Umi: ['dining', 11.7, 0x47515b, 0xac8e71, 'pair'],
+  'Starbucks Reserve': ['coffee', 10.4, 0x413326, 0x7f573e, 'right'],
+  'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x998474, 'left'],
+  'Crazy Shirts': ['dress', 8.7, 0xa6784f, 0xb7987b, 'right'],
+  'Nori Bar': ['sushi', 9.5, 0x313431, 0x978672, 'left'],
+  'Bikini Burger': ['grill', 6.8, 0xc2557c, 0xa38661, 'back'],
+  Baikohken: ['sushi', 7.6, 0x735037, 0xc09b72, 'left'],
+  'La Pure Spa & Cafe': ['salon', 8.9, 0xa47c60, 0xdcc8b2, 'back'],
+  'bb.q Chicken': ['dining', 8.4, 0x405e3d, 0xb39461, 'right'],
+  'Tanaka of Tokyo': ['sushi', 10.5, 0x882724, 0x75432d, 'pair'],
+  'Kaiwa teppan & sushi': ['sushi', 10.5, 0x39312a, 0x735443, 'left'],
+  'Piko Kitchen + Bar': ['bar', 11.5, 0x704626, 0x999283, 'left'],
+  'Big Kahuna': ['bar', 9.5, 0x713847, 0x865541, 'left'],
+  "Kelley O'Neil's": ['bar', 10.4, 0x59322c, 0x544338, 'right'],
+  'Acai Republic': ['juice', 7.9, 0xde983b, 0xdccdc0, 'back'],
+  'Kamakura Surf + Dine': ['dining', 11.25, 0x7e9b98, 0xc0ad8b, 'pair'],
+  'Spada Bar & Restaurant': ['bar', 10.2, 0x945737, 0xa1876c, 'left'],
+  'Kings & Queens': ['dress', 9.2, 0x353630, 0xd1b99d, 'pair'],
+  'Hala Tree Cafe': ['coffee', 7.1, 0xc4a379, 0xd5c5b4, 'right'],
+  Hapas: ['grill', 7, 0x753a2f, 0xaf9674, 'back'],
+  'Green Lady Cocktail Room': ['bar', 7.9, 0x4a3c22, 0x684b39, 'right'],
+  Basalt: ['bar', 11.2, 0x484642, 0xa59686, 'right'],
+  'In Between': ['bar', 8.8, 0x843342, 0x422826, 'left'],
+  'Kuhio Gift Outlet': ['dress', 8.1, 0xb17a41, 0xbeb39c, 'right'],
+  'Tori Richard': ['dress', 9.6, 0x8b7759, 0xcbbb9c, 'left'],
+  'Nā Hōkū': ['jewel', 8.3, 0x133f52, 0xcfb794, 'pair'],
+  QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
+  Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
+  Arancino: ['dining', 10, 0x8b3426, 0xb89364, 'pair'],
+  SHOR: ['dining', 11, 0xb3875a, 0xe1d6c0, 'pair'],
+  'Kirin Restaurant': ['dining', 11.2, 0x822622, 0xb46936, 'back'],
+  'Kuhio Beach Grill': ['dining', 11, 0x89614a, 0xb59274, 'pair'],
+  'Kai Poke': ['grill', 7.6, 0x409aa7, 0xb19769, 'left'],
+  'Kai Coffee': ['coffee', 8.2, 0x403731, 0xba885a, 'right'],
+  'Honolulu Tavern': ['bar', 8, 0x433224, 0x5f4842, 'right'],
+  Hideout: ['bar', 11.8, 0x3c615b, 0xa98058, 'left'],
+  'Tim Ho Wan': ['dining', 10.8, 0x374733, 0xc0a582, 'pair'],
+  'Sushi Sho': ['sushi', 10.8, 0xb59768, 0x8f7257, 'right'],
+  "Nana's Green Tea": ['juice', 6.9, 0x584932, 0xd5c5ae, 'back'],
+  'MAUI BREWING CO.': ['bar', 12, 0x312f2d, 0x926d54, 'left'],
+}
+const classes = [
+  [
+    /hotel|townhouse|holiday surf|Romer House|^Ilima$|Atrium Shops|^International Marketplace$|Marketplace$/i,
+    'lobby',
+  ],
+  [/Kamakura Surf|hard rock|Hawaiian Asian Cafe/i, 'dining'],
+  [/SATO SEAFOOD|Brunch Spot|KONO’S|Musubi|Bar-B-Que|Surf N Turf|Ride and Grind/i, 'grill'],
+  [/henry.s place/i, 'gelato'],
+  [/smokey|Suzies|kings & queens/i, 'gift'],
+  [/Affordable Tours|Activity Hut|breakout/i, 'service'],
+  [/Holoholo/i, 'market'],
+  [/jewel|gold|crystal|nā hōkū/i, 'jewel'],
+  [/slipper|sole|sneaker/i, 'shoe'],
+  [/dior|bottega|camilla|carludovica/i, 'bag'],
+  [
+    /alo$|noanoa|sand people|ross|shirts|Tori Richard|island uplift|blue ginger|reyn spooner|pull-in|kahala$|boutique|honolua|island style/i,
+    'dress',
+  ],
+  [/surf(?!rider)|roxy|quiksilver|swim|big kahuna/i, 'surf'],
+  [/miffy|hapas/i, 'toy'],
+  [/ukulele/i, 'music'],
+  [/ice cream|gelato|shave ice|banán/i, 'gelato'],
+  [/cookie|chocolat|bakery|donut/i, 'sweet'],
+  [/coffee|starbucks|bean about|waffle|cafe|café|caffe|toast|henry’s|aroma/i, 'coffee'],
+  [/juice|acai|jamba|tea |boba/i, 'juice'],
+  [/laundry/i, 'laundry'],
+  [/massage|spa\b|nails|tattoo|piercing/i, 'salon'],
+  [/abc\b|mart\b|stores?\b|market|gnc|whalers|pantry|outlet|dean & deluca|target/i, 'market'],
+  [/souvenir|soha|vapes|wireless|collective|gift|koa tree|fun in the sun|golf|loco/i, 'gift'],
+  [
+    /sushi|tofu|udon|ramen|bairin|izakaya|tempura|shingen|zigu|teppan|baiko|bario|gyu-kaku|tanaka|tonkatsu|momosan|arancino|Ginza|soba|skewer/i,
+    'sushi',
+  ],
+  [
+    /pub|tavern|hideout|bar\b|brewing|coconuts|cocktail|o.neil|bacchus|lounge|rivals|in between|tap(as|room)/i,
+    'bar',
+  ],
+  [
+    /burrito|subway|hot dog|taco|burger|pizza|poke|bbq|musubi|slice|mcdonald|spot|kitchen|toppe|sandwich|chicken|deli|earl/i,
+    'grill',
+  ],
+  [
+    /restaurant|bistro|shor$|grill|house|grille|steak|eggs|basalt|noodle|dine|curry|ribs|bento|seafood|hawaiian asian|tim ho|mikawon|chang|brunch|bills|nori|taormina|siam|denny|little italy|greek|ihop|taverna|heavenly|hideout|shorefyre|cucaracha|qui[o]ra|cantina|heavenly|mahina|nature|kirin|brunch/i,
+    'dining',
+  ],
+  [
+    /hotel|resort|apartment|[0-9]{3} |tower|royal|island colony|lilia|suites|ala wai|center|plaza|waikiki park|halekulani|palms|garden inn|galleria|surf|voco|villa|beachcomber/i,
+    'lobby',
+  ],
+]
+const tiles = ['dress', 'jewel', 'gift', 'dining', 'surf', 'market', 'lobby', 'bar']
+export function fit(title, tile, w, seed = 0) {
+  let [type, depth, accent, floor, layout] = bays[title] || []
+  const id = Math.abs(Math.round(seed + [...title].reduce((k, l) => k + l.codePointAt(0), 0)))
+  type ??= classes.find(([pattern]) => pattern.test(title))?.[1] ?? tiles[tile] ?? 'lobby'
+  const dark = ['steak', 'bar', 'sushi', 'dining'].includes(type)
+  const pale = ['corner', 'salon', 'jewel', 'market', 'laundry', 'watch', 'shoe', 'toy'].includes(type)
+  depth ??= Math.min(12, Math.max(5.6, 3.7 + w * 0.48 + (id % 13) * 0.17))
+  accent ??= (
+    dark
+      ? [0x344337, 0x842c20, 0x284244, 0x4a3023, 0x252328]
+      : [0x2f6561, 0x876047, 0x326188, 0x7a3732, 0x473b37, 0xaf7444]
+  )[id % (dark ? 5 : 6)]
+  floor ??= pale ? 0xdecfb9 : dark ? 0x794632 : [0xbd956b, 0xae8261, 0xccae8b, 0xc6b69e][id % 4]
+  layout ??= ['left', 'right', 'pair', 'back'][id % 4]
+  // Hy's published plan spans 409 by 346 drawing units and the door
+  // axis is 335 units from the west end. The metric scale is estimated.
+  const width =
+    type === 'corner'
+      ? 41
+      : type === 'steak'
+        ? 24.54
+        : title === 'crocs'
+          ? 9.68
+          : title === 'JUST FUN SOCKS'
+            ? 5.1
+            : w
+  const entry = type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
+  return {
+    type,
+    depth,
+    accent,
+    floor,
+    layout,
+    id,
+    dark,
+    pale,
+    width,
+    entry,
+    featured: Object.hasOwn(bays, title),
+  }
+}

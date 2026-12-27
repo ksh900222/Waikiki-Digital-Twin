@@ -6,6 +6,20 @@
 
 기본 주소는 휴대폰과 컴퓨터 모두 최신 장면을 엽니다. [카이울라니 수영장 야경](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=pool&time=23:15&speed=0)에서 아래쪽 **속도** 버튼을 확인할 수 있습니다. [비교용 구버전](https://ksh900222.github.io/Waikiki-Digital-Twin/?classic=1)에는 복원한 수영장과 정원이 없습니다. 구버전에서 **최신 버전으로 →**를 누르면 비교를 시작한 시점으로 돌아갑니다.
 
+## 매장 둘러보기
+
+[셰러턴 상가 · 크록스](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=crocs&time=15:30&speed=0) · [하와이안 캐주얼스 내부](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=hawaiian-casuals&inside=1&time=21:00&speed=0) · [저스트 펀 삭스](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=just-fun-socks&inside=1) · [카이 프레시](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=kai-fresh) · [Hy’s](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=hys-steakhouse&inside=1)
+
+1. **위치 이동**에서 **매장 앞으로 이동**을 선택합니다. 거리에서 매장 정면을 바라봐도 입장 버튼이 나타납니다.
+2. **들어가기**를 누릅니다. 조이스틱이나 WASD로 이동하고 화면을 끌어 둘러봅니다. 창문 쪽으로 돌아보면 거리 풍경을 볼 수 있습니다. **거리로 나가기** 또는 Esc로 돌아갑니다.
+3. 바깥에서 옆으로 걸으며 쇼윈도에 비친 풍경을 확인합니다. 시계로 시간을 바꾸거나 **환경 설정 → 쇼윈도 반사**를 꺼서 차이를 비교합니다. [같은 시각의 크록스 창에서 반사 끄기](https://ksh900222.github.io/Waikiki-Digital-Twin/?shop=crocs&glass=0&time=15:30&speed=0)
+
+매장의 크기와 앞면은 지도상의 건물 및 보행로에 맞췄습니다. [셰러턴 1층 안내도](https://collectionsofwaikiki.com/maps/princess-kaiulani/)의 25번과 41번 위치, [구글 어스의 지붕과 통로](https://earth.google.com/web/@21.2772167,-157.8259785,0a,236d,35y,0h,0t,0r), [하와이안 캐주얼스 영업 공간 영상](https://www.youtube.com/watch?v=yqIsvNI8ESk&t=310s)을 함께 참고했습니다. 식당은 [Hy’s 공식 좌석 배치도](https://hyswaikiki.com/wp-content/uploads/2024/07/HYS-STEAK-HOUSE-FLOOR-PLAN.pdf)의 입구, 바, 부스석과 그릴 위치를 기준으로 배치했습니다. 평면도의 축척과 가구 치수는 추정값입니다. 개별 지점 사진이 없거나 내부가 가려진 곳은 업종별 모형과 추정 치수를 사용합니다. 매장 목록은 현장 영업 여부나 정확한 입점 층을 보장하지 않습니다.
+
+가까운 매장만 진열장, 상품, 가구를 생성합니다. 창의 네 모서리를 통과하는 시야에 맞춰 같은 3D 공간을 그리고 실내에서는 그 공간의 카메라를 직접 조작합니다. 광원은 태양 방향과 유리 입사각, 천장 조명에 따라 바뀝니다. 거리 반사는 한 번에 가까운 한 평면만 계산합니다. 먼 유리나 방향이 다른 유리는 하늘 반사로 근사합니다.
+
+로컬 서버에서 `node tools/shops-browser.js --all`로 매장별 입장과 퇴장, `WK=1 node tools/shops-browser.js`로 모바일 WebKit의 이동과 유리 설정을 확인합니다. `SIMULATOR_URL`에 끝 슬래시를 포함한 기본 주소를 지정할 수 있습니다.
+
 ## 하와이 시각과 밤하늘
 
 [해변에서 해 지는 모습 보기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=18:14&look=sun&speed=360) · [셰러턴 풀사이드의 저녁](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=garden&time=18:28&speed=360) · [시리우스가 지나는 밤하늘](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=21:00&look=stars&speed=600) · [달빛이 비치는 바다](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&date=2026-04-02&time=05:00&look=moon&speed=60)
@@ -32,14 +46,14 @@
 
 [코나 커피와 호놀룰루 쿠키](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=kona) · [에비노미 안뜰](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=ebinomi) · [레이로우](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=laylow) · [와이키키 비즈니스 플라자](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=business) · [서클 호텔](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=circle)
 
-칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
+칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 새 버전의 상가에는 입체 모형을 사용합니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
 새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 60개 시점을 선택할 수 있습니다. **구버전 비교 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 셰러턴 발코니와 수영장 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
 - 기본 건물과 지형, 공통 재질은 상주합니다. 80m 단위로 나눈 180개 파일에는 세부 형상 배치와 고해상도 지면 조명이 들어 있습니다. 카메라와 이동 방향을 따라 구역을 미리 읽고, 구역 중심에서 228m 이상 멀어지면 인스턴스 버퍼를 해제합니다. 높이 155m를 넘으면 기본 도시만 표시합니다. 화면 밖이거나 높은 외벽에 가려진 세부 물체는 생략합니다.
-- 색상, 조경, 간판, 매장 내부와 상품은 추정한 부분이 있습니다. 반복되는 외장과 실내는 공통 모형을 사용하며 개별 매장 입장이나 모든 거리에 대한 실측을 지원하지 않습니다. 수영과 비행, 기존 투어는 그대로 사용할 수 있습니다.
+- 색상, 조경, 간판, 매장 내부와 상품은 추정한 부분이 있습니다. 반복되는 외장과 실내는 공통 모형을 사용합니다. 매장 입장은 최신 웹 버전의 목록에서 지원합니다. 수영과 비행, 기존 투어는 그대로 사용할 수 있습니다.
 
 ### 카이울라니에서 쿠히오 해변까지
 
@@ -135,10 +149,10 @@ npm test
 
 ## 표현 범위
 
-- [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 마켓 입구와 안뜰은 걸어서 통과할 수 있습니다. 일반 점포의 진열과 실내는 생성 이미지로 연출했으며 실제 매장 내부로 들어가는 기능은 없습니다.
+- [모아나 서프라이더](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=moana), [하얏트 리젠시](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=hyatt), [로열 하와이안](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=royal)과 주변 건물의 외관을 구현했습니다. 마켓 입구와 안뜰은 걸어서 통과할 수 있습니다. 비교용 구버전에는 생성 이미지로 연출한 점포가 남아 있습니다.
 - Google 어스와 현장 사진을 눈으로 참고해 칼라카우아 주요 건물의 입구와 보도를 모델링했습니다. 원본 영상이나 Google의 3D 데이터는 제공하지 않습니다. 주변 블록의 점포는 지도 지점과 가까운 외벽에 배치했습니다. 실제 점포의 영업 여부, 입점 층, 간판, 차선 수 및 가로 시설물 위치와 다를 수 있습니다.
 - 자동차와 보행자는 주변 분위기를 위한 모형입니다. 신호 주기와 실제 교통 흐름, 차량 충돌은 모사하지 않습니다. 전시장과 가까운 도로에는 Mint의 세단, SUV, 크로스오버, 픽업트럭 모델을, 중거리에는 Kenney 모델을 사용합니다. 원거리 차량과 버스에는 간략한 자체 모델을 씁니다. 가까운 보행자 일부에 네 가지 인물 모델을 재사용합니다. 데스크톱 거리 시점에는 깊이 정보를 이용한 접촉부 그림자를 적용합니다.
-- [치즈케이크 팩토리 테라스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=terrace)와 [전시장](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=gallery)은 외관 사진을 바탕으로 재구성했습니다. 전시 차량은 가상의 일반 세단입니다. 데스크톱에서는 가까운 쇼윈도에 거리 풍경을 반사합니다. 한 번에 한 면을 렌더링하므로 인접한 점포와 시선 전환 시에는 근사 오차가 있습니다. 모바일에서는 하늘 반사만 사용합니다.
+- [치즈케이크 팩토리 테라스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=terrace)와 [전시장](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=gallery)은 외관 사진을 바탕으로 재구성했습니다. 전시 차량은 가상의 일반 세단입니다. 데스크톱에서는 가까운 쇼윈도에 거리 풍경을 반사합니다. 한 번에 한 면을 렌더링하므로 인접한 점포와 시선 전환 시에는 근사 오차가 있습니다. 최신 모바일 버전에서는 가까운 쇼윈도의 거리 반사를 낮은 해상도로 계산합니다.
 - 해안선과 도로 및 건물 윤곽은 공개 지도에서 가져왔습니다. 건물 높이는 기록된 높이와 층수를 우선 사용하고, 정보가 없는 경우 면적으로 추정했습니다. 해변 경사와 수심, 방파제, 조경, 차량, 건물 외장과 지붕은 단순화했습니다. 해변 이용객과 수영객은 가상의 모형이며 해저의 색 분포도 시각적으로 추정했습니다. 실시간 날씨나 조수는 반영하지 않습니다.
 - 현지 좌표의 원점은 북위 21.277°, 서경 157.827°입니다. X축은 동쪽, Z축은 남쪽이며 단위는 미터입니다. 이동은 주요 건물과 운하 경계에서 제한됩니다. 가구와 식생 등 작은 물체는 통과할 수 있습니다.
 

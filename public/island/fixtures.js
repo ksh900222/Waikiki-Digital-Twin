@@ -1,0 +1,274 @@
+import * as T from '../three.module.min.js'
+import { env } from '../environment.js'
+
+const box = new T.BoxGeometry()
+const tube = new T.CylinderGeometry(0.5, 0.5, 1, 14)
+const oval = new T.SphereGeometry(0.5, 10, 7)
+const cone = new T.CylinderGeometry(0.31, 0.5, 1, 16)
+const colors = new Map()
+const sides = [-1, 1]
+
+// One batch per primitive, in tenant-local metres. A small procedural atlas
+// holds the lettering and the floor occlusion mask, never a view of the room.
+export function components(room, assets) {
+  const {
+    w: opening,
+    h,
+    n,
+    side,
+    name,
+    spec: { width: w, depth: d, accent, dark, pale, type },
+  } = room
+  const scene = new T.Scene()
+  const groups = new Map()
+  const obstacles = (room.obstacles = [])
+  const ink = 0x282629,
+    gold = 0xd4ad6e,
+    white = 0xf9f2e7,
+    wood = 0xa16139
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#fff'
+  ctx.fillRect(0, 0, 512, 512)
+  ctx.fillStyle = '#' + accent.toString(16).padStart(6, '0')
+  ctx.fillRect(0, 0, 512, 96)
+  ctx.fillStyle = '#282425'
+  ctx.fillRect(0, 96, 512, 160)
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = '#fff5de'
+  ctx.font = 'bold 48px system-ui'
+  ctx.fillText(name || 'W A I K Ī K Ī', 256, 45, 470)
+  const menu = {
+    juice: ['AÇAÍ BOWL', 'SMOOTHIES', 'KONA COFFEE'],
+    gelato: ['ICE CREAM', 'SUNDAES', 'SHAKES'],
+    coffee: ['ESPRESSO', 'KONA BLEND', 'COLD BREW'],
+    sushi: ['SUSHI', 'TEMPURA', 'SAKE'],
+    bar: ['ON TAP', 'COCKTAILS', 'WINE'],
+    grill: ['SPECIALS', 'SIDES', 'DRINKS'],
+  }[type] || ['HOUSE', 'FAVORITES', 'SPECIALS']
+  for (let i = 0; i < 3; i++) {
+    const x = 90 + i * 166
+    ctx.fillStyle = '#ffc877'
+    ctx.font = 'bold 17px system-ui'
+    ctx.fillText(menu[i], x, 121, 138)
+    for (let j = 0; j < 5; j++) {
+      ctx.fillStyle = '#ffefd9'
+      ctx.fillRect(x - 66, 145 + j * 20, 72 + 23 * Math.sin(j * 2 + i), 4)
+      ctx.fillRect(x + 48, 145 + j * 20, 17, 4)
+    }
+  }
+  const atlas = new T.CanvasTexture(canvas)
+  atlas.colorSpace = T.SRGBColorSpace
+  atlas.anisotropy = 4
+  function footprint(x, z, a, b) {
+    obstacles.push([x, z, a / 2, b / 2])
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(0, 256, 512, 256)
+    ctx.clip()
+    ctx.fillStyle = 'rgba(27,16,11,.76)'
+    ctx.filter = 'blur(5px)'
+    const left = 256 + ((x - a / 2) * 512) / w,
+      top = 256 - ((z + b / 2) * 256) / d
+    ctx.fillRect(left, top, (512 * a) / w, (256 * b) / d)
+    ctx.filter = 'none'
+    ctx.fillRect(left, top, (512 * a) / w, (256 * b) / d)
+    ctx.restore()
+  }
+  const mat = new T.Matrix4(),
+    quat = new T.Quaternion(),
+    euler = new T.Euler(),
+    v = new T.Vector3(),
+    scale = new T.Vector3()
+  const modes = {
+    box,
+    tube,
+    oval,
+    cone,
+    spot: tube,
+    stock: box,
+    light: box,
+    logo: box,
+    menu: box,
+    metal: box,
+    board: box,
+    floor: box,
+    glass: box,
+  }
+  function frame(ox = 0, oz = 0, a = 0) {
+    const c = Math.cos(a),
+      s = Math.sin(a)
+    function put(shape, x, y, z, width, height, depth, col, roll = 0, pitch = 0, turn = 0) {
+      if (width <= 0 || height <= 0 || depth <= 0) return
+      if (!groups.has(shape)) groups.set(shape, { m: [], c: [] })
+      const g = groups.get(shape)
+      const color = colors.get(col) || new T.Color(col)
+      colors.set(col, color)
+      v.set(ox + x * c + z * s, y, oz + z * c - x * s)
+      quat.setFromEuler(euler.set(pitch, a + turn, roll, 'YXZ'))
+      mat.compose(v, quat, scale.set(width, height, depth))
+      mat.toArray(g.m, g.m.length)
+      color.toArray(g.c, g.c.length)
+    }
+    return {
+      put,
+      box: (...args) => put('box', ...args),
+      foot: (width, depth) =>
+        footprint(
+          ox,
+          oz,
+          Math.abs(width * c) + Math.abs(depth * s),
+          Math.abs(width * s) + Math.abs(depth * c),
+        ),
+    }
+  }
+  const sunlight = new T.Vector3()
+  const uniforms = {
+    sun: { value: sunlight },
+    day: env.light,
+    albedo: { value: assets.wood },
+    stone: { value: assets.stone },
+    labels: { value: atlas },
+    door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
+    dims: { value: new T.Vector3(w, h, d) },
+    tile: { value: pale ? 1 : 0 },
+    warmth: { value: dark ? 1 : pale ? 0.22 : 0.65 },
+  }
+  function lighting() {
+    const sun = env.sunDir.value
+    sunlight.set(sun.dot(side), sun.y, sun.dot(n))
+  }
+  function finish() {
+    for (const [kind, group] of groups) {
+      const material = new T.ShaderMaterial({
+        uniforms,
+        transparent: kind === 'glass',
+        depthWrite: kind !== 'glass',
+        defines: { ['PART_' + kind]: 1 },
+        vertexShader: `
+      varying vec3 p,N,tint;
+      varying vec2 tex;
+      void main(){
+       p=(instanceMatrix*vec4(position,1.)).xyz;
+       mat3 m=mat3(instanceMatrix);
+       N=normalize(m*(normal/vec3(dot(m[0],m[0]),dot(m[1],m[1]),dot(m[2],m[2]))));
+       tint=instanceColor;
+       tex=uv;
+       gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
+      }`,
+        fragmentShader: `
+      varying vec3 p,N,tint;
+      varying vec2 tex;
+      uniform sampler2D albedo,stone,labels;
+      uniform float day,tile,warmth;
+      uniform vec3 dims,sun; uniform vec2 door;
+      void main(){
+       vec3 norm=normalize(N);
+       vec3 V=normalize(cameraPosition-p);
+       float W=dims.x*.5, H=dims.y;
+       float wall=min(W-abs(p.x),dims.z+p.z);
+       vec3 a=tint;
+       float gloss=.045;
+       #ifdef PART_floor
+        vec2 st=vec2(p.z,p.x)*1.48;
+        vec2 line=smoothstep(vec2(.001),vec2(.008),abs(fract(st+.5)-.5));
+        vec2 boardUV=p.xz*vec2(5.72,.57);
+        float boardId=floor(boardUV.x);
+        float offset=fract(sin(boardId*113.1)*183.357);
+        vec2 planks=fract(boardUV+vec2(0.,offset));
+        float grout=smoothstep(.0,.024,min(min(planks.x,1.-planks.x),min(planks.y,1.-planks.y)*8.));
+        vec3 grain=texture2D(albedo,vec2(p.z*.18+offset,p.x*.38)).rgb;
+        vec3 marble=texture2D(stone,st*.25).rgb;
+        a*=mix((vec3(.48)+grain*1.32)*(.88+.24*offset)*(.68+.32*grout), (.58+marble)*(.76+.24*min(line.x,line.y)),tile);
+        vec2 uv=vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5);
+        a*=.19+.81*texture2D(labels,clamp(uv,vec2(.003),vec2(.997,.493))).r;
+        gloss=.19;
+       #endif
+       #ifdef PART_stock
+        float stripe=mod(floor(tex.y*11.),3.);
+        vec2 dotCell=fract(tex*vec2(3.,8.))-.5;
+        float print=1.-smoothstep(.14,.26,length(dotCell));
+        float choice=fract(tint.r*13.+tint.b*5.);
+        a=mix(a,mix(vec3(.89,.67,.29),vec3(.052,.091,.15),step(.5,tint.r)),.66*(choice>.5?print:1.-step(.5,stripe)));
+        a*=.85+.15*sin(tex.x*26.);
+       #endif
+       #ifdef PART_board
+        a*=.68+1.7*texture2D(albedo,vec2(p.x+p.z,p.y)*vec2(.71,.18)).rgb;
+       #endif
+       #ifdef PART_logo
+        a=texture2D(labels,vec2(tex.x,.814+.185*tex.y)).rgb;
+       #endif
+       #ifdef PART_menu
+        a=texture2D(labels,vec2(tex.x,.502+.309*tex.y)).rgb;
+       #endif
+       #ifdef PART_metal
+        gloss=.55;
+       #endif
+       vec3 projected=p+sun*(-p.z/max(.01,sun.z));
+       projected.x-=door.x;
+       float slit=min(door.y-abs(projected.x),H-projected.y);
+       float mullion=min(abs(projected.x),abs(abs(projected.x)-.995));
+       float beam=smoothstep(-.08,.08,slit)*smoothstep(.016,.081,mullion)
+        *smoothstep(.0,.12,sun.z)*smoothstep(.0,.15,sun.y)*day;
+       float opening=exp(p.z*.42);
+       float edge=smoothstep(.0,.56,wall);
+       float ao=(.62+.38*edge)*(.78+.22*smoothstep(.0,.35,p.y))*(.84+.16*smoothstep(.0,.27,H-p.y));
+       vec2 spot=vec2(abs(p.x)-W*.58,mod(-p.z,2.0)-1.);
+       vec3 L=vec3(-sign(p.x)*spot.x,H-p.y+.05,spot.y);
+       float lambert=max(0.,dot(norm,normalize(L)));
+       float pool=exp(-.6*dot(spot,spot));
+       float power=(.31+.16*norm.y+.065*norm.z+(.39+.65*pool)*lambert+.125*pool);
+       vec3 lamp=mix(vec3(1.,.97,.93),vec3(1.,.73,.49),warmth);
+       vec3 diffuse=lamp*power*1.17+opening*day*vec3(.39,.48,.55)
+                   +beam*max(0.,dot(norm,sun))*vec3(1.4,1.12,.76);
+       float joint=1.-.37*exp(-min(min(tex.x,1.-tex.x),min(tex.y,1.-tex.y))*60.);
+       vec3 rgb=a*ao*diffuse;
+       #if defined(PART_box) || defined(PART_board) || defined(PART_stock)
+        rgb*=joint;
+       #endif
+       vec3 R=reflect(-V,norm);
+       vec3 hit=p+R*((H-p.y)/max(.01,R.y));
+       vec2 mirror=vec2(abs(hit.x)-W*.58,mod(-hit.z,2.)-1.);
+       float shine=exp(-3.1*dot(mirror,mirror))*smoothstep(.0,.12,R.y);
+       rgb+=gloss*(shine*lamp+.6*opening*day*max(R.z,0.)+pow(max(0.,dot(R,sun)),50.)*beam);
+       float opacity=1.;
+       #if defined(PART_light) || defined(PART_spot)
+        rgb=a*3.;
+       #endif
+       #if defined(PART_logo) || defined(PART_menu)
+        rgb+=a*.51;
+       #endif
+       #ifdef PART_glass
+        rgb=vec3(.51,.71,.73)+shine*.6;
+        opacity=.12+.49*pow(1.-abs(dot(V,norm)),4.);
+       #endif
+       gl_FragColor=vec4(rgb,opacity);
+       #include <colorspace_fragment>
+      }`,
+      })
+      const mesh = new T.InstancedMesh(modes[kind], material, group.m.length / 16)
+      mesh.instanceMatrix.array.set(group.m)
+      mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(group.c), 3)
+      mesh.frustumCulled = false
+      scene.add(mesh)
+    }
+    groups.clear()
+    return {
+      scene,
+      lighting,
+      dispose() {
+        for (const obj of scene.children) {
+          if (obj.isInstancedMesh) {
+            obj.dispose()
+            obj.material.dispose()
+          }
+        }
+        atlas.dispose()
+      },
+    }
+  }
+  return { frame, finish, ink, gold, white, wood, sides }
+}

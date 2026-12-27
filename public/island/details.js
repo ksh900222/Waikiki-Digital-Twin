@@ -30,50 +30,6 @@ finish.onBeforeCompile = (s) => {
     )
 }
 courtyardFinish(finish)
-let boutique
-function displayCases(assets) {
-  if (boutique) return boutique
-  const stage = (boutique = new T.PlaneGeometry())
-  const mat = (stage.material = new T.MeshLambertMaterial({ map: assets.shops }))
-  mat.onBeforeCompile = (s) => {
-    s.uniforms.sunUp = env.light
-    s.uniforms.skyPane = { value: assets.sky }
-    s.vertexShader =
-      'varying vec3 roomCenter; varying vec3 normalAxis;\n' +
-      s.vertexShader.replace(
-        '#include <begin_vertex>',
-        `
-      #include <begin_vertex>
-      roomCenter=instanceMatrix[3].xyz;
-      normalAxis=normalize(instanceMatrix[2].xyz);`,
-      )
-    s.fragmentShader =
-      'varying vec3 roomCenter; varying vec3 normalAxis; uniform float sunUp; uniform sampler2D skyPane;\n' +
-      s.fragmentShader
-        .replace(
-          '#include <map_fragment>',
-          `
-      float pick=floor(fract(sin(dot(roomCenter.xz,vec2(18.946,87.215)))*910.132)*6.);
-      vec2 offset=vec2(mod(pick,2.),floor(pick*.5));
-      vec3 viewRay=normalize(cameraPosition-roomCenter);
-      float angle=abs(dot(viewRay,normalAxis));
-      vec2 parallax=vec2(dot(viewRay.xz,vec2(normalAxis.z,-normalAxis.x)),viewRay.y);
-      vec2 room=clamp(vMapUv*.77+.115-.118*parallax,.02,.98);
-      diffuseColor.rgb=texture2D(map,(room+offset)/vec2(2.,3.)).rgb;
-    `,
-        )
-        .replace(
-          '#include <opaque_fragment>',
-          `
-      vec3 dir=(vec4(reflect(-normalize(vViewPosition),normal),0.)*viewMatrix).xyz;
-      vec3 sky=texture2D(skyPane,vec2(.21+atan(dir.z,dir.x)/6.28318,.51+asin(clamp(dir.y,-1.,1.))/3.14159)).rgb;
-      vec3 reflection=mix(vec3(.039,.078,.089),sky,smoothstep(-.1,.5,dir.y));
-      outgoingLight=mix(outgoingLight*.19+diffuseColor.rgb*(.52-.18*sunUp),reflection,(.17+.61*pow(1.-angle,2.))*sunUp);
-      #include <opaque_fragment>`,
-        )
-  }
-  return stage
-}
 const dummy = new T.Object3D(),
   color = new T.Color()
 const stone = 0xe3dac6,
@@ -92,6 +48,7 @@ export function buildTile(scene, map, assets, rows, compact) {
   // A tall hotel facade may straddle the entire viewport. Cull its rails,
   // chairs and plants in smaller runs without shortening sight distances.
   const partBounds = new T.Sphere()
+  const release = []
   const batches = new Map(),
     features = []
   let chunk, cx, cz, a, seed
@@ -358,7 +315,15 @@ export function buildTile(scene, map, assets, rows, compact) {
     group(81, top + 1, w * 0.57 + 1)
     const shopWindow = rand() > 0.38
     if (shopWindow) {
-      part(displayCases(assets), 0, 3.88, 0.235, width, 2.81, 1, 0xffffff)
+      // Register anonymous bays for the lifetime of this streamed block.
+      const pos = (x, y, z) => {
+        const [px, pz] = at(x, z)
+        return [px, y, pz]
+      }
+      const tile = Math.floor(Math.abs(Math.sin(cx * 18.946 + cz * 87.215) * 910.132)) % 6
+      if (width > 1.7 && assets.showrooms)
+        release.push(assets.showrooms.open({ pos, box }, 0, 3.88, 0.235, width, 2.81, '', tile, 0))
+      else box(0, 3.88, 0.215, width, 2.81, 0.04, glass[tile])
       box(0, 5.287, 0.38, width, 0.145, 0.49, oak)
       box(0, 5.18, 0.43, width - 0.08, 0.02, 0.067, 0xffd695)
       for (const sign of [-1, 1]) box(0.5 * sign * width, 3.88, 0.308, 0.167, 2.95, 0.41, stone)
@@ -522,7 +487,7 @@ export function buildTile(scene, map, assets, rows, compact) {
     o.instanceMatrix.setUsage(T.DynamicDrawUsage)
     o.instanceColor.setUsage(T.DynamicDrawUsage)
     o.visible = false
-    o.castShadow = g !== boutique
+    o.castShadow = true
     o.receiveShadow = true
     scene.add(o)
     b.src = new Float32Array(b.src)
@@ -530,6 +495,7 @@ export function buildTile(scene, map, assets, rows, compact) {
   }
   return {
     dispose() {
+      for (const remove of release) remove()
       for (const { o } of batches.values()) {
         scene.remove(o)
         o.dispose()

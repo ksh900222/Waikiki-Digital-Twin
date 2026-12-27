@@ -1,0 +1,182 @@
+import { MathUtils } from '../three.module.min.js'
+
+const slug = (name) =>
+  name
+    .normalize('NFD')
+    .toLowerCase()
+    .replace(/[\u0300-\u036f’']/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+const $ = (id) => document.getElementById(id)
+export function retailControls(rooms) {
+  let nearest = null,
+    visit = null,
+    nav
+  const glass = { value: 1 }
+  const enter = document.createElement('button')
+  enter.id = 'enterShop'
+  enter.className = 'glass'
+  enter.hidden = true
+  function near(room) {
+    if (nearest === room) return
+    nearest = room
+    enter.hidden = !room
+    if (room) enter.textContent = room.name.replace(/ +/g, ' ') + ' · 들어가기'
+  }
+  function leave() {
+    if (!visit) return
+    Object.assign(nav.s, { yaw: visit.savedYaw, pitch: visit.savedPitch })
+    document.body.classList.remove('visiting')
+    visit = null
+    nearest = null
+    enter.hidden = true
+  }
+  function start(room) {
+    if (!room) return
+    room = room.main || room
+    nav.stop()
+    const { s } = nav
+    visit = { room, x: room.spec.entry, z: -0.37, yaw: 0, pitch: -0.08, savedYaw: s.yaw, savedPitch: s.pitch }
+    s.yaw = 0
+    s.pitch = -0.08
+    enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
+    enter.hidden = false
+    document.body.classList.add('visiting')
+  }
+  enter.onclick = () => (visit ? leave() : start(nearest))
+  function bind(controller, query, map) {
+    nav = controller
+    const { s, tick, go, mode, tour } = nav
+    const options = new Map()
+    const select = document.createElement('select')
+    select.id = 'shopList'
+    select.setAttribute('aria-label', '매장 앞으로 이동')
+    select.add(new Option('매장 앞으로 이동…', ''))
+    function approach({ point, n, side, w, spec }) {
+      const distances = spec.featured
+        ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
+        : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      for (const dx of [0, -0.14, 0.14, -0.31, 0.31, -0.45, 0.45]) {
+        for (const d of distances) {
+          const p = point
+            .clone()
+            .addScaledVector(n, d)
+            .addScaledVector(side, dx * w)
+          if (!map.blocked(p.x, p.z)) return p
+        }
+      }
+    }
+    const chosen = [...rooms].filter((r) => r.name && !r.main && r.spec.type !== 'lobby' && r.point.y < 3)
+    chosen.sort(
+      (a, b) =>
+        Number(!!b.spec.featured) - Number(!!a.spec.featured) ||
+        b.w - a.w ||
+        a.name.localeCompare(b.name, 'en'),
+    )
+    for (const room of chosen) {
+      const key = slug(room.name)
+      if (!key || options.has(key)) continue
+      room.start = approach(room)
+      if (!room.start) continue
+      options.set(key, room)
+      select.add(new Option(room.name, key))
+    }
+    const sorted = [...select.options]
+      .slice(1)
+      .sort(
+        (a, b) =>
+          Number(options.get(b.value).spec.featured) - Number(options.get(a.value).spec.featured) ||
+          a.text.localeCompare(b.text, 'en'),
+      )
+    select.append(...sorted)
+    $('choices').before(select)
+    $('hud').append(enter)
+    const label = document.createElement('label')
+    label.textContent = '쇼윈도 반사'
+    const toggle = document.createElement('input')
+    toggle.type = 'checkbox'
+    toggle.id = 'shopGlass'
+    toggle.checked = query.get('glass') !== '0'
+    toggle.onchange = () => {
+      glass.value = Number(toggle.checked)
+    }
+    toggle.onchange()
+    label.append(toggle)
+    $('hide').before(label)
+    const help = document.createElement('p')
+    help.textContent =
+      '위치 이동에서 매장을 고르거나 유리 앞에서 들어가기를 누르세요. 내부에서는 조이스틱이나 WASD로 이동합니다. 환경 설정에서 쇼윈도 반사를 켜고 끄며 비교할 수 있습니다.'
+    $('controls').append(help)
+    function jump(room) {
+      nav.go('walk')
+      const { point, start: p } = room
+      Object.assign(s, {
+        x: p.x,
+        z: p.z,
+        y: map.floor(p.x, p.z) + 1.85,
+        yaw: Math.atan2(point.x - p.x, p.z - point.z),
+        pitch: 0.015,
+      })
+    }
+    select.onchange = () => {
+      const room = options.get(select.value)
+      if (room) {
+        $('jump').click()
+        jump(room)
+      }
+      select.value = ''
+    }
+    nav.go = (key) => {
+      leave()
+      go(key)
+    }
+    nav.mode = (air) => {
+      leave()
+      mode(air)
+    }
+    nav.tour = () => {
+      leave()
+      tour()
+    }
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape') leave()
+      if (e.code === 'Enter' && e.target === document.body && enter.getClientRects().length && !e.repeat)
+        enter.click()
+    })
+    let initial = options.get(slug(query.get('shop') || ''))
+    nav.tick = (dt) => {
+      if (initial) {
+        jump(initial)
+        if (query.get('inside') === '1') start(initial)
+        initial = null
+      }
+      if (!visit) return tick(dt)
+      const k = (name) => Number(s.keys.has(name))
+      const yaw = (s.yaw = s.yaw + (k('ArrowRight') - k('ArrowLeft')) * dt * 1.4)
+      visit.yaw = yaw
+      visit.pitch = s.pitch = MathUtils.clamp(s.pitch + (k('ArrowUp') - k('ArrowDown')) * dt, -1.5, 1.45)
+      const step = dt * 1.62
+      const f = k('KeyW') - k('KeyS') + s.joy[1],
+        r = k('KeyD') - k('KeyA') + s.joy[0]
+      const x = visit.x + step * (Math.sin(yaw) * f + Math.cos(yaw) * r)
+      const z = visit.z + step * (Math.sin(yaw) * r - Math.cos(yaw) * f)
+      const { spec, obstacles = [] } = visit.room
+      const free = (a, b) =>
+        (spec.type !== 'corner' || (a < 13.75 - (b * 6) / 23 && a > -13.73 && (b > -13.08 || a > 6.55))) &&
+        Math.abs(a) < spec.width * 0.5 - 0.23 &&
+        b > -spec.depth + 0.29 &&
+        b < -0.21 &&
+        !obstacles.some(([cx, cz, dx, dz]) => Math.abs(a - cx) < dx + 0.2 && Math.abs(b - cz) < dz + 0.2)
+      if (free(x, visit.z)) visit.x = x
+      if (free(visit.x, z)) visit.z = z
+    }
+  }
+  return {
+    bind,
+    near,
+    glass,
+    get visit() {
+      return visit
+    },
+  }
+}

@@ -1,3 +1,4 @@
+import { showrooms } from './showrooms.js'
 import { roomPlaces } from './balconies.js'
 import { roofscape, hedges } from './kalakaua.js'
 import { stageFloor } from './veranda.js'
@@ -34,7 +35,7 @@ export function refresh(s) {
 }
 const lanai = texture(await new T.TextureLoader().loadAsync('island/lanai.jpg'))
 lanai.anisotropy = 8
-let library, updateBeach, reflectPool
+let library, updateBeach, reflectPool, stores, streetMap
 const parked = [],
   trunks = []
 export function roads(scene, map, kit, assets) {
@@ -85,6 +86,9 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
+  streetMap = map
+  stores = profile.showrooms = showrooms(scene, profile, assets)
+  assets.showrooms = stores
   shoreline(scene, map, assets)
   hotel(scene)
   stageFloor(scene)
@@ -350,6 +354,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
   const draw = contact(renderer, scene, camera, profile, { distance: () => -50 }, 0.49)
   if (new URLSearchParams(location.search).has('metrics')) window.islandStats = world.stats
   return () => {
+    if (stores.draw(renderer, camera, world.update)) return
     world.update(camera)
     updateBeach(camera.position)
     for (const { car, show } of parked) {
@@ -381,6 +386,7 @@ export function bind(nav, resize, query) {
     }
   }
   const time = ui.bind(nav, resize, query)
+  stores.controls.bind(nav, query, streetMap)
   if (query.get('hud') === '0') ui.$('hud').hidden = true
   const pace = document.createElement('button')
   pace.id = 'pace'

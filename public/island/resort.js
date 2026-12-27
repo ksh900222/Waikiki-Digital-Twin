@@ -77,7 +77,7 @@ function terrace(g, blue) {
 }
 function counter(g) {
   g.solid('koa', 0, 4.07, 0.16, 9.62, 3.66, 0.31, walnut)
-  interior(g, 0, 0, 4.092, 0.35, 7.55, 2.68)
+  interior(g, 0, 0, 4.092, 0.35, 7.55, 2.68, 'Kai Fresh')
   for (let j = -5; j <= 5; j++) {
     g.solid('koa', j * 0.852, 5.364, 0.981, 0.075, 0.17, 1.7, teak)
     if (j % 2 === 0) {
@@ -110,7 +110,7 @@ function counter(g) {
   for (let x = -3.8; x < 4; x += 0.47) g.block(x, 1.69, 0.42)
 }
 function jewelry(g) {
-  interior(g, 1, 0, 4.11, 0.174, 10.88, 3.63)
+  interior(g, 1, 0, 4.11, 0.174, 10.88, 3.63, 'Hawaii’s Gold & Gems')
   g.solid('koa', 0, 5.51, 0.592, 11.18, 0.37, 1.266, walnut)
   for (const k of [-1, 0, 1]) {
     const h = g.sub(k * 3.616, 0)

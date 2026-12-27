@@ -64,6 +64,8 @@ try {
             )
           }
           stats.lamps = scene.getObjectByName('Splash Bar lights').material.uniforms.power.value
+        } else if (camera.userData.shopReflection) {
+          stats.windows = (stats.windows || 0) + 1
         } else if (camera.layers.mask === 2) {
           stats.pool++
           stats.size = [target.width, target.height]
