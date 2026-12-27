@@ -1,3 +1,4 @@
+import { noa, collective, avenueViews, noaPlan, collectivePlan } from './royal345.js'
 import { honolua, courtViews as banyanViews, courtPlan } from './banyanCourt.js'
 import { aroma, aromaViews, aromaPlan } from './beachcomber.js'
 import { earls, earlViews, earlPlan } from './earls.js'
@@ -20,6 +21,7 @@ import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  ...avenueViews,
   [honolua]: banyanViews,
   [aroma]: aromaViews,
   [earls]: earlViews,
@@ -48,6 +50,8 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  [noa]: [0xf3f4ec, 0xffffff, 0xd8c7a9, 0.32, -1],
+  [collective]: [0xfaf7ef, 0xfefefe, 0xd1bfa9, 0.34, -1],
   [honolua]: [0xf5ede1, 0xfff9ec, 0xccc3ae, 0.31, -1],
   [aroma]: [0xf6f5ef, 0xfffdf8, 0xcac3b6, 0.317, -1],
   [earls]: [0xe3d8c4, 0xffedd4, 0x99816c, 0.317, 0],
@@ -89,6 +93,8 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === noa) return noaPlan(f)
+  if (name === collective) return collectivePlan(f)
   if (name === honolua) return courtPlan(f)
   if (name === aroma) return aromaPlan(f)
   if (name === earls) return earlPlan(f)

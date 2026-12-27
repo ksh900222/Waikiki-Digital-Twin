@@ -12,6 +12,8 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  Noa: 5.5372,
+  'Pakalolo Collective': 4.0894,
   "Honolua Surf & Co": 4.48,
   "Hawaiian Aroma Caffe Beachcomber": 7.32,
   "Earl’s": 4.22,

@@ -1,3 +1,4 @@
+import { noa } from './royal345.js'
 import { royalViews } from './royal353.js'
 import { aroma } from './beachcomber.js'
 import { bills, inn, landingCeiling } from './walk280.js'
@@ -70,6 +71,7 @@ export function furnish(room, assets) {
   line(0, h * 0.5, -d - 0.04, w + 0.2, h + 0.03, 0.08, wall)
   for (const s of sides) {
     // The double-sided display closes this side of the room.
+    if (s === -1 && name === noa) continue
     if (s === 1 && (name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
     line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)

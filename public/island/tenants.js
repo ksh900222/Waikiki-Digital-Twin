@@ -1,3 +1,4 @@
+import { noa, collective, noaDepth, galleryDepth } from './royal345.js'
 import { sam, skewer } from './royal353.js'
 import { honolua, courtRoute } from './banyanCourt.js'
 import { aroma, cafeRoute } from './beachcomber.js'
@@ -25,6 +26,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [noa]: ['gift', noaDepth, 0x264f41, 0xd8c7a9, 'pair'],
+  [collective]: ['gift', galleryDepth, 0x385633, 0xd1bfa9, 'pair'],
   [honolua]: ['surf', 31, 0x245061, 0xccc3ae, 'pair'],
   [aroma]: ['coffee', 37, 0x205749, 0xcac3b6, 'pair'],
   [earls]: ['grill', 21.87, 0x975d39, 0x99816c, 'pair'],

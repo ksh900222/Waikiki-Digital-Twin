@@ -53,12 +53,12 @@ export function showrooms(scene, profile, assets) {
       const target = new T.WebGLRenderTarget(phone ? 512 : 896, phone ? 384 : 640, { colorSpace: T.SRGBColorSpace })
       sideView = { ...glazing(target, phone, projection), target }
     }
-    const { x, z } = room.returnOrigin
+    const { x, z, direction = 1 } = room.returnOrigin
     sideCamera.projectionMatrix.copy(camera.projectionMatrix)
     sideCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
-    sideCamera.position.set(z - camera.position.z, camera.position.y, camera.position.x - x)
+    sideCamera.position.set(direction * (z - camera.position.z), camera.position.y, direction * (camera.position.x - x))
     sideCamera.quaternion.copy(camera.quaternion)
-    sideCamera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP, -Math.PI / 2)
+    sideCamera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP, -direction * Math.PI / 2)
     lookOut(renderer, sideCamera, { room, x: sideCamera.position.x, z: sideCamera.position.z }, space, update, sideView)
   }
   // Reverse the off-axis projection when a visitor looks back through the
@@ -69,7 +69,7 @@ export function showrooms(scene, profile, assets) {
     const windowMesh = secondary?.outside ?? outside
     if (secondary) {
       windowMesh.position.set(room.returnOrigin.x, h / 2, room.returnOrigin.z)
-      windowMesh.rotation.y = -Math.PI / 2
+      windowMesh.rotation.y = -(room.returnOrigin.direction ?? 1) * Math.PI / 2
     } else windowMesh.position.set(spec.entry, h / 2, 0)
     windowMesh.scale.set(w, h, 1)
     space.scene.add(windowMesh)
@@ -415,6 +415,13 @@ export function showrooms(scene, profile, assets) {
         space.lighting()
         item.mirror?.draw(renderer, lens, controls.glass.value)
         item.coast?.draw(renderer, lens, update)
+        // Through a corner shop the opposite window shows the perpendicular
+        // street. Only capture it when the eye is on its indoor side.
+        if (r.returnWindow?.returnOrigin.direction === -1 && lens.position.x > r.returnWindow.returnOrigin.x + 0.04) {
+          lookSide(renderer, lens, r.returnWindow, space, update)
+        } else if (r.returnOrigin?.direction === -1 && lens.position.z < -0.04) {
+          lookOut(renderer, lens, { room: r.main, x: lens.position.x, z: lens.position.z }, space, update)
+        }
         renderer.setRenderTarget(item.target)
         renderer.render(space.scene, lens)
       }

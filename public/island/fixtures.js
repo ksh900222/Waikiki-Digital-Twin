@@ -1,3 +1,4 @@
+import { avenueViews, avenueAtlas } from './royal345.js'
 import { royalViews, royalSigns } from './royal353.js'
 import { honolua, courtAtlas } from './banyanCourt.js'
 import { aroma, aromaAtlas } from './beachcomber.js'
@@ -323,6 +324,7 @@ export function components(room, assets, dining) {
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
+  if (Object.hasOwn(avenueViews, name)) avenueAtlas(ctx, name)
   if (name === honolua) courtAtlas(ctx)
   if (name === aroma) aromaAtlas(ctx)
   if (Object.hasOwn(saratogaViews, name)) saratogaAtlas(ctx, name)

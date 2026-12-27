@@ -30,8 +30,9 @@ export function reflectedView(projection, cam, room, eye, left, right, bottom, t
   cam.position.set(eye.x, eye.y, offset + near)
   cam.rotation.y = 0
   if (room.returnOrigin) {
-    cam.rotation.y = Math.PI / 2
-    cam.position.set(room.returnOrigin.x + cam.position.z, eye.y, room.returnOrigin.z - eye.x)
+    const { x, z, direction = 1 } = room.returnOrigin
+    cam.rotation.y = direction * Math.PI / 2
+    cam.position.set(x + direction * cam.position.z, eye.y, z - direction * eye.x)
   }
   cam.updateMatrixWorld()
 }

@@ -151,3 +151,41 @@ test('209 Kaiulani side pane reflects from the same aisle as the street pane', a
     }
   }
 })
+
+test('345 Royal Hawaiian opens both suites onto the avenue and reflects the corner on the left', async () => {
+  const { avenueFront, noa, collective, noaDepth, galleryDepth } = await import('../public/island/royal345.js')
+  const rooms = []
+  function frame(x = 0, z = 0, a = 0) {
+    return new Proxy({
+      sub(u, v, r = 0) {
+        return frame(x + Math.cos(a) * u + Math.sin(a) * v, z + Math.cos(a) * v - Math.sin(a) * u, a + r)
+      },
+      room(u, y, v, w, h, name, tile, glass, trim) {
+        rooms.push({ x, z, a, w, h, name, trim, panels: panes(glass, w, h), spec: { entry: 0, depth: noaDepth } })
+      },
+    }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  }
+  avenueFront({ frame: () => frame() })
+  const [front, side, gallery] = rooms
+  assert.equal(front.name, noa)
+  assert.equal(gallery.name, collective)
+  assert.equal(front.z, gallery.z)
+  assert.ok(front.x + front.w / 2 < gallery.x - gallery.w / 2)
+  assert.ok(Math.abs(gallery.w * galleryDepth - 568 * 0.3048 ** 2) < 1e-8)
+  for (const room of [front, gallery]) {
+    for (const [x, y, , w] of room.panels) if (y < 0) assert.ok(Math.abs(x) - w / 2 > room.trim[1])
+  }
+  assert.equal(side.name.main, noa)
+  assert.equal(side.a, -Math.PI / 2)
+  const origin = (side.returnOrigin = side.name.returnOrigin)
+  assert.ok(Math.abs(side.x - front.x - origin.x) < 1e-8)
+  assert.ok(Math.abs(side.z - front.z - origin.z) < 1e-8)
+  const cam = new PerspectiveCamera()
+  for (const visitor of [new Vector3(-1.11, 1.57, -3.01), new Vector3(1.27, 1.57, -10.45)]) {
+    const eye = new Vector3(visitor.z - origin.z, visitor.y, origin.x - visitor.x)
+    reflectedView(projection, cam, side, eye, 0, side.w, 0, side.h)
+    const offset = side.panels[0][2]
+    assert.ok(cam.position.distanceTo(new Vector3(2 * (origin.x - offset) - visitor.x, visitor.y, visitor.z)) < 1e-8)
+    assert.ok(cam.getWorldDirection(new Vector3()).x > 0.9999)
+  }
+})
