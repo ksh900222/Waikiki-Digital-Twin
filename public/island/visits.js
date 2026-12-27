@@ -1,3 +1,4 @@
+import { islandBurger } from './bigIsland.js'
 import { ross, golf, seasideViews } from './seaside333.js'
 import { topped, cuckoo, laneViews } from './royalLane.js'
 import { hys } from './hys.js'
@@ -32,6 +33,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [islandBurger]: '와이키키 쇼핑 플라자 · 1층 102호',
   [ross]: '시사이드 333 · 로스',
   [golf]: '시사이드 333 · 오하나 골프 110호',
   [topped]: '로열 하와이안 333 · 주문창',
@@ -170,7 +172,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -193,6 +195,10 @@ export function retailControls(rooms) {
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (name === islandBurger) {
+        const p = point.clone().addScaledVector(n, 6.97).addScaledVector(side, 1.886)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (Object.hasOwn(seasideViews, name)) {

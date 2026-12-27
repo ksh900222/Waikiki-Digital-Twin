@@ -1,3 +1,4 @@
+import { islandBurger, islandDining } from './bigIsland.js'
 import { topped, cuckoo, lanePlan } from './royalLane.js'
 import { hys, hysRoom } from './hys.js'
 import { ululani, iceRoom } from './ululani.js'
@@ -41,6 +42,7 @@ const oak = 0xd0a468,
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
   [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
+  [islandBurger]: [0x5f5342, 0x292626, 0x938b80, 0.123, -1],
   [topped]: [0x7cc8aa, 0xfff5dd, 0x98582f, 0.29, -1],
   [cuckoo]: [0x7cc8aa, 0xfff5dd, 0x98582f, 0.29, -1],
   [hys]: [0x632c1b, 0x502915, 0x65291e, 0.181, -1],
@@ -418,6 +420,7 @@ function teppan(f, x, z) {
 
 const plans = {
   [chang]: changRoom,
+  [islandBurger]: islandDining,
   [topped]: lanePlan,
   [cuckoo]: lanePlan,
   [hys]: hysRoom,
@@ -902,7 +905,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 

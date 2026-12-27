@@ -1,3 +1,4 @@
+import { islandBurger } from './bigIsland.js'
 import { ross, golf } from './seaside333.js'
 import { topped, cuckoo } from './royalLane.js'
 import { ululani } from './ululani.js'
@@ -16,6 +17,7 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [islandBurger]: ['grill', 9.48, 0x483128, 0x978d80, 'back'],
   [ross]: ['dress',27.78,0x195d98,0xc7c3b9,'pair'],
   [golf]: ['gift',12.07,0x983735,0xc8b99f,'pair'],
   [cuckoo]: ['bar', 17.04, 0xa26347, 0xaf755e, 'pair'],

@@ -1,3 +1,4 @@
+import { plaza102 } from './bigIsland.js'
 import { seasideRows } from './seaside333.js'
 import { laneRows } from './royalLane.js'
 import { hallRows } from './foodHall.js'
@@ -101,7 +102,7 @@ function decorate(m, key, patch) {
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
   map.streets.fronts = laneRows(hallRows(courtRows(beachRows(reserve151(lunchFronts(map.streets.fronts))))))
-  map.streets.fronts = seasideRows(map.streets.fronts)
+  map.streets.fronts = plaza102(seasideRows(map.streets.fronts))
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores

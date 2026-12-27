@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Big Island Burgers': 9.1,
   'Topped Waikiki': 17.04,
   'Cuckoo Coconuts': 17.04,
   "Hy's Steakhouse": 6.426,
@@ -620,4 +621,28 @@ test('Royal Hawaiian 333 has two street targets and one open seating court', asy
   assert.equal(a.parts.filter(p => p.kind === 'glass' && p.dx > 1 && p.x < 0).length, 4)
   assert.deepEqual(laneViews[topped].case, laneViews[cuckoo].pickup)
   assert.deepEqual(laneViews[cuckoo].case, laneViews[topped].court)
+})
+
+test('Plaza 102 connects the Seaside entrance and Lauula panes to a single dining room', async () => {
+  const { islandBurger, islandFront, plaza102 } = await import('../public/island/bigIsland.js')
+  const rooms = []
+  const facade = new Proxy({
+    sub: () => facade,
+    room(x, y, z, w, h, title, tile, panels) {
+      rooms.push({ w, h, title, panels })
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  islandFront(facade)
+  assert.equal(rooms.length, 2)
+  const [front, side] = rooms
+  assert.equal(front.title, islandBurger)
+  assert.equal(front.w, widths[islandBurger])
+  assert.equal(side.title.main, front.title)
+  assert.deepEqual(side.title.returnOrigin, { x: front.w / 2, z: -side.w / 2 })
+  for (const [u, v, , dx, dy] of front.panels)
+    if (v - dy / 2 < 0) assert.ok(Math.abs(u) - dx / 2 >= 0.903)
+  const [neighbor] = plaza102([[0, 0, 0, 8.43, 'Honolulu Souvenirs']])
+  assert.ok(Math.abs(neighbor[0] + neighbor[3] / 2 - 8.43 / 2) < 0.001)
+  assert.ok(Math.abs(8.43 - neighbor[3] - side.w) < 0.005)
+  assert.ok(side.panels.some(([u, v, , dx, dy]) => Math.abs(u) < dx / 2 && Math.abs(v) < dy / 2))
 })

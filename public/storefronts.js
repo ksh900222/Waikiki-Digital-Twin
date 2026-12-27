@@ -27,8 +27,8 @@ export function workshop(scene, map, kit, assets, profile) {
     const key = typeof text === 'function' ? text : [text, bg, fg, font].join('/')
     if (labels.has(key)) return labels.get(key)
     const i = labels.size
-    // Pack the detailed district into 78 rows without growing the phone texture.
-    const h = assets.signColumns ? 52 : 60,
+    // Pack the detailed district into 81 rows without growing the phone texture.
+    const h = assets.signColumns ? 50 : 60,
       w = 340,
       left = (i % columns) * w,
       top = Math.floor(i / columns) * h

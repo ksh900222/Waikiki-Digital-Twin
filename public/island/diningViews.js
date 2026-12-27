@@ -1,3 +1,4 @@
+import { islandBurger, islandViews } from './bigIsland.js'
 import { laneViews } from './royalLane.js'
 import { hys, hysViews } from './hys.js'
 import { ululani, iceViews } from './ululani.js'
@@ -20,6 +21,7 @@ import { cookieViews } from './cookies.js'
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
   [chang]: changViews,
+  [islandBurger]: islandViews,
   ...laneViews,
   [hys]: hysViews,
   [ululani]: iceViews,
