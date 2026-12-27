@@ -1,0 +1,69 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { storeFinishes } from '../public/island/stores.js'
+import { furnish } from '../public/island/furnish.js'
+import { fit } from '../public/island/tenants.js'
+
+// Actual shop openings along the walkable route.
+const widths = {
+  'CHAPEL HATS': 4.72,
+  'O’NEILL': 6.22,
+  'AKELA JEWELRY': 3.72,
+  'HI PARADISE': 3.72,
+  'ABC STORES': 11.86,
+  SEIKO: 8.985,
+  'Nā Hōkū': 9.66,
+  'Rip Curl': 9.86,
+  'Best Hawaiian Ukulele': 7.96,
+  'Under the Koa Tree': 8.2,
+  'Blue Ginger': 10.77,
+  'Kuhio Gift Outlet': 8.9,
+  'Kira x miffy': 8.44,
+}
+function interiorReach(obstacles, w, d) {
+  const visited = new Set(),
+    todo = [[0, 0]]
+  let reach = 0
+  for (let i = 0; i < todo.length; i++) {
+    const [u, v] = todo[i],
+      key = u + ',' + v,
+      x = u * 0.12,
+      z = -0.37 - v * 0.12
+    if (visited.has(key) || Math.abs(x) > w / 2 - 0.22 || v < 0 || -z > d - 0.22) continue
+    visited.add(key)
+    if (obstacles.some(([a, b, dx, dz]) => Math.abs(a - x) < dx + 0.22 && Math.abs(b - z) < dz + 0.22)) continue
+    reach = Math.max(reach, -z)
+    todo.push([u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1])
+  }
+  return reach
+}
+
+test('retail interiors keep a walkable route past the window displays', (t) => {
+  const ctx = { fillRect() {}, fillText() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} }
+  const previous = globalThis.document
+  t.after(() => {
+    if (previous) globalThis.document = previous
+    else delete globalThis.document
+  })
+  globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
+  assert.deepEqual(Object.keys(storeFinishes).sort(), Object.keys(widths).sort())
+  for (const [name, w] of Object.entries(widths)) {
+    const spec = fit(name, 3, w),
+      room = { name, w, h: 3.11, spec }
+    const glass = { value: true }
+    const model = furnish(room, { showrooms: { controls: { glass } } })
+    try {
+      const { width, depth } = spec
+      assert.ok(interiorReach(room.obstacles, width, depth) > depth * 0.62, name)
+      for (const [x, z, a, b] of room.obstacles)
+        assert.ok(Math.abs(x) + a <= width / 2 + 0.001 && z + b <= 0.001 && z - b >= -depth - 0.001, name)
+      for (const batch of model.scene.children) {
+        assert.ok(batch.instanceMatrix.array.every(Number.isFinite), name)
+        assert.ok(batch.instanceColor.array.every(Number.isFinite), name)
+        assert.equal(batch.material.uniforms.reflections, glass)
+      }
+    } finally {
+      model.dispose()
+    }
+  }
+})

@@ -1,3 +1,4 @@
+import { furnishStore, storeFinishes } from './stores.js'
 import { furnishDining, finishes } from './dining.js'
 import { cafeInterior, isCafePlan } from './cafes.js'
 import { components } from './fixtures.js'
@@ -13,9 +14,9 @@ export function furnish(room, assets) {
     name,
     spec: { type, width: w, entry, depth: d, accent, floor, id, layout, dark },
   } = room
-  const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, finishes[name])
+  const paletteRoom = finishes[name] ?? storeFinishes[name]
+  const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
   const { put, box } = frame()
-  const paletteRoom = finishes[name]
   const W = w / 2,
     wall = paletteRoom?.[0] ?? (dark ? 0x95644a : 0xf2e9d8)
   const color = (k) => palette[(k * 7 + id) % palette.length]
@@ -62,6 +63,10 @@ export function furnish(room, assets) {
     box(x, y + 0.31, z, 0.413, 0.286, 0.059, ink, 0, -0.18)
     box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
     box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
+  }
+  if (storeFinishes[name]) {
+    furnishStore(room, { frame, white, ink, gold, wood, till, bounce, rack, rail, showcase, hat, color })
+    return finish()
   }
   if (furnishDining(room, { frame, white, ink, gold, wood, till, bounce })) return finish()
   if (isCafePlan(name)) {
