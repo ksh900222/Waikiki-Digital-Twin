@@ -82,6 +82,20 @@ export function components(room, assets, dining) {
       ctx.fillRect(x + 48, 145 + j * 20, 17, 4)
     }
   }
+  if (name === 'TUDOR') {
+    ctx.fillStyle = '#e3e1df'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.fillStyle = '#27222b'
+    ctx.font = 'bold 95px Georgia'
+    ctx.fillText(name, 256, 52)
+    ctx.fillStyle = '#921228'
+    ctx.fillRect(0, 96, 512, 160)
+    ctx.fillStyle = '#fff'
+    ctx.font = '900 68px system-ui'
+    ctx.fillText('BORN TO', 256, 142)
+    ctx.font = '900 92px system-ui'
+    ctx.fillText('DARE', 256, 212)
+  }
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -128,6 +142,7 @@ export function components(room, assets, dining) {
     rock: oval,
     cascade: box,
     sky: box,
+    surf: box,
     glass: box,
   }
   function frame(ox = 0, oz = 0, a = 0) {
@@ -309,6 +324,18 @@ export function components(room, assets, dining) {
        #ifdef PART_board
         a*=.68+1.7*texture2D(albedo,vec2(p.x+p.z,p.y)*vec2(.71,.18)).rgb;
        #endif
+       #ifdef PART_surf
+        // Backlit curling wave on the entrance screen.
+        vec2 uv=tex-vec2(.37,.31);
+        float radius=length(uv);
+        float theta=atan(uv.y,uv.x);
+        float crest=radius-.4-.1*sin(theta);
+        float spray=texture2D(stone,tex*4.).r;
+        float foam=smoothstep(-.12,.08,crest+.19*spray+.018*sin(theta*14.));
+        float streak=.5+.5*sin(160.*crest+spray*12.);
+        a=mix(vec3(.006,.055,.22),vec3(.018,.35,.66),radius+.22*streak);
+        a=mix(a,vec3(.87,.97,1.),foam*(.64+spray));
+       #endif
        #ifdef PART_logo
         a=texture2D(labels,vec2(tex.x,.814+.185*tex.y)).rgb;
        #endif
@@ -381,7 +408,7 @@ export function components(room, assets, dining) {
        #if defined(PART_light) || defined(PART_spot)
         rgb=a*3.;
        #endif
-       #if defined(PART_logo) || defined(PART_menu)
+       #if defined(PART_logo) || defined(PART_menu) || defined(PART_surf)
         rgb+=a*.51;
        #endif
        #ifdef PART_frost

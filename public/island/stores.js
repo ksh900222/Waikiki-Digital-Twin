@@ -1,3 +1,4 @@
+import { furnishTudor } from './tudor.js'
 import { wellnessFinishes, furnishWellness } from './wellness.js'
 import { boutiqueFinishes, boutique } from './boutiques.js'
 
@@ -11,6 +12,7 @@ const ivory = 0xfff1d9,
 export const storeFinishes = {
   ...boutiqueFinishes,
   ...wellnessFinishes,
+  TUDOR: [0xdedee2, 0x26232c, 0xb39d8c, 0.26, 0],
   'CHAPEL HATS': [0x94705c, black, 0x815741, 0.75, 1],
   'O’NEILL': [0xd6c3a9, 0x43362e, 0xb89367, 0.68, 1],
   'AKELA JEWELRY': [0xf2dcad, ivory, 0xd6bb94, 0.74, 0],
@@ -74,6 +76,7 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
       )
     }
   }
+  if (name === 'TUDOR') return furnishTudor({ ...f, W, B, h, slab, plant, wall })
   if (Object.hasOwn(wellnessFinishes, name)) {
     furnishWellness(name, { ...f, W, B, h, slab, desk, lights, plant, wall })
     return
