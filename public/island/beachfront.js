@@ -1,3 +1,4 @@
+import { concessionFront, bistroWalk } from './beachsideBistro.js'
 import { parasol, board, pad, pillow, basalt } from './models.js'
 import { span, length } from './shoreline.js'
 import { towerEnd, station, concession, palms, lookouts, stands, wall, diamond, stones } from './site.js'
@@ -176,13 +177,16 @@ function publicBuildings(f) {
       g.box(0, 5.61, 0.666, w + 1.727, 0.268, 1.498, teak)
       g.box(0, 5.546, 1.343, w + 1.5, 0.179, 0.13, 0xb96c4d)
       g.solid('glow', 0, 5.459, 0.733, 0.761, 0.027, 0.11, 0xffe6bb)
+      if (!police && i === 1) {
+        concessionFront(g, w)
+        continue
+      }
       const n = Math.ceil(w / 3.965)
       for (let j = 0; j < n; j++) {
         const x = ((j + 0.5) / n - 0.5) * w
         const bay = g.sub(x, 0)
         bay.solid('shell', -w / n / 2, 3.886, 0.104, 0.178, 3.287, 0.216, white)
         bay.beam([-w / n / 2, 4.786, 0.16], [-w / n / 2, 5.464, 1.179], 0.128, teak, 'box')
-        if (!police && i === 1 && j >= 2) continue
         const door = (police && i === 0 && j === 1) || (!police && i === 2 && j === 0)
         const width = w / n - 0.521
         bay.box(0, door ? 3.586 : 4.111, 0.089, width, door ? 2.627 : 1.722, 0.12, teak)
@@ -200,32 +204,6 @@ function publicBuildings(f) {
       }
       if (police && i === 0)
         g.sign(0, 5.201, 0.175, 6.406, 0.479, 'HONOLULU  POLICE  DEPARTMENT', '#f7ead4', '#283349')
-      if (!police && i === 1) {
-        const bistro = g.sub(-3.46, 0)
-        bistro.box(0, 3.983, 0.112, 10.69, 2.215, 0.284, teak)
-        for (const j of [-1, 0, 1]) {
-          const cafe = bistro.sub(j * 3.441, 0.25)
-          interior(cafe, 3, 0, 4.085, 0.045, 3.218, 1.694)
-          counter(cafe.sub(0, 0.464), 3.391, false)
-          cafe.box(-1.67, 4.112, 0.469, 0.146, 1.936, 0.216, oak)
-          cafe.solid('glow', 0, 4.932, 0.414, 3.166, 0.047, 0.064, 0xffd182)
-          cafe.lamp(0, 4.881, 0.696, 6)
-          if (j) {
-            cafe.box(0.97, 4.106, 0.37, 1.24, 1.278, 0.127, metal)
-            for (const [k, t] of ['GARLIC SHRIMP', 'ISLAND PLATES', 'PINEAPPLE', 'BEACH BURGER'].entries())
-              cafe.sign(0.97, 4.544 - k * 0.292, 0.446, 1.149, 0.26, t, '#213837', '#f1ddae')
-          }
-        }
-        bistro.box(0, 5.368, 1.417, 11.593, 0.108, 2.307, teak, 0.105)
-        bistro.box(0, 5.038, 2.693, 11.622, 0.332, 0.088, teak)
-        bistro.sign(0, 5.017, 2.751, 5.936, 0.428, 'WAIKIKI  BEACHSIDE  BISTRO', '#523824', '#ffedc2')
-        for (const s of [-1, 1]) {
-          const x = s * 5.623
-          bistro.pole(x, 3.708, 2.472, 0.135, 3.01, teak)
-          bistro.block(x, 2.472, 0.246)
-          bistro.plant(x, 2.43, 2.727, 1.608, 4 + s, true)
-        }
-      }
     }
   }
   // Coral wall on the Diamond Head end of the lawn, ending at the beach lane.
@@ -478,8 +456,8 @@ function plaza(f, map) {
   for (const [x, z, a, n] of [
     [221.23, 23.39, -0.271, 14],
     [232.23, 41.483, 0.435, 12],
-    [208.973, 54.388, 0.117, 13],
-    [214.49, 49.678, -0.15, 8],
+    [212.713, 54.388, 0.117, 4],
+    [214.49, 49.678, -0.15, 5],
     [183.32, 17.876, 0.43, 6],
     [162.77, 54.15, 0, 17],
     [134.27, 59.737, 1.47, 11],
@@ -573,30 +551,17 @@ function pergola(f) {
       g.solid('glow', 0, 5.174, 0, 0.239, 0.103, 0.237, 0xffdb94)
       g.lamp(0, 5.174, 0, 4)
     }
-    if (j >= 1 && j <= 5) {
-      g.box(2.145, 3.612, -0.311, 0.462, 2.526, 0.112, 0xf3b62f)
-      for (const k of [-1, 0, 1])
-        g.solid(
-          'ball',
-          2.143,
-          3.641 + 0.498 * k,
-          -0.378,
-          0.28,
-          0.369,
-          0.049,
-          [0xd2771d, 0xf2cc42, 0x60823b][1 + k],
-        )
-    }
   }
+  bistroWalk(run, f)
   const gate = run.sub(0, 0, PI)
-  gate.solid('koa', 0, 5.779, 1.021, 2.808, 0.735, 0.189, teak)
-  gate.solid('ball', 0, 5.788, 1.115, 3.267, 0.921, 0.212, 0x80512e)
+
+  gate.solid('ball', 0, 5.788, 1.115, 3.597, 0.941, 0.217, 0xeba931)
   gate.sign(
     0,
     5.792,
     1.244,
     2.865,
-    0.453,
+    0.398,
     'Waikiki Beachside Bistro',
     '#eba931',
     '#38201b',
@@ -616,7 +581,7 @@ function pergola(f) {
   }
   for (const s of [-1, 1]) {
     gate.box(2.154 * s, 4.593, 0.296, 0.606, 0.784, 0.077, 0x1a3973)
-    for (const [j, t] of (s < 0
+    for (const [j, t] of (s > 0
       ? ['PUBLIC PARK', 'CLOSED', '12 AM TO 5 AM']
       : ['NO', 'SMOKING', 'BY LAW']
     ).entries())

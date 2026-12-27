@@ -128,7 +128,10 @@ export function shoreline(scene, map, assets) {
     skirt(stone, outline, 0.1, 2.267, 0xbba081)
   }
   for (const ring of [station, concession]) {
-    skirt(stone, ring, 2.18, 5.7, 0xf0dcae)
+    // Leave the entire pergola-facing edge to concessionFront. Its two
+    // service apertures must remain open all the way to the work counter.
+    if (ring === concession) skirt(stone, [ring[2], ring[3], ring[0], ring[1]], 2.18, 5.7, 0xf0dcae, false)
+    else skirt(stone, ring, 2.18, 5.7, 0xf0dcae)
     stone.flat(world(enlarge(ring, 1.39)), 5.64, 0x876242)
   }
   const finish = (batch, tex, norm, name, cast = false) => {
