@@ -418,11 +418,13 @@ export function bind(nav, resize, query) {
       nav.s.place + '|' + Math.floor(sky.instant / 60000) + '|' + speed + '|' + ui.$('quality').value
     if (last !== params) {
       const q = new URLSearchParams({
+        classic: '1',
         place: comparison(nav.s.place),
         date: ui.$('date').value,
         speed,
         time: ui.$('time').lastElementChild.textContent,
       })
+      if (q.get('place') !== nav.s.place) q.set('returnPlace', nav.s.place)
       if (ui.$('quality').value === '1.5') q.set('quality', 'high')
       link.href = './?' + q
       last = params

@@ -36,7 +36,7 @@ for (const [mode, config] of [
         body: js.replace('frame(last)', 'window.inspect={renderer,scene,nav,camera,map};frame(last)'),
       })
     })
-    await p.goto(url + '?place=overlook')
+    await p.goto(url + '?classic=1&place=overlook')
     await p.waitForSelector('#loading', { state: 'hidden' })
     const profile = selectProfile({}, new URLSearchParams('profile=' + mode))
     assert.equal(await p.getAttribute('body', 'data-profile'), mode)
@@ -176,7 +176,7 @@ for (const [mode, config] of [
       [],
     )
     // Exercise the very first animation frame with a tour selected by URL.
-    await p.goto(url + '?place=dukes&auto=1')
+    await p.goto(url + '?classic=1&place=dukes&auto=1')
     await p.waitForSelector('#loading', { state: 'hidden' })
     await p.waitForFunction(
       () => {

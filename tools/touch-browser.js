@@ -31,7 +31,7 @@ try {
   const touch = (type, ...touchPoints) =>
     c.send('Input.dispatchTouchEvent', { type: 'touch' + type, touchPoints })
   const read = () => p.evaluate(() => [...window.position, window.heading])
-  for (const path of ['island.html?place=passage', '?place=walk']) {
+  for (const path of ['island.html?place=passage', '?classic=1&place=walk']) {
     await p.goto(new URL(path, base).href)
     await p.waitForSelector('#loading', { state: 'hidden', timeout: 60000 })
     await p.waitForSelector('#stick')

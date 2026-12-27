@@ -133,6 +133,28 @@
         >© OpenStreetMap contributors</a
       >
     </div>
-    <script type="module" src="main.js"></script>
+    <script type="module">
+      // island.html also parses this document for its shared controls. Its
+      // DOMParser does not run this script or load a second WebGL scene.
+      const params = new URLSearchParams(location.search)
+      if (params.get('classic') !== '1') {
+        location.replace('./island.html' + location.search + location.hash)
+      } else {
+        document.title = '와이키키 · 비교용 구버전'
+        document.querySelector('.brand h1 + div').textContent = 'WAIKĪKĪ · 비교용 구버전'
+        const link = document.createElement('a')
+        link.id = 'latest'
+        link.className = 'glass version-link'
+        link.textContent = '최신 버전으로 →'
+        params.delete('classic')
+        if (params.has('returnPlace')) params.set('place', params.get('returnPlace'))
+        params.delete('returnPlace')
+        const latest = new URL('./island.html', location.href)
+        latest.search = params.toString()
+        link.href = latest.href
+        document.querySelector('.tools').prepend(link)
+        await import('./main.js')
+      }
+    </script>
   </body>
 </html>

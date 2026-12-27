@@ -26,7 +26,10 @@ try {
     await p.tap('#jump')
     await p.tap('#choices [data-key="' + key + '"]')
   }
-  await p.goto(new URL('island.html?place=pool&time=21:00&speed=0&metrics=1', base).href, { timeout: 60000 })
+  // Start at the public repository link, including a saved pool view.
+  const entry = new URL('?place=pool&time=23:15&speed=0&metrics=1', base)
+  await p.goto(entry.href, { timeout: 60000, waitUntil: 'commit' })
+  await p.waitForURL(new URL('island.html' + entry.search, base).href, { timeout: 60000 })
   await p.waitForFunction(
     () =>
       window.islandStats?.resident &&
@@ -36,6 +39,12 @@ try {
     { timeout: 60000 },
   )
   assert.equal(await p.locator('body').getAttribute('data-profile'), 'phone')
+  assert.equal(await p.locator('#choices .selected').getAttribute('data-key'), 'pool')
+  assert.equal(await p.locator('#time span').innerText(), '23:15')
+  assert.ok(await p.locator('#pace').isVisible())
+  const original = new URL(await p.locator('#original').getAttribute('href'), p.url())
+  assert.equal(original.searchParams.get('classic'), '1')
+  assert.equal(original.searchParams.get('returnPlace'), 'pool')
   await p.evaluate(async () => {
     const { Scene } = await import('./three.module.min.js')
     const original = Scene.prototype.onBeforeRender
@@ -47,6 +56,13 @@ try {
         const stats = window.passes
         if (!target) {
           stats.main++
+          if (!stats.furniture) {
+            stats.furniture = ['Lounger cushion', 'Pool parasol'].map((name) =>
+              scene.children.some(
+                (o) => o.name === name && o.visible && o.count > 0 && o.layers.test(camera.layers),
+              ),
+            )
+          }
           stats.lamps = scene.getObjectByName('Splash Bar lights').material.uniforms.power.value
         } else if (camera.layers.mask === 2) {
           stats.pool++
@@ -60,6 +76,7 @@ try {
   await p.waitForFunction(() => window.passes.pool > 0)
   assert.deepEqual((await read()).size, [256, 448])
   assert.equal((await read()).lamps, 1)
+  assert.deepEqual((await read()).furniture, [true, true])
   await shot('portrait')
   await p.setViewportSize({ width: 844, height: 390 })
   await p.waitForFunction(() => window.passes.size[0] === 448)
@@ -105,6 +122,14 @@ try {
   await shot('clean')
   await p.touchscreen.tap(495, 150)
   await p.waitForSelector('#jump')
+  await p.goto(original.href)
+  await p.waitForSelector('#loading', { state: 'hidden', timeout: 60000 })
+  assert.equal(await p.locator('#pace').count(), 0)
+  await p.tap('#latest')
+  await p.waitForSelector('#pace')
+  await p.waitForSelector('#loading', { state: 'hidden', timeout: 60000 })
+  assert.equal(await p.locator('#choices .selected').getAttribute('data-key'), 'pool')
+  assert.equal(await p.locator('#time span').innerText(), '23:15')
   assert.deepEqual(errors, [])
   console.log({ out, idle, after, town, shore })
 } finally {

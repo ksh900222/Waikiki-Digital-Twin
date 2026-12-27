@@ -4,6 +4,8 @@
 
 와이키키 베이와 쿠히오 비치에서 칼라카우아 거리, 인터내셔널 마켓 플레이스, 알라와이 운하까지 탐색하는 WebGL 2 시뮬레이터입니다. [괌 프로젝트](https://github.com/ksh900222/Guam-Digital-Twin)의 조작 방식과 일부 렌더링 자산을 활용했습니다.
 
+기본 주소는 휴대폰과 컴퓨터 모두 최신 장면을 엽니다. [카이울라니 수영장 야경](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=pool&time=23:15&speed=0)에서 아래쪽 **속도** 버튼을 확인할 수 있습니다. [비교용 구버전](https://ksh900222.github.io/Waikiki-Digital-Twin/?classic=1)에는 복원한 수영장과 정원이 없습니다. 구버전에서 **최신 버전으로 →**를 누르면 비교를 시작한 시점으로 돌아갑니다.
+
 ## 하와이 시각과 밤하늘
 
 [해변에서 해 지는 모습 보기](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=18:14&look=sun&speed=360) · [셰러턴 풀사이드의 저녁](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=garden&time=18:28&speed=360) · [시리우스가 지나는 밤하늘](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&time=21:00&look=stars&speed=600) · [달빛이 비치는 바다](https://ksh900222.github.io/Waikiki-Digital-Twin/island.html?place=wash&date=2026-04-02&time=05:00&look=moon&speed=60)
@@ -32,7 +34,7 @@
 
 칼라카우아와 쿠히오를 중심으로 일부 외관을 사진과 대조했습니다. [에비노미 위치 안내](https://www.ebinomi.net/locations.htm)를 참고해 마루가메 뒤 안뜰에 매장을 배치했습니다. 건물과 점포를 모두 개별 확인하지는 못했습니다. 지점별 자료가 부족한 곳은 지도 기반 외곽선에 업종별로 추정한 문과 차양을 조합합니다. 실내 배경 두 파일은 이미지 생성으로 만든 여덟 가지 예시입니다. 추가된 시점에서 기존 버전을 선택하면 인근의 기존 시점으로 이동합니다.
 
-새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 60개 시점을 선택할 수 있습니다. **기존 버전 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 셰러턴 발코니와 수영장 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
+새 버전은 오후 4시 40분부터 시작합니다. 하단 **위치 이동**에서 60개 시점을 선택할 수 있습니다. **구버전 비교 ↗** 버튼은 현재 선택한 장소와 날짜·시각·시간 배속으로 기존 웹을 새 탭에서 엽니다. 셰러턴 발코니와 수영장 시점에서 기존 버전을 열면 카이울라니 상가 앞에서 시작합니다. 자유 보행 중에는 선택한 장소의 출발점으로 돌아갑니다. 두 화면에서 이동 중인 사람과 차량은 시점에 따라 달라집니다.
 
 - 원래의 보행 경계, 지형과 건물 윤곽을 공유합니다. 알라와이 운하 약 528m, 쿠히오 거리 약 315m의 보행 경로를 추가했습니다. 걷기나 시선 조작으로 자동 투어를 멈출 수 있습니다.
 - Blender Cycles에서 건물 윤곽과 높이를 따라 지면에 들어오는 하늘빛과 벽의 반사광을 계산했습니다. 일조, 그림자, 점등과 수면은 실시간으로 변합니다. 객실 발코니는 멀리서 Cycles 외벽 이미지를 사용하고 가까이에서는 별도 입체 난간과 슬래브를 더합니다. 파라솔과 쿠션, 화분은 Blender로 만든 공유 메시입니다.
@@ -101,7 +103,7 @@ npm test
 
 약 63초 동안 마켓 쪽 보도를 따라 걸으며 롤렉스 진열장과 맞은편 아웃리거, 마켓 통로와 전기차 전시장을 바라봅니다. 아웃리거 현관에서는 앞으로 걸어 아치 아래로 들어갈 수 있습니다. 매장 진열품과 호텔 내부는 추정해 만든 장면입니다. 데스크톱에서 `quality=high`는 자동 해상도 조절을 끄고 최대 3840×2160에 해당하는 픽셀 수까지 렌더링합니다. 화면이 끊기면 환경 설정에서 표준 화질을 선택하세요.
 
-첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 29개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
+첫 화면은 **칼라카우아 거리의 마켓 쪽 보도**입니다. 하단의 **위치 이동**에서 60개 시점 중 하나를 고르세요. [인터내셔널 마켓 플레이스](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=market)에서 정면을 향해 전진하면 맞은편 차도와 목재 차양을 지나 반얀트리 안뜰에 도착합니다.
 
 [마켓 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=walk&auto=1) · [바다 쪽 보도 산책](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=center&auto=1) · [모아나 정문](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=portico) · [하얏트 아케이드](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=arcade) · [듀크스 레인](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=dukes) · [쿠히오 거리](https://ksh900222.github.io/Waikiki-Digital-Twin/?place=kuhio-ave)
 
@@ -115,7 +117,7 @@ npm test
 | 비행 고도 | E 상승, Q 하강 또는 휠 | 오른쪽에서 두 손가락으로 확대·축소 |
 | 화면 안내 | H | 설정에서 숨기고 화면을 터치해 복원 |
 
-기존 버전은 14시 30분부터 시작합니다. 주소에 `?place=hyatt&date=2026-03-21&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `time=now`는 현재 하와이 시각에 맞춥니다. `look=sun`, `look=moon`, `look=stars`로 시작 시선을 지정합니다. `lite=1`은 휴대폰용 설정입니다.
+기존 버전은 14시 30분부터 시작합니다. 주소에 `?classic=1&place=hyatt&date=2026-03-21&time=16:30&speed=60`과 같이 시작 조건을 지정할 수 있습니다. `time=now`는 현재 하와이 시각에 맞춥니다. `look=sun`, `look=moon`, `look=stars`로 시작 시선을 지정합니다. `lite=1`은 휴대폰용 설정입니다.
 
 ## 기기별 렌더링
 
