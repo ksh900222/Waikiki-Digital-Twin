@@ -1,3 +1,4 @@
+import { desi, leo, plazaSigns } from './seasideFood.js'
 import { harumi, scrolls } from './royalDining.js'
 import { avenueViews, avenueAtlas } from './royal345.js'
 import { royalViews, royalSigns } from './royal353.js'
@@ -335,6 +336,7 @@ export function components(room, assets, dining) {
   if (name === islandBurger) islandBoard(ctx)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
+  if (name === desi || name === leo) plazaSigns(ctx)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -496,6 +498,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
           ...(name === hys && (kind === 'rug' || kind === 'landscape') ? { HYS: 1 } : {}),
           ...(name === sunGrill && kind === 'floor' ? { TURF: 1 } : {}),
@@ -665,7 +668,7 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_stallSign
         float band=tint.r+2.*tint.g;
-        #ifdef TIKI_PATIO
+        #if defined(TIKI_PATIO) || defined(PLAZA_PRINT)
         a=texture2D(labels,vec2(tex.x,1.-.0625*(band+.98-.96*tex.y))).rgb;
         #else
         a=texture2D(labels,vec2(tex.x,1.-.125*(band+.98-.96*tex.y))).rgb;
@@ -863,6 +866,8 @@ export function components(room, assets, dining) {
        #endif
        #ifdef KINGS_MENU
         a=texture2D(labels,vec2(.289+.707*tex.x,.504+.305*tex.y)).rgb;
+       #elif defined(PLAZA_PRINT) && defined(PART_menu)
+        a=texture2D(labels,vec2((170.*(tint.r+2.*tint.g)+2.+166.*tex.x)/512.,.504+.242*tex.y)).rgb;
        #elif defined(PART_menu)
         a=texture2D(labels,vec2(tex.x,.502+.309*tex.y)).rgb;
        #endif

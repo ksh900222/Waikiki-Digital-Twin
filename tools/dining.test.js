@@ -15,6 +15,8 @@ const widths = {
   "Sam's Kitchen": 10.54,
   'Honolulu Skewer House': 10.54,
   'Big Island Burgers': 9.1,
+  "Desi's Indian Curry": 6.48,
+  "Leo's Taverna": 6.48,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
   'Topped Waikiki': 17.04,

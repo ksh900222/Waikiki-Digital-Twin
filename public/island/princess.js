@@ -1,3 +1,4 @@
+import { desi, leo, plazaFront } from './seasideFood.js'
 import { gableBay, italy, harumi, gable, izakaya } from './royalDining.js'
 import { noa, collective, avenueFront, avenueBay } from './royal345.js'
 import { sam, skewer, royalFront } from './royal353.js'
@@ -441,6 +442,8 @@ export function landmarks(work, map) {
         if (args[1] === noa) return avenueFront(work)
         if (args[1] === collective) return
         if (args[1] === sam) return work.shop(f, args[0], '', -1, args[3])
+        if (args[1] === desi) return plazaFront(f)
+        if (args[1] === leo) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === skewer) return royalFront(f)
         if (args[1] === sunGrill) return sunFront(f)
         if (args[1] === suzies) return suziesFront(work, f)

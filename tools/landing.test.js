@@ -128,3 +128,20 @@ test('Royal Hawaiian counter and terrace reflections crop to their own offsets a
     }
   }
 })
+
+test('Waikolu service windows share one right-wall reflection with a clear pickup gap', async () => {
+  const { plazaPane: pane } = await import('../public/island/seasideFood.js')
+  const lens = new PerspectiveCamera()
+  for (const z of [-16.212, -12.45, -17.64]) {
+    const eye = new Vector3(0.83, 1.62, z)
+    assert.ok(landingLens(lens, pane, eye, projection))
+    assert.ok(Math.abs(lens.position.x - (2 * pane.door - eye.x)) < 1e-6)
+    for (const s of [-1, 1]) {
+      for (const edge of [pane.gap, pane.width / 2]) {
+        const point = new Vector3(pane.door, pane.rise, pane.x + s * edge).project(lens)
+        assert.ok(Math.abs(point.x + 2 * s * edge / pane.width) < 1e-6)
+        assert.ok(Math.abs(point.y + 1) < 1e-6)
+      }
+    }
+  }
+})

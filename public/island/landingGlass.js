@@ -2,13 +2,18 @@ import * as T from '../three.module.min.js'
 // The recessed landing has two stationary side panes and an open central
 // passage. A single cropped reflection covers both panes, from either side.
 export function landingLens(lens, entry, eye, projection) {
-  const delta = eye.z + entry.door
+  // A right-wall hatch uses the same camera in a quarter-turned frame.
+  // Its local horizontal and normal axes are room +Z and -X.
+  const normal = entry.rightWall ? -eye.x : eye.z
+  const across = entry.rightWall ? eye.z : eye.x
+  const delta = normal + entry.door
   if (Math.abs(delta) < 0.04) return false
   const towardStreet = delta > 0
-  const x = eye.x - (entry.x ?? 0)
+  const x = across - (entry.x ?? 0)
   projection(lens, towardStreet ? -x : x, eye.y - entry.rise, Math.abs(delta), entry.width, entry.height ?? 2.18, 22)
-  lens.position.set(eye.x, eye.y, -entry.door - delta)
-  lens.rotation.y = towardStreet ? Math.PI : 0
+  if (entry.rightWall) lens.position.set(entry.door + delta, eye.y, across)
+  else lens.position.set(across, eye.y, -entry.door - delta)
+  lens.rotation.y = (towardStreet ? Math.PI : 0) - (entry.rightWall ? Math.PI / 2 : 0)
   lens.updateMatrixWorld()
   return true
 }
@@ -37,6 +42,7 @@ export function landingGlass(entry, space, phone, projection) {
  void main(){
   vec4 p=modelMatrix*vec4(position,1.);
   eye=cameraPosition-p.xyz;
+  ${entry.rightWall ? 'eye=vec3(eye.z,eye.y,-eye.x);' : ''}
   coord=uv;
   gl_Position=projectionMatrix*viewMatrix*p;
  }`,
@@ -54,7 +60,10 @@ export function landingGlass(entry, space, phone, projection) {
     }),
   )
   pane.material.forceSinglePass = true
-  pane.position.set(entry.x ?? 0, entry.rise + height / 2, -entry.door)
+  if (entry.rightWall) {
+    pane.rotation.y = -Math.PI / 2
+    pane.position.set(entry.door, entry.rise + height / 2, entry.x)
+  } else pane.position.set(entry.x ?? 0, entry.rise + height / 2, -entry.door)
   space.scene.add(pane)
   const lens = new T.PerspectiveCamera(),
     vp = new T.Matrix4(),
@@ -73,7 +82,7 @@ export function landingGlass(entry, space, phone, projection) {
         const restore = renderer.getRenderTarget(),
           shadow = renderer.shadowMap.needsUpdate
         try {
-          if (camera.position.z > -entry.door) street?.(lens)
+          if (entry.rightWall || camera.position.z > -entry.door) street?.(lens)
           renderer.setRenderTarget(target)
           renderer.render(space.scene, lens)
           due = now + (phone ? 166 : 83)
