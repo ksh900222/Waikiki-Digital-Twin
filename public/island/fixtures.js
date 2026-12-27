@@ -324,6 +324,7 @@ export function components(room, assets, dining) {
     cone,
     spot: tube,
     stock: box,
+    retailPack: box,
     pouch,
     carton: box,
     aloha: box,
@@ -586,6 +587,24 @@ export function components(room, assets, dining) {
         a=mix(a,ink.rgb,ink.a);
         gloss=.27;
        #endif
+       #ifdef PART_retailPack
+        // Printed labels belong to the carton face. One solid per pack,
+        // independent of the number of marks printed on it.
+        vec2 q=tex-vec2(.5,.43);
+        vec2 e=abs(q);
+        float variety=fract(dot(tint,vec3(8.37,2.71,7.11)));
+        vec3 paper=mix(vec3(.93,.84,.74),vec3(.026,.016,.036),step(.44,tint.r+tint.g));
+        float oval=length(q*vec2(1.,1.46))-.288;
+        float band=max(e.x-.41,e.y-.126);
+        float badge=mix(band,oval,step(.55,variety));
+        float aa=clamp(fwidth(badge),.006,.11);
+        a=mix(a,paper,1.-smoothstep(-aa,aa,badge));
+        float line=max(e.x-.28,abs(q.y-.326)-.03);
+        a=mix(a,paper,1.-smoothstep(-aa,aa,line));
+        float printLine=max(e.x-.185,abs(q.y)-.058);
+        a=mix(a,tint,(1.-smoothstep(-aa,aa,printLine))*.85);
+        gloss=.14;
+       #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);
         vec2 dotCell=fract(tex*vec2(3.,8.))-.5;
@@ -714,7 +733,7 @@ export function components(room, assets, dining) {
        #endif
        float joint=1.-.37*exp(-min(min(tex.x,1.-tex.x),min(tex.y,1.-tex.y))*60.);
        vec3 rgb=a*ao*diffuse;
-       #if defined(PART_box) || defined(PART_board) || defined(PART_stock)
+       #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)
         rgb*=joint;
        #endif
        vec3 R=reflect(-V,norm);

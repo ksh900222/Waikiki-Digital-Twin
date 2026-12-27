@@ -209,10 +209,7 @@ function run(f, x, z, a, len, n, shade, bottles = false) {
         g.put('tube', u, y + 0.107, 0.137, 0.096, 0.092, 0.096, i % 3 ? white : c)
       } else {
         const height = 0.306 - (variant % 4) * 0.029
-        g.put(variant % 4 === 0 ? 'stock' : 'box', u, y + 0.021 + height / 2, 0.086, 0.173, height, 0.184, c)
-        if (variant % 3 === 0) g.put('oval', u, y + 0.115, 0.179, 0.11, 0.11, 0.02, white)
-        else g.box(u, y + 0.094, 0.182, 0.134, 0.063, 0.011, variant % 2 ? ink : white)
-        g.box(u, y + 0.199, 0.183, 0.109, 0.017, 0.012, i % 4 === 0 ? white : ink)
+        g.put(variant % 4 === 0 ? 'stock' : 'retailPack', u, y + 0.021 + height / 2, 0.086, 0.173, height, 0.184, c)
       }
       g.box(u, y, 0.242, 0.075, 0.027, 0.008, white)
     }
