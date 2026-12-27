@@ -1,3 +1,4 @@
+import { lunchFronts } from './plateLunch.js'
 import { showrooms } from './showrooms.js'
 import { roomPlaces } from './balconies.js'
 import { roofscape, hedges } from './kalakaua.js'
@@ -86,6 +87,7 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
+  map.streets.fronts = lunchFronts(map.streets.fronts)
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores

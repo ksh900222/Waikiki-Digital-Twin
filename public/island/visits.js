@@ -1,3 +1,4 @@
+import { lunchSites, monarch, grove } from './plateLunch.js'
 import { aloCafe, smoke, units } from './kaiulani159.js'
 import { beachGrill } from './kuhioGrill.js'
 import { beach, marriott, outrigger } from './cookies.js'
@@ -13,6 +14,8 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [monarch]: '퍼시픽 모나크 · 프린스 에드워드 쪽',
+  [grove]: '울루니우 151 · 2025년 테라스',
   ...Object.fromEntries(Object.entries(units).map(([name, unit]) => [name, '카이울라니 159 · ' + unit[3]])),
   Starbucks: '기존 지도 표기 · 층 미확인',
   'Starbucks Royal Hawaiian': '로열 하와이안 센터 1층 A-104',
@@ -114,7 +117,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -135,6 +138,13 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      if (Object.hasOwn(lunchSites, name)) {
+        const shots = name === monarch ? [[5.9, 2.46], [5.61, 0]] : [[5.87, 3.616], [4.306, 2.26]]
+        for (const [d, dx] of shots) {
+          const p = point.clone().addScaledVector(n, d).addScaledVector(side, dx)
+          if (!map.blocked(p.x, p.z)) return p
+        }
+      }
       if (Object.hasOwn(units, name)) {
         // Keep the camera beside the palm and the queue at the 108 door.
         const dx = name === aloCafe ? -1.57 : name === smoke ? 0.51 : units[name][1]
@@ -267,7 +277,8 @@ export function retailControls(rooms) {
       if (e.code === 'Enter' && e.target === document.body && enter.getClientRects().length && !e.repeat)
         enter.click()
     })
-    const requested = slug(query.get('shop') || '')
+    const original = slug(query.get('shop') || '')
+    const requested = original === 'mes-bar-b-que' ? 'hanul-bbq' : original
     let initial = options.get(requested === 'abc' ? 'abc-stores-35' : requested)
     nav.tick = (dt) => {
       if (initial) {

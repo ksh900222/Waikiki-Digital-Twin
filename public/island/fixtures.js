@@ -1,3 +1,4 @@
+import { lunchSites, plateMenu } from './plateLunch.js'
 import { coffeeMenu, coffeePlans } from './islandCoffee.js'
 import { kingsAtlas } from './kings.js'
 import { beachGrill, grillSigns } from './kuhioGrill.js'
@@ -187,6 +188,7 @@ export function components(room, assets, dining) {
     ctx.fillText('SIM CARD', 256, 174, 473)
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
+  if (Object.hasOwn(lunchSites, name)) plateMenu(ctx, name)
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
@@ -393,7 +395,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
-    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill ? 1 : 0 },
+    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill || Object.hasOwn(lunchSites, name) ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },

@@ -1,3 +1,4 @@
+import { lunchSites, plateFront } from './plateLunch.js'
 import { coffeeFront, beachCoffee, royalCoffee, lobbyCoffee, courtFrame } from './coffeeFront.js'
 import { beachGrill, kuhioBeachShop } from './kuhioGrill.js'
 import { streetscape, borders } from './kalakaua.js'
@@ -355,6 +356,8 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === 'corner return') return
+        if (Object.hasOwn(lunchSites, args[1])) return plateFront(work, args[1], parasol)
         if (args[1] === 'Starbucks') {
           const [x, z] = f.at(0, 0)
           if (Math.hypot(x + 327.98, z + 290.71) < 1) return coffeeFront(f, royalCoffee, parasol)

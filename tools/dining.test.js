@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Me BBQ': 8.88,
+  'Hanul BBQ': 11.53,
   "McDonald's": 10.84,
   'Kai Fresh': 4.18,
   'Honolulu Cookie Company Beach Walk': 5.84,
@@ -337,5 +339,40 @@ test('coffee shop apertures match the interiors and glazing clears each entrance
     for (const [x, y, , w, h] of panes) {
       assert.ok(y - h / 2 > 0 || Math.abs(x - door) - w / 2 >= radius)
     }
+  }
+})
+
+test('Uluniu corner restaurants share a single interior between aligned front and return views', async () => {
+  const { lunchEdges, lunchSites, lunchFronts, plateFront } = await import('../public/island/plateLunch.js')
+  const { readFileSync } = await import('node:fs')
+  const { fronts } = JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url)))
+  const relocated = lunchFronts(fronts)
+  assert.deepEqual(lunchFronts(relocated), relocated)
+  assert.ok(!relocated.some(r => r[4] === "Me's Bar-B-Que"))
+  for (const [name, site] of Object.entries(lunchSites)) {
+    const rows = relocated.filter(r => r[4] === name)
+    assert.equal(rows.length, 1)
+    assert.deepEqual(rows[0].slice(0, 3), [site.x, site.z, site.a])
+    const rooms = []
+    function frame(x, z, a) {
+      return {
+        sub(u, v, b = 0) {
+          return frame(x + u * Math.cos(a) + v * Math.sin(a), z - u * Math.sin(a) + v * Math.cos(a), a + b)
+        },
+        room(u, y, v, w, h, title) { rooms.push({ x, z, a, u, v, w, title }) },
+        box() {}, pole() {}, block() {}, sign() {}, plant() {}, beam() {}, solid() {}, lamp() {},
+      }
+    }
+    plateFront({ frame }, name, {})
+    assert.equal(rooms.length, 2)
+    const [front, side] = rooms
+    assert.equal(front.title, name)
+    assert.equal(front.w, widths[name])
+    assert.equal(side.title.main, name)
+    assert.equal(side.a - front.a, Math.PI / 2)
+    const [x, , z, nx, nz] = lunchEdges[name]
+    const shift = site.side + site.depth / 2
+    assert.ok(Math.hypot(side.x - x + nz * shift, side.z - z - nx * shift) < 1e-6)
+    assert.ok(sample(name, front.w).parts.some(p => p.kind === 'glass' && p.dx > 2))
   }
 })

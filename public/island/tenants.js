@@ -1,3 +1,4 @@
+import { lunchSites, monarch, grove } from './plateLunch.js'
 import { beachGrill, grillWidth, grillDepth } from './kuhioGrill.js'
 import { isDeck, deckWidth, deckDepth } from './hyattPlan.js'
 import { beach, marriott, outrigger } from './cookies.js'
@@ -5,6 +6,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [monarch]: ['grill', lunchSites[monarch].depth, 0x902536, 0x514b45, 'back'],
+  [grove]: ['grill', lunchSites[grove].depth, 0x8a3222, 0x5e5047, 'left'],
   'Alo Cafe': ['coffee', 5.93, 0x368a85, 0x734f37, 'back'],
   'Hoku Wireless': ['gift', 6.88, 0xb62635, 0x8b8580, 'right'],
   "Smokey's": ['gift', 7.53, 0x155d43, 0xdfcba5, 'left'],
@@ -220,6 +223,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    Object.hasOwn(lunchSites, title) ? lunchSites[title].width :
     title === beachGrill ? grillWidth :
     title === 'Seoul Tofu House'
       ? 7.52

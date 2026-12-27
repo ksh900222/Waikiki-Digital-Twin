@@ -348,7 +348,7 @@ export function showrooms(scene, profile, assets) {
         item.right = right
         item.target.texture.repeat.set(w / span, 1)
         item.target.texture.offset.set((-w * 0.5 - left) / span, 0)
-        projection(lens, x - (right + left) / 2, y, d, span, h, spec.type === 'corner' ? 45 : spec.depth)
+        projection(lens, x - (right + left) / 2, y, d, span, h, spec.type === 'corner' ? 45 : r.main ? Math.max(spec.width, spec.depth) : spec.depth)
         lens.rotation.y = 0
         if (r.main) {
           // A single L-shaped sales floor has two non-orthogonal apertures.

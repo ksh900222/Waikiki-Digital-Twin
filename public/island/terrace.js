@@ -1,3 +1,4 @@
+import { lunchEdges } from './plateLunch.js'
 import { beachGrill, grillEdge } from './kuhioGrill.js'
 import { deckOutlook } from './hyattWater.js'
 import * as T from '../three.module.min.js'
@@ -5,6 +6,7 @@ import * as T from '../three.module.min.js'
 // Approximate view anchors clear of the opaque Alohilani and Kealohilani
 // roofs/podium. Street arrival points are separate from the dining areas.
 export const edges = {
+  ...lunchEdges,
   [beachGrill]: grillEdge,
   'Momosan Waikiki': [301, 2.24, 295, -0.851, 0.525],
   'Queensbreak Restaurant': [411.3, 10.82, 448.1, -0.684, 0.729],
