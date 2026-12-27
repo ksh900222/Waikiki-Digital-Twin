@@ -11,10 +11,11 @@ const palette = [
 export function furnish(room, assets) {
   const {
     w: opening,
-    h,
     name,
     spec: { type, width: w, entry, depth: d, accent, floor, id, layout, dark },
   } = room
+  const rise = room.spec.stairs?.rise ?? 0
+  const h = room.h + rise
   if (galleryFinishes[name]) return furnishGallery(room,assets)
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
@@ -60,6 +61,7 @@ export function furnish(room, assets) {
       }
     }
   }
+  if (rise) box(entry, room.h + rise / 2, 0.034, opening, rise, 0.068, wall)
   // Front reveals use the same metric aperture as the street view.
   for (const s of sides) {
     const span = (w - opening) / 2 - s * entry

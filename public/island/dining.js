@@ -1,3 +1,5 @@
+import { junctionPlans, junctionFinishes } from './junction.js'
+import { landing } from './laylow.js'
 import { courtyardFinishes, courtyardPlans } from './marketDining.js'
 import { kuhioFinishes, kuhioPlans } from './kuhio.js'
 import { strandPlans, strandFinishes } from './strand.js'
@@ -19,6 +21,7 @@ export const finishes = {
   ...strandFinishes,
   ...kuhioFinishes,
   ...courtyardFinishes,
+  ...junctionFinishes,
   'Tanaka of Tokyo': [0x432726, 0x291b17, 0x852825, 0.93, 1],
   'Kirin Restaurant': [0xc58b4f, 0xffce87, 0x683b2e, 0.75, 1],
   'Sushi Sho': [0x584036, 0x271917, 0x50362c, 0.82, 0],
@@ -368,6 +371,7 @@ const plans = {
   ...strandPlans,
   ...kuhioPlans,
   ...courtyardPlans,
+  ...junctionPlans,
   'Tanaka of Tokyo': (f) => {
     for (const s of sides) {
       teppan(f, s * 2.13, -3.03)
@@ -845,7 +849,7 @@ const plans = {
 export function furnishDining(room, parts) {
   const build = plans[room.name]
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
-  const f = furniture(room, parts)
+  const f = furniture(room, landing(room, parts))
   build(f)
   trim(f)
   return true

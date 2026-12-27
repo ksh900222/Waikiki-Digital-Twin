@@ -1,3 +1,4 @@
+import { landingGlass } from './landingGlass.js'
 import * as T from '../three.module.min.js'
 
 // The eye reflected behind the left wall looks along +X. In that view
@@ -12,6 +13,7 @@ export function mirrorLens(lens, center, size, eye, projection, height = size) {
   return true
 }
 export function wallMirror(room, space, phone, projection) {
+  if (room.spec?.stairs) return landingGlass(room.spec.stairs, space, phone, projection)
   const pair = room.name === 'MONCLER'
   if (!pair && room.name !== 'Kawaii Kawaii') return
   const diameter = pair ? 6.55 : 0.616,

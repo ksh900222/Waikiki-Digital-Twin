@@ -1,3 +1,4 @@
+import { floorAt } from './laylow.js'
 import { flight } from './galleryLevels.js'
 import { wallMirror } from './wallMirror.js'
 import { terrace } from './terrace.js'
@@ -194,7 +195,7 @@ export function showrooms(scene, profile, assets) {
       insideCamera.fov = camera.aspect < 0.86 ? 83 : 68
       insideCamera.aspect = camera.aspect
       insideCamera.updateProjectionMatrix()
-      const elevation = (visit.level || 0) * (room.h + flight.slab)
+      const elevation = (visit.level || 0) * (room.h + flight.slab) + floorAt(room.spec.stairs, z)
       insideCamera.position.set(x, elevation + Math.min(1.57, room.h * 0.61), z)
       insideCamera.rotation.set(pitch, -yaw, 0, 'YXZ')
       coast?.draw(renderer, insideCamera, update)

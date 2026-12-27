@@ -1,6 +1,27 @@
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
 export const diningViews = {
+  'Seoul Tofu House': {
+    entry: ['계단과 유리문', 0, -0.46, 0, 0.062],
+    door: ['중간참에서 본 입구', 0, -2.74, -0.18, 0.018],
+    hall: ['식탁과 조리창', 0.016, -6.685, 0.023, -0.054],
+    kitchen: ['오픈 키친', 0.026, -10.448, 1.36, -0.053],
+    glass: ['식당에서 본 계단', -0.441, -7.669, 3.49, -0.193],
+  },
+  "Luigi's Pizza": {
+    entry: ['입구와 입간판', 0, -0.45, 0, 0.075],
+    counter: ['피자 진열대', 0.171, -5.703, -0.29, -0.249],
+    glass: ['유리문과 거리', -0.232, -5.216, 3.57, -0.163],
+  },
+  'Secret Spot': {
+    bar: ['모자이크 바', -1.51, -0.731, 0.347, -0.101],
+    drinks: ['바 스툴과 진열장', 1.874, -3.164, -0.608, -0.11],
+  },
+  'Dukes Lane Market & Eatery': {
+    market: ['마켓 입구', 0, -0.41, 0.063, 0.163],
+    goods: ['진열대 사이', 0.046, -6.904, -0.687, -0.178],
+    cooler: ['냉장 코너', 2.393, -7.197, 0.619, -0.129],
+  },
   EbiNomi: {
     order: ['주문대와 원형 조명', 0, -0.54, -0.18, -0.06],
     case: ['유리 진열장', 0, -3.63, 2.41, -0.29],

@@ -1,6 +1,11 @@
+import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Seoul Tofu House': ['dining', 17.84, 0x90232b, 0xb5a797, 'right'],
+  "Luigi's Pizza": ['grill', 10.46, 0xa03b28, 0xaa8c6f, 'back'],
+  'Secret Spot': ['bar', 8.32, 0x214066, 0x805741, 'back'],
+  'Dukes Lane Market & Eatery': ['market', 13.98, 0x2d2924, 0xb0936f, 'pair'],
   '123 Body & Feet Relaxation': ['salon', 12.36, 0x755439, 0xbb8660, 'back'],
   'La Pure Spa & Cafe': ['salon', 11.78, 0x755439, 0xd7c295, 'back'],
   'Asana Spa': ['salon', 12.4, 0x755439, 0xc8ac95, 'back'],
@@ -182,23 +187,27 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
-    title === 'Hawaii’s Gold & Gems'
-      ? 7.438
-      : title === 'The Capital Grille'
-        ? 39.1
-        : type === 'corner'
-          ? 41
-          : type === 'steak'
-            ? 24.54
-            : title === 'crocs'
-              ? 9.68
-              : title === 'JUST FUN SOCKS'
-                ? 5.1
-                : title === 'KITH'
-                  ? 12.6
-                  : title === 'SEIKO'
-                    ? Math.max(w, 6.48)
-                    : w
+    title === 'Seoul Tofu House'
+      ? 7.52
+      : title === "Luigi's Pizza"
+        ? 5.949
+        : title === 'Hawaii’s Gold & Gems'
+          ? 7.438
+          : title === 'The Capital Grille'
+            ? 39.1
+            : type === 'corner'
+              ? 41
+              : type === 'steak'
+                ? 24.54
+                : title === 'crocs'
+                  ? 9.68
+                  : title === 'JUST FUN SOCKS'
+                    ? 5.1
+                    : title === 'KITH'
+                      ? 12.6
+                      : title === 'SEIKO'
+                        ? Math.max(w, 6.48)
+                        : w
   const entry =
     title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
@@ -212,6 +221,7 @@ export function fit(title, tile, w, seed = 0) {
     pale,
     width,
     entry,
+    stairs: entries[title],
     split: title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }

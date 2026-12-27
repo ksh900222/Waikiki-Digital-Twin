@@ -1,3 +1,4 @@
+import { entries } from './laylow.js'
 import * as T from '../three.module.min.js'
 import { inscription } from '../finishes.js'
 
@@ -227,6 +228,28 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
+  const stairs = entries[title]
+  if (stairs) {
+    const span = (w - stairs.width) / 2
+    f.room(0, y, 0.31, stairs.width, opening, title, 3, 0, [0, stairs.width / 2, 0.04, 0])
+    for (const s of [-1, 1]) {
+      f.solid('shell', (s * (w - span)) / 2, y, 0.356, span, opening, 0.256, milk)
+      f.solid('koa', (s * stairs.width) / 2, y, 0.487, 0.112, opening, 0.146, oak)
+    }
+    f.solid('shell', 0, top - 0.39, 0.411, w, 0.81, 0.544, milk)
+    f.sign(
+      0,
+      top - 0.39,
+      0.695,
+      stairs.width - 0.29,
+      0.494,
+      title,
+      title === 'Seoul Tofu House' ? '#81252b' : '#5f3d2b',
+      '#fff7df',
+      'bold SIZE Arial',
+    )
+    return
+  }
   if (title === 'SEIKO') return grandSeiko(f, w, top)
   f.room(0, y, 0.31, w, opening, title, back >= 0 ? [3, 1, 3, 6, 6, 6, 6, 7][back] : t, 0.101, [
     door,

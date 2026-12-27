@@ -63,7 +63,22 @@ export function components(room, assets, dining) {
     45,
     470,
   )
+  if (name === "Luigi's Pizza" || name === 'Dukes Lane Market & Eatery') {
+    const pizza = name === "Luigi's Pizza"
+    ctx.fillStyle = pizza ? '#fff4d6' : '#211f1c'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.font = pizza ? 'italic bold 64px Georgia' : '60px system-ui'
+    ctx.fillStyle = pizza ? '#543624' : '#ffe3be'
+    ctx.fillText(pizza ? 'Luigi’s' : 'M A R K E T', pizza ? 131 : 256, 48, pizza ? 214 : 460)
+    if (pizza) {
+      ctx.fillStyle = '#af252c'
+      ctx.font = 'bold 61px system-ui'
+      ctx.fillText('PIZZA', 361, 49, 227)
+    }
+  }
   const branchMenu = {
+    'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
+    "Luigi's Pizza": ['PIZZA', 'SLICES', 'DRINKS'],
     EbiNomi: ['SHRIMP', 'CURRY', 'PLATES'],
     'SATO SEAFOOD': ['POKE', 'DONBURI', 'SEAFOOD'],
     'Donut King': ['GLAZED', 'FILLED', 'COFFEE'],
@@ -248,7 +263,7 @@ export function components(room, assets, dining) {
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
     coast: { value: name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
-    dims: { value: new T.Vector3(w, h, d) },
+    dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
     tile: {
       value: dining
