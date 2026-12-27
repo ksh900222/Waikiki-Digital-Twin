@@ -112,3 +112,19 @@ test('Banyan Court keeps the ground floor clear and the historical store above t
   assert.ok(hit > courtRoute.gap && hit < courtRoute.width / 2)
   assert.ok(courtViews.deck[2] < -courtRoute.door)
 })
+
+test('Royal Hawaiian counter and terrace reflections crop to their own offsets and heights', async () => {
+  const { royalPanes } = await import('../public/island/royal353.js')
+  for (const pane of Object.values(royalPanes)) {
+    const lens = new PerspectiveCamera()
+    for (const sign of [-1, 1]) {
+      assert.ok(landingLens(lens, pane, new Vector3(-0.81, 1.57, sign - pane.door), projection))
+      for (const side of [-1, 1]) for (const top of [0, 1]) {
+        const corner = new Vector3(pane.x + side * pane.width / 2, pane.rise + top * pane.height, -pane.door)
+        corner.project(lens)
+        assert.ok(Math.abs(corner.x + sign * side) < 1e-6)
+        assert.ok(Math.abs(corner.y - (2 * top - 1)) < 1e-6)
+      }
+    }
+  }
+})

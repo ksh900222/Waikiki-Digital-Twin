@@ -5,7 +5,8 @@ export function landingLens(lens, entry, eye, projection) {
   const delta = eye.z + entry.door
   if (Math.abs(delta) < 0.04) return false
   const towardStreet = delta > 0
-  projection(lens, towardStreet ? -eye.x : eye.x, eye.y - entry.rise, Math.abs(delta), entry.width, 2.18, 22)
+  const x = eye.x - (entry.x ?? 0)
+  projection(lens, towardStreet ? -x : x, eye.y - entry.rise, Math.abs(delta), entry.width, entry.height ?? 2.18, 22)
   lens.position.set(eye.x, eye.y, -entry.door - delta)
   lens.rotation.y = towardStreet ? Math.PI : 0
   lens.updateMatrixWorld()
@@ -15,7 +16,8 @@ export function landingGlass(entry, space, phone, projection) {
   const resolution = phone ? 160 : 288
   const target = new T.WebGLRenderTarget(2 * resolution, resolution, { colorSpace: T.SRGBColorSpace })
   const gap = entry.gap ?? 0.772
-  const shape = new T.PlaneGeometry(entry.width, 2.18, 3, 1)
+  const height = entry.height ?? 2.18
+  const shape = new T.PlaneGeometry(entry.width, height, 3, 1)
   for (let i = 0; i < 8; i++) {
     const x = [-entry.width / 2, -gap, gap, entry.width / 2][i % 4]
     shape.attributes.position.setX(i, x)
@@ -52,7 +54,7 @@ export function landingGlass(entry, space, phone, projection) {
     }),
   )
   pane.material.forceSinglePass = true
-  pane.position.set(0, entry.rise + 1.09, -entry.door)
+  pane.position.set(entry.x ?? 0, entry.rise + height / 2, -entry.door)
   space.scene.add(pane)
   const lens = new T.PerspectiveCamera(),
     vp = new T.Matrix4(),

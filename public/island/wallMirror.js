@@ -1,3 +1,4 @@
+import { royalPanes } from './royal353.js'
 import { landingGlass } from './landingGlass.js'
 import * as T from '../three.module.min.js'
 
@@ -13,6 +14,7 @@ export function mirrorLens(lens, center, size, eye, projection, height = size) {
   return true
 }
 export function wallMirror(room, space, phone, projection) {
+  if (Object.hasOwn(royalPanes, room.name)) return landingGlass(royalPanes[room.name], space, phone, projection)
   if (room.spec?.stairs?.openAir) return
   if (room.spec?.stairs) return landingGlass(room.spec.stairs, space, phone, projection)
   const pair = room.name === 'MONCLER'

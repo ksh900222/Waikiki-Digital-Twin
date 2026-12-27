@@ -1,3 +1,4 @@
+import { royalViews } from './royal353.js'
 import { islandBurger, islandViews } from './bigIsland.js'
 import { laneViews } from './royalLane.js'
 import { hys, hysViews } from './hys.js'
@@ -33,6 +34,7 @@ export const diningViews = {
   ...breakfastViews,
   [greek]: greekViews,
   [ocean]: oceanViews,
+  ...royalViews,
   [sunGrill]: sunViews,
   ...lunchViews,
   [beachGrill]: grillViews,

@@ -1,3 +1,4 @@
+import { royalViews, royalSigns } from './royal353.js'
 import { honolua, courtAtlas } from './banyanCourt.js'
 import { aroma, aromaAtlas } from './beachcomber.js'
 import { saratogaAtlas, saratogaViews } from './saratoga.js'
@@ -217,6 +218,7 @@ export function components(room, assets, dining) {
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
   if (name === sunGrill) sunSigns(ctx)
+  if (Object.hasOwn(royalViews, name)) royalSigns(ctx, name)
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {

@@ -1,3 +1,4 @@
+import { sam, skewer, royalFront } from './royal353.js'
 import { honolua, courtPortal } from './banyanCourt.js'
 import { beachPortal } from './beachcomber.js'
 import { earlFront, earls } from './earls.js'
@@ -429,6 +430,8 @@ export function landmarks(work, map) {
         if (args[1] === cuckoo) return laneFront(f, parasol)
         if (args[1] === hys) return hysFront(f)
         if (args[1] === ululani) return iceFront(f)
+        if (args[1] === sam) return work.shop(f, args[0], '', -1, args[3])
+        if (args[1] === skewer) return royalFront(f)
         if (args[1] === sunGrill) return sunFront(f)
         if (args[1] === suzies) return suziesFront(work, f)
         if (args[1] === 'corner return') return

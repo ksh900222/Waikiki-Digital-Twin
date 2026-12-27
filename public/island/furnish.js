@@ -1,3 +1,4 @@
+import { royalViews } from './royal353.js'
 import { aroma } from './beachcomber.js'
 import { bills, inn, landingCeiling } from './walk280.js'
 import { northCeiling, northViews } from './beachWalkNorth.js'
@@ -33,7 +34,7 @@ export function furnish(room, assets) {
     box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
     box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
   }
-  if (room.spec.deck || name === sunGrill || Object.hasOwn(laneViews, name)) {
+  if (Object.hasOwn(royalViews, name) || room.spec.deck || name === sunGrill || Object.hasOwn(laneViews, name)) {
     furnishDining(room, {frame,white,ink,gold,wood,till,bounce})
     return finish()
   }

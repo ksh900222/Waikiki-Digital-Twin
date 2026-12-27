@@ -1,3 +1,4 @@
+import { sam, skewer } from './royal353.js'
 import { honolua, courtRoute } from './banyanCourt.js'
 import { aroma, cafeRoute } from './beachcomber.js'
 import { earls, approach } from './earls.js'
@@ -57,6 +58,8 @@ const bays = {
   [uplift]: ['gift', 5.92, 0x284443, 0x867563, 'right'],
   [suzies]: ['gift', 11.06, 0xa9233e, 0xd2bcab, 'pair'],
   [ocean]: ['grill', oceanSite.depth, 0x173884, 0x827465, 'back'],
+  [sam]: ['grill', 10.4, 0xae2a25, 0x906545, 'back'],
+  [skewer]: ['grill', 6.65, 0x266663, 0xbda992, 'back'],
   [sunGrill]: ['grill', 7, 0xce4927, 0x63733e, 'back'],
   [monarch]: ['grill', lunchSites[monarch].depth, 0x902536, 0x514b45, 'back'],
   [grove]: ['grill', lunchSites[grove].depth, 0x8a3222, 0x5e5047, 'left'],

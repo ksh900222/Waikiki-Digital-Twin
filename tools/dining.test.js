@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "Sam's Kitchen": 10.54,
+  'Honolulu Skewer House': 10.54,
   'Big Island Burgers': 9.1,
   'Topped Waikiki': 17.04,
   'Cuckoo Coconuts': 17.04,
@@ -645,4 +647,30 @@ test('Plaza 102 connects the Seaside entrance and Lauula panes to a single dinin
   assert.ok(Math.abs(neighbor[0] + neighbor[3] / 2 - 8.43 / 2) < 0.001)
   assert.ok(Math.abs(8.43 - neighbor[3] - side.w) < 0.005)
   assert.ok(side.panels.some(([u, v, , dx, dy]) => Math.abs(u) < dx / 2 && Math.abs(v) < dy / 2))
+})
+
+test('Royal Hawaiian 353 switches between two independent layouts behind the same open frontage', async () => {
+  const { royalFront, sam, skewer } = await import('../public/island/royal353.js')
+  let opening, selected
+  royalFront({
+    box() {}, solid() {}, lamp() {},
+    variantSign(x, y, z, w, h, signs) { return i => { selected = signs[i][0] } },
+    room(...args) { opening = args },
+  })
+  const [, , , width, , selection, , glass] = opening
+  assert.deepEqual(selection.variants, [skewer, sam])
+  assert.equal(glass, 0)
+  for (const [i, name] of selection.variants.entries()) {
+    selection.change(i)
+    assert.equal(selected.replace(/ +/g, ' ').replace('’', "'"), name.toUpperCase())
+    const { parts, light } = sample(name, width)
+    const panes = parts.filter(p => p.kind === 'glass')
+    assert.equal(panes.length, name === sam ? 2 : 7)
+    assert.equal(light.length, 4)
+    assert.ok(panes.every(p => {
+      const z = p.z + p.v * Math.cos(p.a) - p.u * Math.sin(p.a)
+      return z + (Math.abs(Math.sin(p.a)) * p.dx + Math.abs(Math.cos(p.a)) * p.dz) / 2 < -0.65
+    }))
+    assert.ok(panes.slice(0, 2).every(p => Math.abs(p.u) > p.dx / 2 + 0.32))
+  }
 })
