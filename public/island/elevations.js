@@ -2,10 +2,38 @@ import * as T from '../three.module.min.js'
 import { design, replaced, retailIds, PRINCESS, AINAHAU, OFFICE, BANDS, ARCADE } from './design.js'
 import { buildings } from '../city.js'
 
+// A procedural ground-floor pier can stick through an independent shop
+// portal. Project both of its local half axes onto the storefront frame.
+export function portalClearance(fronts) {
+  const bays = fronts
+    .filter(([, , , w, name, , h]) => name && w >= 3.1 && h >= 3)
+    .map(([x, z, a, w]) => ({ x, z, c: Math.cos(a), s: Math.sin(a), half: w / 2 - 0.16 }))
+  return (x, z, angle) => {
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    return bays.some((b) => {
+      const dx = x - b.x,
+        dz = z - b.z
+      const distance = dx * b.s + dz * b.c - 0.31
+      if (Math.abs(distance) > 0.47) return false
+      const along = Math.abs(dx * b.c - dz * b.s)
+      const co = Math.abs(c * b.c + s * b.s),
+        si = Math.abs(c * b.s - s * b.c)
+      if (Math.abs(distance) > 0.24 * si + 0.39 * co + 0.005 || along > b.half + 0.24 * co + 0.39 * si)
+        return false
+      // Also reject glancing misses at the ends of the opening.
+      const u = dx - 0.31 * b.s,
+        v = dz - 0.31 * b.c
+      return Math.abs(u * c - v * s) <= 0.245 + b.half * co && Math.abs(u * s + v * c) <= 0.395 + b.half * si
+    })
+  }
+}
+
 // Match the base wall quads to the same building identities as the streamed
 // balconies. Two buildings sharing a party wall may have different heights.
 const key = (x, z, u, v, h) => [x, z, u, v, h].map((t) => Math.round(t * 10)).join(',')
 export function elevations(scene, map, kit, assets, profile) {
+  const clipsShop = portalClearance(map.streets.fronts)
   const edges = new Map()
   let kind
   const tones = new Map([
@@ -43,6 +71,7 @@ export function elevations(scene, map, kit, assets, profile) {
     {
       ...kit,
       put(shape, x, y, z, w, h, d, ...args) {
+        if (shape === 'box' && w === 0.48 && h === 4.04 && d === 0.78 && clipsShop(x, z, args[1])) return
         // Recessed strips and curtain walls don't have projecting balcony slabs.
         if (
           (kind === PRINCESS || kind === AINAHAU || kind === OFFICE || kind === BANDS || kind === ARCADE) &&

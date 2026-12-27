@@ -1,3 +1,4 @@
+import { fronts, shopFront } from './central.js'
 import { entries } from './laylow.js'
 import * as T from '../three.module.min.js'
 import { inscription } from '../finishes.js'
@@ -153,6 +154,10 @@ function grandSeiko(f, w, top) {
 
 export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   if (!title || width < 3.1 || h < 3) return work.shop(f, width, title, t, h, style)
+  const [x, z] = f.at(0, 0)
+  // The two Iyasume entries have the same source tag. Keep the original
+  // Beach Walk slug and give the Pacific Monarch unit its own destination.
+  if (title === 'Musubi Cafe Iyasume' && Math.hypot(x - 346.01, z - 57.06) < 2) title = 'Musubi Cafe Iyasume Monarch'
   const spec = shops[title]
   // Bridge the setback between the threshold and sidewalk, below the
   // primary pavement so its curbs and tactile tiles retain priority.
@@ -198,8 +203,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const snack = /coffee|bakery|cafe|café|Berry|tea |ice cream|boba|latte|Jamba/i.test(title)
   const lodge = t < 0 || /hotel|apartment|villa|tower|resort|condominium/i.test(title)
   const sweet = /cookie|chocolat|candy|macadamia/i.test(title)
-  const [x, z] = f.at(0, 0),
-    id = Math.abs(Math.round(x * 79 + z * 97))
+  const id = Math.abs(Math.round(x * 79 + z * 97))
   const residential = /apartment|villa|townhouse|palms|towers|condominium|holiday surf/i.test(title)
   const business = /plaza|center|bank|galleria|lilia|hilton|island colony|pacific monarch/i.test(title)
   const bar = /grill|bar\b|tavern|pub|brewing|basalt|steak/i.test(title)
@@ -232,6 +236,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
+  if (Object.hasOwn(fronts, title)) return shopFront(f, title, w, y, opening, top)
   // The historic pizza window is recessed behind the street aperture.
   // Keep the central bay clear so its own glass and display remain visible.
   if (title === 'Slice of Waikiki Pizza') {

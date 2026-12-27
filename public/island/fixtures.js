@@ -1,4 +1,5 @@
 import * as T from '../three.module.min.js'
+import { pouch, packetLabels } from './packages.js'
 import { env } from '../environment.js'
 
 const box = new T.BoxGeometry()
@@ -77,6 +78,12 @@ export function components(room, assets, dining) {
     }
   }
   const branchMenu = {
+    'Musubi Cafe Iyasume Monarch': ['MUSUBI', 'BENTO', 'ROLLS'],
+    'Holoholo Café & Market': ['COFFEE', 'MARKET', 'DELI'],
+    Mikawon: ['BBQ', 'CHICKEN', 'SOUPS'],
+    'Musubi & Bento IYASUME': ['MUSUBI', 'BENTO', 'TEA'],
+    'Musubi Cafe Iyasume': ['MUSUBI', 'ROLLS', 'DRINKS'],
+    Jamba: ['SMOOTHIES', 'JUICE', 'BOWLS'],
     'Slice of Waikiki': ['PIZZA', 'WINGS', 'DRINKS'],
     'Slice of Waikiki Pizza': ['BY THE SLICE', 'WHOLE PIES', 'SODA'],
     'Il Gelato Hawaii': ['GELATO', 'SORBETTO', 'ACAI'],
@@ -115,6 +122,12 @@ export function components(room, assets, dining) {
   }
   // Descriptive sample menus, painted into the existing sign atlas.
   const board = {
+    'Musubi Cafe Iyasume Monarch': ['Egg / Bacon', 'Fish / Chicken', 'Shrimp / Salmon'],
+    'Holoholo Café & Market': ['Latte / Espresso', 'Snacks / Drinks', 'Salads / Sandwiches'],
+    Mikawon: ['Kalbi / Bulgogi', 'Original / Garlic', 'Tofu / Kimchi'],
+    'Musubi & Bento IYASUME': ['Egg / Teriyaki', 'Salmon / Chicken', 'Hot / Cold'],
+    'Musubi Cafe Iyasume': ['Salmon / Tuna', 'Egg / Shrimp', 'Tea / Juice'],
+    Jamba: ['Mango / Berry', 'Orange / Apple', 'Acai / Granola'],
     'Slice of Waikiki': ['Cheese / Pepperoni', 'Chicken / Buffalo', 'Soda / Water'],
     'Slice of Waikiki Pizza': ['Cheese / Sausage', 'Classic / Veggie', 'Cola / Water'],
     'Il Gelato Hawaii': ['Chocolate / Vanilla', 'Mango / Lemon', 'Berry / Banana'],
@@ -218,6 +231,7 @@ export function components(room, assets, dining) {
     cone,
     spot: tube,
     stock: box,
+    pouch,
     aloha: box,
     printSkirt: cone,
     light: box,
@@ -312,6 +326,7 @@ export function components(room, assets, dining) {
         { length: 4 },
         (_, i) => lights[Math.floor(i * Math.max(lights.length / 4, 1))] ?? new T.Vector4(0, 0, 0, 0),
       )
+    if (groups.has('pouch')) uniforms.packagePrint = { value: packetLabels() }
     for (const [kind, group] of groups) {
       const material = new T.ShaderMaterial({
         uniforms,
@@ -333,6 +348,9 @@ export function components(room, assets, dining) {
       varying vec3 p,N,tint;
       varying vec2 tex;
       uniform sampler2D albedo,stone,labels;
+      #ifdef PART_pouch
+       uniform sampler2D packagePrint;
+      #endif
       uniform float elapsed;
       uniform float day,tile,warmth,reflections;
       #if ROOM_LIGHTS
@@ -410,6 +428,12 @@ export function components(room, assets, dining) {
         float flow=sin(p.y*67.+elapsed*11.+p.x*38.)*.5+.5;
         a=mix(a,vec3(.56,.83,.97),flow*(abs(norm.y)>.7?.11:.68));
         gloss=.38;
+       #endif
+       #ifdef PART_pouch
+        float slot=floor(tint.r*5.+.5);
+        a=texture2D(packagePrint,vec2((slot+.028+tex.x*.944)/6.,tex.y)).rgb;
+        a*=.956+.044*cos(tex.x*68.+sin(tex.y*8.)*3.);
+        gloss=.19;
        #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);
@@ -547,6 +571,17 @@ export function components(room, assets, dining) {
           *transmission(q.x);
         float fresnel=.04+.96*pow(1.-clamp(abs(dot(V,norm)),0.,1.),5.);
         float glare=pow(max(0.,dot(R,sun)),190.)*beam;
+        #if ROOM_LIGHTS
+         // Intersect the reflected ray with the local lamp lobes. Their
+         // apparent angular size falls as the glass gets farther away.
+         for(int j=0;j<4;j++){
+          vec3 toLamp=pools[j].xyz-p;
+          float t=dot(R,toLamp);
+          vec3 miss=toLamp-R*t;
+          float radius=.012+.006*t*t;
+          shine+=pools[j].w*smoothstep(.04,.21,t)*exp(-dot(miss,miss)/radius);
+         }
+        #endif
         vec3 sky=mix(vec3(.12,.105,.081),vec3(.57,.76,.97),day);
         rgb=mix(vec3(.28,.36,.37),sky,windowLight)+shine*lamp+glare*vec3(4.,3.5,3.);
         opacity=min(.84,.064+.56*fresnel+.086*day*windowLight+.28*shine+.4*glare);

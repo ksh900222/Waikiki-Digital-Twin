@@ -9,6 +9,12 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Musubi Cafe Iyasume Monarch': 5.894,
+  'Holoholo Café & Market': 7.92,
+  Mikawon: 2.17,
+  'Musubi & Bento IYASUME': 3.48,
+  'Musubi Cafe Iyasume': 4.83,
+  Jamba: 5.46,
   'Slice of Waikiki': 8.75,
   'Slice of Waikiki Pizza': 4.28,
   'Il Gelato Hawaii': 10.62,

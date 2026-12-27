@@ -1,3 +1,4 @@
+import { fronts } from './central.js'
 import { galleryViews, clearFloor, levelAt } from './galleryLevels.js'
 import { diningViews } from './diningViews.js'
 import { wellnessViews } from './wellnessViews.js'
@@ -8,6 +9,9 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  'Musubi Cafe Iyasume Monarch': '퍼시픽 모나크',
+  'Musubi & Bento IYASUME': '씨사이드',
+  'Musubi Cafe Iyasume': '비치워크',
   'Slice of Waikiki': '씨사이드',
   'Slice of Waikiki Pizza': '옛 쿠히오 창구 · 이전 전',
   'Il Gelato Hawaii': '쿠히오 · 로열 하와이안',
@@ -77,7 +81,7 @@ export function retailControls(rooms) {
     visit = {
       room,
       level: 0,
-      x: room.spec.entry,
+      x: room.spec.entry + (fronts[room.name]?.[1] ?? 0),
       z: -0.37,
       yaw: 0,
       pitch: -0.08,
@@ -99,10 +103,12 @@ export function retailControls(rooms) {
     select.id = 'shopList'
     select.setAttribute('aria-label', '매장 앞으로 이동')
     select.add(new Option('매장 앞으로 이동…', ''))
-    function approach({ point, n, side, w, spec }) {
-      const distances = spec.featured
-        ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
-        : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+    function approach({ point, n, side, w, spec, name }) {
+      const distances = Object.hasOwn(fronts, name)
+        ? [4.31, 3.68, 5.17, 2.59, 2.28, 1.85, 5.71, 6.4, 1.35]
+        : spec.featured
+          ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
+          : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       for (const dx of [0, -0.14, 0.14, -0.31, 0.31, -0.45, 0.45]) {
         for (const d of distances) {
           const p = point

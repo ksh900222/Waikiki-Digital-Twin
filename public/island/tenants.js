@@ -2,6 +2,12 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Musubi Cafe Iyasume Monarch': ['cafe', 10.778, 0x8d4327, 0x8e5842, 'back'],
+  'Holoholo Café & Market': ['market', 14.97, 0x317479, 0xbda27e, 'pair'],
+  Mikawon: ['grill', 12.879, 0x843021, 0x997255, 'right'],
+  'Musubi & Bento IYASUME': ['cafe', 5.876, 0x853b29, 0x9c7045, 'back'],
+  'Musubi Cafe Iyasume': ['cafe', 7.453, 0xa13722, 0xae7952, 'left'],
+  Jamba: ['juice', 6.814, 0x66852a, 0xd6c4ab, 'back'],
   'Slice of Waikiki': ['grill', 6.95, 0x295978, 0xbab5a8, 'back'],
   'Slice of Waikiki Pizza': ['grill', 5.28, 0x343135, 0x917961, 'back'],
   'Il Gelato Hawaii': ['cafe', 5.83, 0xea748b, 0xbb8261, 'back'],
@@ -224,8 +230,8 @@ export function fit(title, tile, w, seed = 0) {
     id,
     dark,
     pale,
-    width,
-    entry,
+    width: title === 'Mikawon' ? 9.59 : width,
+    entry: title === 'Mikawon' ? 1.051 : entry,
     stairs: entries[title],
     split: title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
