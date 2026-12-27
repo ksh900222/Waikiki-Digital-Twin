@@ -1,3 +1,4 @@
+import { brunch, grind, brunchRoom, grindRoom } from './kuhioBreakfast.js'
 import { greek, yogurt } from './paradise.js'
 import { ocean, oceanRoom } from './blueOcean.js'
 import { sunGrill, sunCourt } from './sunGrill.js'
@@ -29,6 +30,8 @@ const oak = 0xd0a468,
 // Branch finishes: lining, ceiling, floor, light temperature, tile or boards.
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
+  [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
+  [grind]: [0xf9f7f0, 0xfbfaf6, 0xddd9cc, 0.16, 0],
   [ocean]: [0xd3b48a, 0xd3cebd, 0x666164, 0.18, -1],
   [sunGrill]: [0xf8f4ec, 0xffffff, 0x5b7040, 0.2, -1],
   [monarch]: [0x605754, 0x252220, 0x574f4a, 0.64, -1],
@@ -132,7 +135,7 @@ function furniture(room, parts) {
       }
     }
     g.put(round ? 'tube' : 'board', 0, 0.767, 0, 0.94, 0.066, 0.91, tone)
-    tableware(g, -0.04, 0, 0.801)
+    if (name !== brunch) tableware(g, -0.04, 0, 0.801)
     for (let j = 0; j < chairs; j++) {
       const q = a + (j * pi * 2) / chairs
       chair(...polar(x, z, q, 0.708), q, pad)
@@ -390,6 +393,8 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [grind]: grindRoom,
+  [brunch]: brunchRoom,
   [ocean]: oceanRoom,
   [sunGrill]: sunCourt,
   ...lunchPlans,
@@ -861,7 +866,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 

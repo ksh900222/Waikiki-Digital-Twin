@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Ride and Grind': 3.44,
+  'Brunch Spot': 3.52,
   'Blue Ocean Seafood & Steak': 9.6,
   "O'sun Grill": 8.78,
   'Me BBQ': 8.88,
@@ -412,4 +414,31 @@ test('Blue Ocean opens four partial sliders into one galley with a clear custome
     const depth = (x - oceanSite.x) * Math.sin(oceanSite.a) + (z - oceanSite.z) * Math.cos(oceanSite.a)
     assert.ok(depth > 9.9 && depth < 10.6)
   }
+})
+
+test('Liliuokalani uses one raised two-pane opening and changes signs without replacing the room', async () => {
+  const { brunchFront, grindFront, setDiningHour, grind, brunch, site204 } = await import('../public/island/kuhioBreakfast.js')
+  const rooms = [], changes = []
+  const face = new Proxy({
+    sub: () => face,
+    room: (x,y,z,w,h,name,tile,panes) => rooms.push({name,w,panes}),
+    variantSign: () => (index) => changes.push(index),
+  }, {get: (o,key) => o[key] ?? (()=>{})})
+  brunchFront({ frame(x,z,a) {
+    assert.deepEqual({x,z,a},site204)
+    return face
+  } })
+  grindFront(face)
+  assert.deepEqual(rooms.map(r=>r.name),[brunch,grind])
+  for (const {w,name,panes} of rooms) {
+    assert.equal(w,widths[name])
+    assert.equal(panes.length,3)
+    assert.ok(panes.every(([x,,,dx])=>Math.abs(x)+dx/2 <= w/2))
+  }
+  const [door,...windows] = rooms[0].panes
+  const bottom = p => 1.555 + p[1] - p[4] / 2
+  assert.ok(bottom(door)<0.15 && windows.every(p=>bottom(p)>.78))
+  for (const h of [9,11,15.99,16,20,23,0,6]) setDiningHour(h)
+  assert.deepEqual(changes,[0,0,0,1,1,1,0,0,0])
+  assert.equal(rooms.length,2)
 })

@@ -1,3 +1,4 @@
+import { brunch, grind, brunchFront, grindFront } from './kuhioBreakfast.js'
 import { uplift, nene, corner209, cafe209 } from './kaiulani209.js'
 import { greek, wash, paradiseFront, garage } from './paradise.js'
 import { suzies, suziesFront } from './kaiulani151.js'
@@ -361,6 +362,11 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === grind) return grindFront(f)
+        if (args[1] === brunch) {
+          work.shop(f, args[0], '', -1, args[3])
+          return brunchFront(work)
+        }
         if (args[1] === uplift) return corner209(f)
         if (args[1] === nene) return cafe209(f)
         if (args[1] === wash) return paradiseFront(f)

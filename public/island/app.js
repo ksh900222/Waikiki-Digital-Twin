@@ -1,3 +1,4 @@
+import { setDiningHour, site204 } from './kuhioBreakfast.js'
 import { reserve151 } from './kaiulani151.js'
 import { oceanParking } from './blueOcean.js'
 import { lunchFronts } from './plateLunch.js'
@@ -137,7 +138,7 @@ export function buildings(scene, map, kit, assets, profile) {
 }
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
-  let far, bark, crown
+  let far, bark, crown, sprays
   coast.vegetation(
     map,
     {
@@ -150,6 +151,7 @@ export function vegetation(map, kit, assets, profile) {
         kit.beam(start, end, r, c, g)
       },
       put(g, ...p) {
+        if (g.name === 'Leaf sprays') sprays = g
         if (g.name === 'Coconut leaflets') return
         if (g.name === 'Leaf sprays' || g === 'orb') {
           const [u, v] = local(p[0], p[2])
@@ -185,6 +187,20 @@ export function vegetation(map, kit, assets, profile) {
     assets,
     profile,
   )
+  if (sprays && bark) {
+    const { x, z, a } = site204
+    const bough = (u, y, v) => [x + u * Math.cos(a) + v * Math.sin(a), y, z - u * Math.sin(a) + v * Math.cos(a)]
+    const root = bough(-0.32, 2.04, 2.144)
+    const fork = bough(-0.28, 5.22, 2.18)
+    kit.beam(root, fork, 0.78, 0xc1a690, bark)
+    map.obstruct(root[0], root[2], 0.29)
+    map.lighting.shade(root[0], root[2], 3.61, 0.43)
+    for (let j = 0; j < 7; j++) {
+      const p = bough((j - 3) * 0.736, 6.74 + 0.48 * Math.cos(j), 2.51 + 0.89 * Math.sin(3.47 * j))
+      kit.beam(fork, p, 0.106, 0x655039)
+      kit.put(sprays, ...p, 3.14, 2.58, 3.64, 0x7caa46, j * 1.4)
+    }
+  }
   // The curved palm at 151 Kaʻiulani shares the existing foliage batches.
   // Keep the procedural vegetation sequence untouched.
   if (bark && crown) {
@@ -454,6 +470,7 @@ export function bind(nav, resize, query) {
     const params =
       nav.s.place + '|' + Math.floor(sky.instant / 60000) + '|' + speed + '|' + ui.$('quality').value
     if (last !== params) {
+      setDiningHour(sky.minute / 60)
       const q = new URLSearchParams({
         classic: '1',
         place: comparison(nav.s.place),

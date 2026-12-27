@@ -1,3 +1,4 @@
+import { brunch, grind } from './kuhioBreakfast.js'
 import { uplift, nene } from './kaiulani209.js'
 import { greek, wash } from './paradise.js'
 import { suzies } from './kaiulani151.js'
@@ -11,6 +12,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [grind]: ['coffee', 5.26, 0x453630, 0xd6d1c1, 'back'],
+  [brunch]: ['dining', 8.29, 0x42362e, 0xd2c2a4, 'right'],
   [uplift]: ['gift', 5.92, 0x284443, 0x867563, 'right'],
   [suzies]: ['gift', 11.06, 0xa9233e, 0xd2bcab, 'pair'],
   [ocean]: ['grill', oceanSite.depth, 0x173884, 0x827465, 'back'],
@@ -233,6 +236,8 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === grind ? 4.29 :
+    title === brunch ? 6.03 :
     title === nene ? 5.22 :
     title === greek || title === wash ? 4.32 :
     title === suzies ? 19.2 :

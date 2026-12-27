@@ -1,3 +1,4 @@
+import { brunch, grind } from './kuhioBreakfast.js'
 import { uplift, nene, neneViews } from './kaiulani209.js'
 import { greek, wash } from './paradise.js'
 import { suzies } from './kaiulani151.js'
@@ -19,6 +20,8 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [grind]: '쿠히오 2443 · 카페',
+  [brunch]: '릴리우오칼라니 204 · 스시 스폿과 공용',
   [uplift]: '카이울라니 209 · 9호',
   [nene]: '카이울라니 209 · 12호',
   [greek]: '카이울라니 150 · 1층',
@@ -129,7 +132,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -150,6 +153,10 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      if (name === brunch || name === grind) {
+        const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
       if (name === uplift || name === nene) {
         const p = point.clone().addScaledVector(n, 4.13).addScaledVector(side, name === uplift ? 2.73 : -0.67)
         if (!map.blocked(p.x, p.z)) return p

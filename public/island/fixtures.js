@@ -1,3 +1,4 @@
+import { grind, grindPrint } from './kuhioBreakfast.js'
 import { uplift, upliftAtlas } from './kaiulani209.js'
 import { greek, wash, paradiseLabels } from './paradise.js'
 import { sunGrill, sunSigns } from './sunGrill.js'
@@ -192,6 +193,7 @@ export function components(room, assets, dining) {
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (Object.hasOwn(lunchSites, name)) plateMenu(ctx, name)
+  if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
   if (name === sunGrill) sunSigns(ctx)
@@ -505,7 +507,12 @@ export function components(room, assets, dining) {
         vec3 marble=texture2D(stone,st*.25).rgb;
         if(coast>2.5 || tile<-.5) {
           vec2 scale=tile<-.5?vec2(1.64):vec2(1.28,1.82);
-          vec2 joints=abs(fract(p.xz*scale+.5)-.5);
+          vec2 grid=p.xz*scale;
+          if(tile < -1.5){
+            grid=p.xz*vec2(1.82,3.64);
+            grid.x+=.5*mod(floor(grid.y),2.);
+          }
+          vec2 joints=abs(fract(grid+.5)-.5);
           a*=(.91+.17*marble)*(.8+.2*smoothstep(.001,.009,min(joints.x,joints.y)));
         } else if(tile>2.5) {
           // Chevron oak boards in L103. Reverse the grain at each mitre.
