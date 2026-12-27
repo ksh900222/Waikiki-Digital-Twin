@@ -1,3 +1,4 @@
+import { nail, sole, ice, inkShop, mac, studioStairs, grillStairs } from './kuhio2229.js'
 import { aloh, tapas } from './cooper.js'
 import { butcher, aloha } from './marineSurf.js'
 import { ramp, lobby, desk } from './lauulaDrive.js'
@@ -38,6 +39,10 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [nail]: ['salon', 7.94, 0xb14484, 0xbdb5a4, 'pair'],
+  [sole]: ['shoe', 9, 0x879432, 0xc5ad8c, 'pair'],
+  [inkShop]: ['salon', 13, 0x293743, 0x848283, 'pair'],
+  [mac]: ['grill', 25.6, 0x952420, 0xac8265, 'pair'],
   [butcher]: ['bar', 9.24, 0x61321f, 0x584840, 'back'],
   [aloha]: ['dining', 13.44, 0x392c23, 0x504c47, 'back'],
   [noa]: ['gift', noaDepth, 0x264f41, 0xd8c7a9, 'pair'],
@@ -323,7 +328,7 @@ export function fit(title, tile, w, seed = 0) {
   layout ??= ['left', 'right', 'pair', 'back'][id % 4]
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
-  const width =
+  const width = title === inkShop ? 6.4 : title === ice ? 10.62 :
     title === bario || title === noodle ? 36 :
     title === rivals ? 6.68 :
     title === meet || title === kahuna ? 9.36 :
@@ -378,7 +383,7 @@ export function fit(title, tile, w, seed = 0) {
                       : title === 'SEIKO'
                         ? Math.max(w, 6.48)
                         : w
-  const entry =
+  const entry = title === ice ? 1.176 :
     title === bario || title === noodle ? -11 :
     title === gyu ? -0.57 : title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
@@ -393,7 +398,7 @@ export function fit(title, tile, w, seed = 0) {
     deck: isDeck(title),
     width: title === 'Kings & Queens' ? 18.8 : title === 'alo' ? 11.64 : isDeck(title) ? deckWidth : title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
     entry: title === 'alo' ? 1.71 : isDeck(title) ? -5.64 : title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
-    stairs: maliaStairs[title] ?? (title === meet || title === kahuna ? ohiaStairs : title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title]),
+    stairs: title === inkShop ? studioStairs : title === mac ? grillStairs : maliaStairs[title] ?? (title === meet || title === kahuna ? ohiaStairs : title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title]),
     split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }

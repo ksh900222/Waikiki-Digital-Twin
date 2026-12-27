@@ -1,3 +1,4 @@
+import { ice } from './kuhio2229.js'
 import { upperTenant } from './cooper.js'
 import { ramp, rampLevel } from './lauulaDrive.js'
 import { bario, noodle, stixFloor } from './stix.js'
@@ -418,7 +419,7 @@ export function showrooms(scene, profile, assets) {
           // A single L-shaped sales floor has two non-orthogonal apertures.
           // Transform the eye into the primary storefront coordinates.
           relative.subVectors(eye, r.main.point)
-          lens.position.set(relative.dot(r.main.side), relative.y, relative.dot(r.main.n))
+          lens.position.set(relative.dot(r.main.side) + (r.main.name === ice ? r.main.spec.entry : 0), relative.y, relative.dot(r.main.n))
           lens.rotation.y = Math.atan2(r.n.dot(r.main.side), r.n.dot(r.main.n))
         } else lens.position.x = x + spec.entry
         if (space.upstairs) space.upstairs.visible = false
@@ -427,9 +428,10 @@ export function showrooms(scene, profile, assets) {
         item.coast?.draw(renderer, lens, update)
         // Through a corner shop the opposite window shows the perpendicular
         // street. Only capture it when the eye is on its indoor side.
-        if (r.returnWindow?.returnOrigin.direction === -1 && lens.position.x > r.returnWindow.returnOrigin.x + 0.04) {
+        const sideOpening = r.returnWindow?.returnOrigin
+        if (sideOpening && (sideOpening.direction === -1 ? lens.position.x > sideOpening.x + 0.04 : r.name === ice && lens.position.x < sideOpening.x - 0.04)) {
           lookSide(renderer, lens, r.returnWindow, space, update)
-        } else if (r.returnOrigin?.direction === -1 && lens.position.z < -0.04) {
+        } else if ((r.returnOrigin?.direction === -1 || r.main?.name === ice) && lens.position.z < -0.04) {
           lookOut(renderer, lens, { room: r.main, x: lens.position.x, z: lens.position.z }, space, update)
         }
         renderer.setRenderTarget(item.target)

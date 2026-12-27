@@ -1,3 +1,4 @@
+import { mac } from './kuhio2229.js'
 import { aloh } from './cooper.js'
 import { lauLabels, lauKeys, ramp } from './lauulaDrive.js'
 import { passageViews, passageLabels } from './seaside325.js'
@@ -242,7 +243,7 @@ export function components(room, assets, dining) {
   if (name === bario || name === noodle) stixSigns(ctx)
   if (name === sunGrill) sunSigns(ctx)
   if (Object.hasOwn(royalViews, name)) royalSigns(ctx, name)
-  if (name === beachGrill) grillSigns(ctx)
+  if (name === beachGrill || name === mac) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
     ctx.fillStyle = '#282425'

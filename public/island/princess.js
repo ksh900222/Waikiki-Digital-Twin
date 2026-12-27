@@ -1,3 +1,4 @@
+import { nail, sole, ice, macFront, kuhioFront } from './kuhio2229.js'
 import { cooperFront, cafeFront, shuttered, cooperBay, nature, tapas, zigu } from './cooper.js'
 import { marineFront, marineBay, terraceBlocked } from './marineSurf.js'
 import { rampFront, centerFront, centerSide, wind } from './lauulaDrive.js'
@@ -413,6 +414,9 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === nail) return macFront(f)
+        if (args[1] === sole) return kuhioFront(f)
+        if (args[1] === ice || args[1] === 'Skin Factory Tattoo') return
         if (args[1] === nature) return shuttered(f)
         if (args[1] === 'Seaside Bar & Grill') return
         if (args[1] === tapas) return cooperFront(f)

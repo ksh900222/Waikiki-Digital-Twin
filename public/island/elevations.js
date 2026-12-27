@@ -59,7 +59,10 @@ export function elevations(scene, map, kit, assets, profile) {
     [1465139002, 0xe5d6bd],
   ])
   function* shells() {
-    for (const b of map.buildings) {
+    for (const source of map.buildings) {
+      // Gables above the eaves are modelled separately on Kuhio.
+      const b = source.id === 435899648 ? { ...source, h: 3.57 }
+        : source.id === 435899647 ? { ...source, h: 3.84 } : source
       if (b.id === 49428531 || b.id === 49428572) continue
       if (retailIds.has(b.id) || replaced(b)) continue
       kind = design(b)

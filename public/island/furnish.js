@@ -1,3 +1,4 @@
+import { ice, branchRooms } from './kuhio2229.js'
 import { courtRoof, zigu } from './cooper.js'
 import { lauRoom, lauKeys } from './lauulaDrive.js'
 import { passageRoom, passageViews } from './seaside325.js'
@@ -85,7 +86,7 @@ export function furnish(room, assets) {
   for (const s of sides) {
     // The double-sided display closes this side of the room.
     if (s === -1 && name === noa) continue
-    if (s === 1 && (name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
+    if (s === 1 && (name === ice || name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
     line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)
     box(s * (W - 0.132), h - 0.142, -covered / 2, 0.264, 0.284, covered, paletteRoom?.[1] ?? (socks || dark ? accent : white))
@@ -107,6 +108,10 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
+  }
+  if (Object.hasOwn(branchRooms, name)) {
+    branchRooms[name]({ frame, put, box, bounce })
+    return finish()
   }
   if (storeFinishes[name]) {
     furnishStore(room, { frame, white, ink, gold, wood, till, bounce, rack, rail, showcase, hat, color })

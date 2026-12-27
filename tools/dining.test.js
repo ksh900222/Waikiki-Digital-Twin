@@ -98,6 +98,7 @@ const widths = {
   'Kirin Restaurant': 12.86,
   'Acai Republic': 11.809999999999999,
   Zigu: 14.16,
+  "McDonald's Kuhio": 7.62,
   'ALOH Health Bar & Cafe': 6.32,
   'Tapas Restaurant & Lanai Bar': 6.32,
   'In Between': 10.85,

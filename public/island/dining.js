@@ -1,3 +1,4 @@
+import { mac, kuhioGrill } from './kuhio2229.js'
 import { izakaya, healthBar, lounge as tapasLounge, aloh, tapas, zigu } from './cooper.js'
 import { butcher, aloha, butcherRoom, alohaRoom } from './marineSurf.js'
 import { bario, noodle, stixHall } from './stix.js'
@@ -51,6 +52,7 @@ const oak = 0xd0a468,
 // Branch finishes: lining, ceiling, floor, light temperature, tile or boards.
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
+  [mac]: [0xc4ab8c, 0x3b3936, 0x99583c, 0.39, -1],
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
   [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
   [ihop]: [0xf2cf97, 0xffeed2, 0x735945, 0.29, -1],
@@ -451,6 +453,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [mac]: kuhioGrill,
   [aloh]: healthBar,
   [tapas]: tapasLounge,
   [zigu]: izakaya,
@@ -942,7 +945,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (build !== izakaya && build !== healthBar && build !== tapasLounge && build !== butcherRoom && build !== alohaRoom && build !== stixHall && build !== hanRoom && build !== lounge && build !== breakfast && build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (build !== kuhioGrill && build !== izakaya && build !== healthBar && build !== tapasLounge && build !== butcherRoom && build !== alohaRoom && build !== stixHall && build !== hanRoom && build !== lounge && build !== breakfast && build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 
