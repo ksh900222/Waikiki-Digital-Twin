@@ -1,3 +1,4 @@
+import { beachGrill } from './kuhioGrill.js'
 import { beach, marriott, outrigger } from './cookies.js'
 import { boutiqueViews } from './boutiques.js'
 import { fronts } from './central.js'
@@ -11,6 +12,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [beachGrill]: '쿠히오 비치 · 2476 Kalākaua 1층',
   alo: '센터 오브 와이키키 · 1층 C-130',
   SWIM: '하얏트 3층 · 풀사이드 바',
   SHOR: '하얏트 3층 · 조식 홀',
@@ -102,6 +104,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
+    if (room.name === beachGrill) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -122,6 +125,11 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      // The covered terrace puts the sliding pair to the right of centre.
+      if (name === beachGrill) {
+        const p = point.clone().addScaledVector(n, 5.68).addScaledVector(side, 1.35)
+        if (!map.blocked(p.x, p.z)) return p
+      }
       for (const dx of [0, -0.14, 0.14, -0.31, 0.31, -0.45, 0.45]) {
         for (const d of distances) {
           const p = point
@@ -202,8 +210,8 @@ export function retailControls(rooms) {
         x: p.x,
         z: p.z,
         y: map.floor(p.x, p.z) + 1.85,
-        yaw: Math.atan2(point.x - p.x, p.z - point.z),
-        pitch: 0.015,
+        yaw: room.name === beachGrill ? Math.atan2(-room.n.x, room.n.z) : Math.atan2(point.x - p.x, p.z - point.z),
+        pitch: room.name === beachGrill ? 0.117 : 0.015,
       })
     }
     select.onchange = () => {

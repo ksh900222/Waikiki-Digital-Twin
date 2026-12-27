@@ -1,3 +1,4 @@
+import { beachGrill, grillSigns } from './kuhioGrill.js'
 import { freshSigns } from './kaiFresh.js'
 import * as T from '../three.module.min.js'
 import { pouch, packetLabels, giftWrap } from './packages.js'
@@ -145,6 +146,7 @@ export function components(room, assets, dining) {
     'Il Gelato': ['Pistachio / Vanilla', 'Espresso / Gelato', 'Latte / Mocha'],
     'Waffle and Berry': ['Classic / Banana', 'Acai / Berry', 'Coconut / Honey'],
   }[name]
+  if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
     ctx.fillStyle = '#282425'
@@ -346,7 +348,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
-    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' ? 1 : 0 },
+    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
@@ -445,8 +447,9 @@ export function components(room, assets, dining) {
         float grout=smoothstep(.0,.024,min(min(planks.x,1.-planks.x),min(planks.y,1.-planks.y)*8.));
         vec3 grain=texture2D(albedo,vec2(p.z*.18+offset,p.x*.38)).rgb;
         vec3 marble=texture2D(stone,st*.25).rgb;
-        if(coast>2.5) {
-          vec2 joints=abs(fract(p.xz*vec2(1.28,1.82)+.5)-.5);
+        if(coast>2.5 || tile<-.5) {
+          vec2 scale=tile<-.5?vec2(1.64):vec2(1.28,1.82);
+          vec2 joints=abs(fract(p.xz*scale+.5)-.5);
           a*=(.91+.17*marble)*(.8+.2*smoothstep(.001,.009,min(joints.x,joints.y)));
         } else if(tile>2.5) {
           // Chevron oak boards in L103. Reverse the grain at each mitre.

@@ -1,3 +1,4 @@
+import { beachGrill, kuhioBeachShop } from './kuhioGrill.js'
 import { streetscape, borders } from './kalakaua.js'
 import { veranda } from './veranda.js'
 import { fittings } from './lanai.js'
@@ -353,6 +354,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === beachGrill) return kuhioBeachShop(work)
         const [u, v] = local(...f.at(0, 0))
         if (u > 24 && u < 118 && Math.abs(v + 16.93) < 0.05) return
         storefront(districtWork, f, ...args)

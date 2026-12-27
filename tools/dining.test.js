@@ -11,6 +11,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "McDonald's": 10.84,
   'Kai Fresh': 4.18,
   'Honolulu Cookie Company Beach Walk': 5.84,
   'Honolulu Cookie Company Marriott': 4.91,
@@ -288,4 +289,29 @@ test('Hyatt exterior camera follows deck motion in metres and preserves viewing 
   assert.ok(cam.position.distanceTo(start.addScaledVector(forward, 72)) < 1e-6)
   assert.equal(cam.aspect, eye.aspect)
   assert.equal(cam.fov, eye.fov)
+})
+
+test('Kuhio grill opens toward the beach with an unobstructed door and a perpendicular side window', async () => {
+  const { beachGrill, grillWidth, grillDepth, grillEdge, sitePoint, kuhioBeachShop } =
+    await import('../public/island/kuhioGrill.js')
+  const calls = []
+  const stub = new Proxy({
+    sub: () => stub,
+    room: (...args) => calls.push(args),
+  }, { get: (o, k) => o[k] ?? (() => {}) })
+  kuhioBeachShop({ frame: () => stub })
+  assert.equal(calls.length, 2)
+  assert.equal(calls[0][5], beachGrill)
+  assert.equal(calls[1][5].main, beachGrill)
+  for (const [u, y, , w, h] of calls[0][7]) {
+    assert.ok(Math.abs(u - 1.35) - w / 2 >= 1 || y - h / 2 > 0.8)
+  }
+  assert.deepEqual(sitePoint(0, 0), [288.05, 266.1])
+  assert.ok(sitePoint(0, 5)[0] < 285)
+  const [x, , z] = grillEdge
+  assert.deepEqual(sitePoint(grillWidth / 2, -grillDepth / 2), [x, z])
+  const { bounds } = sample(beachGrill, widths[beachGrill])
+  for (let z = -0.35; z > -11.9; z -= 0.1) {
+    assert.ok(bounds.every(([a, b, w, d]) => Math.abs(1.35 - a) > w + 0.2 || Math.abs(z - b) > d + 0.2))
+  }
 })

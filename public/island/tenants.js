@@ -1,9 +1,11 @@
+import { beachGrill, grillWidth, grillDepth } from './kuhioGrill.js'
 import { isDeck, deckWidth, deckDepth } from './hyattPlan.js'
 import { beach, marriott, outrigger } from './cookies.js'
 import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [beachGrill]: ['grill', grillDepth, 0xb2231f, 0xdcd7cf, 'pair'],
   alo: ['dress', 32, 0x242425, 0xe3ddcf, 'pair'],
   'Kai Aloha Supply': ['surf', 27.4, 0x283b58, 0x704a32, 'pair'],
   'Florence Marine X': ['surf', 16.94, 0x232728, 0xac9883, 'right'],
@@ -208,6 +210,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === beachGrill ? grillWidth :
     title === 'Seoul Tofu House'
       ? 7.52
       : title === "Luigi's Pizza"

@@ -1,8 +1,10 @@
+import { beachGrill, grillViews } from './kuhioGrill.js'
 import { cookieViews } from './cookies.js'
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
+  [beachGrill]: grillViews,
   SWIM: deckViews,
   SHOR: { shor: deckViews.shor, lanai: deckViews.lanai, ...deckViews },
   ...cookieViews,

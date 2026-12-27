@@ -1,3 +1,4 @@
+import { beachGrill, grillInterior } from './kuhioGrill.js'
 import { hyattDeck } from './hyattDeck.js'
 import { kaiFresh } from './kaiFresh.js'
 import { cookiePlans, cookieFinishes } from './cookies.js'
@@ -23,6 +24,7 @@ const oak = 0xd0a468,
 // Branch finishes: lining, ceiling, floor, light temperature, tile or boards.
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
+  [beachGrill]: [0xf2eadf, 0xdcd9d2, 0xcfc6bb, 0.18, -1],
   ...strandFinishes,
   ...kuhioFinishes,
   ...courtyardFinishes,
@@ -378,6 +380,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [beachGrill]: grillInterior,
   ...strandPlans,
   ...kuhioPlans,
   ...courtyardPlans,
@@ -858,7 +861,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (!room.spec.deck) trim(f)
+  if (!room.spec.deck && room.name !== beachGrill) trim(f)
   return true
 }
 
