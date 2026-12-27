@@ -124,6 +124,7 @@ export function components(room, assets, dining) {
     'Slice of Waikiki Pizza': ['BY THE SLICE', 'WHOLE PIES', 'SODA'],
     'Il Gelato Hawaii': ['GELATO', 'SORBETTO', 'ACAI'],
     'Lahaina Shave Ice': ['SHAVE ICE', 'FLAVORS', 'TOPPINGS'],
+    'Nalu Health Bar': ['AÇAÍ BOWLS', 'SMOOTHIES', 'SANDWICHES'],
     'Il Gelato': ['GELATO', 'AFFOGATO', 'COFFEE'],
     'Waffle and Berry': ['WAFFLES', 'BOWLS', 'TOPPINGS'],
     'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
@@ -354,6 +355,7 @@ export function components(room, assets, dining) {
     lining: box,
     frost: box,
     landscape: box,
+    damask: box,
     gingham: box,
     islandTee: upholstery,
     braid: upholstery,
@@ -597,6 +599,13 @@ export function components(room, assets, dining) {
         a=tex.y<ridge?a:sky;
         if(tex.y<.23+.085*sin(tex.x*5.+phase))a=vec3(.067,.156,.12);
         a*=.71+.53*texture2D(stone,tex*.52).r;
+       #endif
+       #ifdef PART_damask
+        vec2 diamond=abs(fract(tex*vec2(33.,6.))-.5);
+        float leaf=abs(diamond.x+diamond.y-.5);
+        float dotDetail=length(diamond);
+        a*=.51+.55*smoothstep(.018,.058,leaf)*smoothstep(.045,.093,dotDetail);
+        gloss=.014;
        #endif
        #ifdef PART_gingham
         vec2 checks=tex*vec2(21.,20.);

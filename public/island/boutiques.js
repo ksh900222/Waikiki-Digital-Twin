@@ -1,3 +1,4 @@
+import { coco, escapeRoom, courtViews, courtPlans } from './lewersCourt.js'
 import { tees, abc, plazaViews, plazaPlans } from './plazaWest.js'
 import { bagPlans, bagViews, bagFinishes } from './kalakauaBags.js'
 import { lewersPlans, lewersViews, lewersFinishes } from './lewers.js'
@@ -15,6 +16,7 @@ export const boutiqueViews = {
   [uplift]: upliftViews,
   [wash]: washViews,
   [suzies]: suziesViews,
+  ...courtViews,
   ...plazaViews,
   ...bagViews,
   ...lewersViews,
@@ -35,6 +37,8 @@ export const boutiqueFinishes = {
   [uplift]: [0x252528, 0x212127, 0x967f68, 0.13, 0],
   [wash]: [0xf6f3ee, 0xfdfcf6, 0xbdbab0, 0.22, -1],
   [suzies]: [0xede5df, 0xe7e4df, 0xe1cebc, 0.19, -1],
+  [coco]: [0xfff4e3, 0xfffbe6, 0x915430, 0.38, 1],
+  [escapeRoom]: [0x60687d, 0x242128, 0x9d8266, 0.39, 1],
   [tees]: [0x936246, 0x312b28, 0xbfa58a, 0.28, 1],
   [abc]: [0xe6d8bd, 0xfff8eb, 0xd5c4ae, 0.22, 1],
   ...bagFinishes,
@@ -64,6 +68,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (Object.hasOwn(courtPlans, name)) return courtPlans[name](f)
   if (Object.hasOwn(plazaPlans, name)) return plazaPlans[name](f)
   if (Object.hasOwn(bagPlans, name)) return bagPlans[name](f)
   if (Object.hasOwn(lewersPlans, name)) return lewersPlans[name](f)

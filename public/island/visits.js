@@ -1,3 +1,4 @@
+import { courtSites, coco, nalu, escapeRoom } from './lewersCourt.js'
 import { westViews, gin, ara, ice } from './beachWest.js'
 import { tees, abc, chang } from './plazaWest.js'
 import { bagViews } from './kalakauaBags.js'
@@ -41,6 +42,9 @@ const branchLabels = {
   [tees]: '루어스 226 · 109호',
   [abc]: '루어스 226 · 100호',
   [chang]: '로열 하와이안 센터 · A105',
+  [coco]: '루어스 226 · L124 복원',
+  [nalu]: '루어스 226 · 날루 카페',
+  [escapeRoom]: '루어스 227 · 구 R112 로비 (폐업)',
   [gin]: '비치워크 255 · 긴자 바이린',
   [ara]: '비치워크 255 · 아란치노',
   [ice]: '비치워크 247 · 100호',
@@ -152,7 +156,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -175,6 +179,11 @@ export function retailControls(rooms) {
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (Object.hasOwn(courtSites, name)) {
+        const p = point.clone().addScaledVector(n, name === nalu ? 6.74 : name === coco ? 5.49 : 4.76)
+        if (name !== coco) p.addScaledVector(side, name === nalu ? -1.98 : -1.46)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (Object.hasOwn(westViews, name)) {

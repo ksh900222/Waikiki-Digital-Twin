@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Nalu Health Bar': 7.74,
   'Ginza Bairin': 10.8,
   'Lahaina Shave Ice': 5.39,
   Arancino: 8.12,

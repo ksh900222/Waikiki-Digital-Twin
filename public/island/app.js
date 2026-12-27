@@ -1,3 +1,4 @@
+import { courtRows, courtVisitor } from './lewersCourt.js'
 import { beachRows } from './beachWest.js'
 import { setDiningHour, site204 } from './kuhioBreakfast.js'
 import { reserve151 } from './kaiulani151.js'
@@ -96,7 +97,7 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
-  map.streets.fronts = beachRows(reserve151(lunchFronts(map.streets.fronts)))
+  map.streets.fronts = courtRows(beachRows(reserve151(lunchFronts(map.streets.fronts))))
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores
@@ -291,7 +292,7 @@ export function beach(scene, map, kit, profile) {
 }
 export function visitors(scene, map, profile, people, tex) {
   // Use the four textured bodies at storefronts throughout the city.
-  const list = map.streetPeople
+  const list = map.streetPeople.map((person) => courtVisitor(person, map))
   const crowd = { ...map, streetPeople: list.slice(0, 42), queue: [...map.queue, ...list.slice(42)] }
   return populate(scene, crowd, profile, people, tex, true)
 }

@@ -1,3 +1,4 @@
+import { courtSites, courtFront } from './lewersCourt.js'
 import { regencyBay, westFront, westPlans } from './beachWest.js'
 import { tees, abc, chang, promenade, changFront } from './plazaWest.js'
 import { bagPlans, bagFront } from './kalakauaBags.js'
@@ -377,6 +378,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(courtSites, args[1])) return courtFront(f, args[1])
         if (Object.hasOwn(westPlans, args[1])) return westFront(f, args[1])
         if (args[1] === tees) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === 'ABC' && Math.hypot(f.at(0, 0)[0] + 377.8, f.at(0, 0)[1] + 301.98) < 0.15) {

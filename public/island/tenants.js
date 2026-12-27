@@ -137,7 +137,9 @@ const bays = {
   'Rip Curl': ['surf', 9, 0x2b4e59, 0xac875e, 'right'],
   'ABC STORES': ['market', 10.7, 0x244d7b, 0xe5dfcd, 'pair'],
   "Hy's Steakhouse": ['steak', 20.76, 0x56251d, 0x774033, 'right'],
-  'Coco Mango': ['dress', 7.5, 0xbb8365, 0xd5b292, 'pair'],
+  'Nalu Health Bar': ['juice', 10.53, 0xdca52c, 0x947759, 'back'],
+  'Breakout Waikiki': ['service', 9.74, 0x343343, 0x776456, 'right'],
+  'Coco Mango': ['dress', 10.75, 0xbb8365, 0xd5b292, 'pair'],
   Umi: ['dining', 11.7, 0x47515b, 0xac8e71, 'pair'],
   'Starbucks Reserve': ['coffee', 10.4, 0x413326, 0x7f573e, 'right'],
   'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x978478, 'back'],
@@ -249,6 +251,9 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Nalu Health Bar' ? 8.31 :
+    title === 'Coco Mango' ? 6.68 :
+    title === 'Breakout Waikiki' ? 8.226 :
     title === 'Ginza Bairin' ? 11.32 :
     title === 'Lahaina Shave Ice' ? 5.62 :
     title === 'Arancino' ? 8.64 :

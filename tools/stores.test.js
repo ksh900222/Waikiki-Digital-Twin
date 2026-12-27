@@ -12,6 +12,8 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Coco Mango': 6.372,
+  'Breakout Waikiki': 2.144,
   'Crazy Shirts': 7.452, 'ABC Stores 78': 8.69,
   Dior: 17.6,
   'Bottega Veneta': 5.46,
@@ -361,4 +363,32 @@ test('Beach Walk displays flank the open entrances and the terrace has a glazed 
   promenade(face, abc)
   changFront(face, 'parasol')
   assert.deepEqual(rooms, [[tees, 3], [abc, 3], [chang, 10]])
+})
+
+test('Lewers court faces the public paths with a clear boutique doorway and two glazed entrances', async () => {
+  const { courtSites, courtRows, courtFront, courtVisitor, coco } = await import('../public/island/lewersCourt.js')
+  const { readFileSync } = await import('node:fs')
+  const rows = courtRows(JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url))).fronts)
+  const face = new Proxy({
+    sub: () => face,
+    room(x, y, z, w, h, name, tile, panes) {
+      const [, , , , width, door] = courtSites[name]
+      assert.equal(width, w)
+      const doors = panes.filter(([u]) => Math.abs(u) < door)
+      assert.equal(doors.length, name === coco ? 0 : 2)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2 && Math.abs(v) + dy / 2 <= h / 2)
+        if (name === coco) assert.ok(Math.abs(u) - dx / 2 >= door)
+      }
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  for (const [name, [x, z, a]] of Object.entries(courtSites)) {
+    assert.equal(rows.filter(r => r[4] === name).length, 1)
+    courtFront(face, name)
+    const p = [x + Math.sin(a) * 1.68, z + Math.cos(a) * 1.68, a + Math.PI]
+    const q = courtVisitor(p, { blocked: () => false })
+    assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) > 1.5)
+    assert.equal(q[2], p[2])
+    assert.equal(courtVisitor(p, { blocked: () => true }), p)
+  }
 })
