@@ -1,6 +1,6 @@
 // One design for all the edges and wings of each OSM building. Low podiums
 // and historic wings have separate treatments from the towers above them.
-export const retailIds = new Set([49428641, 49428682, 1115287430, 1115287431])
+export const retailIds = new Set([1082574085, 1435183337, 49428641, 49428682, 1115287430, 1115287431])
 export const [LANAI, PRINCESS, HYATT, OFFICE, BANDS, SCREEN, SLAB, OUTRIGGER, AINAHAU, ARCADE] = [
   0, 1, 2, 3, 4, 5, 6, 7, 8, 9,
 ]

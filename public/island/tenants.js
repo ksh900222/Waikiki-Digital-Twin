@@ -1,3 +1,4 @@
+import { topped, cuckoo } from './royalLane.js'
 import { ululani } from './ululani.js'
 import { burger, pina } from './foodHall.js'
 import { brunch, grind } from './kuhioBreakfast.js'
@@ -14,6 +15,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [cuckoo]: ['bar', 17.04, 0xa26347, 0xaf755e, 'pair'],
+  [topped]: ['grill', 17.04, 0xa26347, 0xaf755e, 'pair'],
   "P.F. Chang's": ['dining', 12.88, 0x752322, 0x8a6252, 'left'],
   'ABC Stores 78': ['market', 12.21, 0x8a5934, 0xe3d4b2, 'pair'],
   Dior: ['bag', 12.41, 0x777078, 0xc89566, 'pair'],

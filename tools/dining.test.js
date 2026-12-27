@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Topped Waikiki': 17.04,
+  'Cuckoo Coconuts': 17.04,
   "Hy's Steakhouse": 6.426,
   "Ululani's Shave Ice": 5.456,
   'Banzai Burger': 24.42,
@@ -593,4 +595,29 @@ test('Hy’s connects both dining rooms to the raised lounge and keeps the recep
     },
   }, { get: (obj, key) => obj[key] ?? (() => {}) }))
   assert.equal(portals, 1)
+})
+
+test('Royal Hawaiian 333 has two street targets and one open seating court', async () => {
+  const { topped, cuckoo, laneRows, laneFront, laneWidth, laneViews } = await import('../public/island/royalLane.js')
+  const { readFileSync } = await import('node:fs')
+  const { fronts } = JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url)))
+  assert.equal(laneRows(fronts).filter(r => r[4] === topped || r[4] === cuckoo).length, 1)
+  let doors = 0
+  laneFront(new Proxy({
+    room(x, y, z, width, height, title, tile, panes) {
+      doors++
+      assert.equal(width, laneWidth)
+      assert.equal(panes, 0)
+      assert.equal(title.variants[title.pick(-5.36)], topped)
+      assert.equal(title.variants[title.pick(2.65)], cuckoo)
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) }), 'parasol')
+  assert.equal(doors, 1)
+  const a = sample(topped, laneWidth), b = sample(cuckoo, laneWidth)
+  assert.deepEqual(a.bounds, b.bounds)
+  assert.deepEqual(a.parts, b.parts)
+  assert.equal(a.parts.filter(p => p.kind === 'tablecloth').length, 2)
+  assert.equal(a.parts.filter(p => p.kind === 'glass' && p.dx > 1 && p.x < 0).length, 4)
+  assert.deepEqual(laneViews[topped].case, laneViews[cuckoo].pickup)
+  assert.deepEqual(laneViews[cuckoo].case, laneViews[topped].court)
 })

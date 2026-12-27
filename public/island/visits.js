@@ -1,3 +1,4 @@
+import { topped, cuckoo, laneViews } from './royalLane.js'
 import { hys } from './hys.js'
 import { ululani } from './ululani.js'
 import { hallViews, burger, pina } from './foodHall.js'
@@ -30,6 +31,8 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [topped]: '로열 하와이안 333 · 주문창',
+  [cuckoo]: '로열 하와이안 333 · 야외 마당',
   [hys]: '쿠히오 2440 · 와이키키 파크 하이츠',
   [ululani]: '시사이드 349 · 하얏트 센트릭',
   [grind]: '쿠히오 2443 · 카페',
@@ -142,6 +145,7 @@ export function retailControls(rooms) {
   function start(room) {
     if (!room) return
     room = room.main || room
+    if (room.atHit) room.activate()
     nav.stop()
     const spots = roomViews[room.name]
     viewpoints.hidden = !spots
@@ -163,7 +167,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -187,6 +191,12 @@ export function retailControls(rooms) {
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
         if (!map.blocked(p.x, p.z)) return p
+      }
+      if (Object.hasOwn(laneViews, name)) {
+        for (const d of [4.59, 3.65, 2.8]) {
+          const p = point.clone().addScaledVector(n, d).addScaledVector(side, name === topped ? -5.36 : 2.65)
+          if (!map.blocked(p.x, p.z)) return p
+        }
       }
       if (Object.hasOwn(hallViews, name)) {
         const p = point.clone().addScaledVector(n, 5.82).addScaledVector(side, name === burger ? 3.67 : -3.67)
@@ -329,11 +339,14 @@ export function retailControls(rooms) {
       room.activate?.()
       nav.go('walk')
       const { point, start: p } = room
+      const target = Object.hasOwn(laneViews, room.name)
+        ? point.clone().addScaledVector(room.side, room.name === topped ? -5.36 : 2.65)
+        : point
       Object.assign(s, {
         x: p.x,
         z: p.z,
         y: map.floor(p.x, p.z) + 1.85,
-        yaw: room.name === beachGrill || room.name === 'Kings & Queens' ? Math.atan2(-room.n.x, room.n.z) : Math.atan2(point.x - p.x, p.z - point.z),
+        yaw: room.name === beachGrill || room.name === 'Kings & Queens' ? Math.atan2(-room.n.x, room.n.z) : Math.atan2(target.x - p.x, p.z - target.z),
         pitch: room.name === beachGrill ? 0.117 : room.name === 'Kings & Queens' ? 0.082 : 0.015,
       })
     }

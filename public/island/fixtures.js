@@ -1,3 +1,4 @@
+import { laneLabels, laneViews } from './royalLane.js'
 import { hys } from './hys.js'
 import { ululani, iceAtlas } from './ululani.js'
 import { hallViews, hallAtlas } from './foodHall.js'
@@ -311,6 +312,7 @@ export function components(room, assets, dining) {
     ctx.fillText('S H O R', 256, 176)
   }
   if (name === 'Kings & Queens') kingsAtlas(ctx)
+  if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   const atlas = new T.CanvasTexture(canvas)
@@ -380,6 +382,9 @@ export function components(room, assets, dining) {
     panama,
     stripe: box,
     frond,
+    laneMenu: box,
+    tablecloth: box,
+    laneBrick: box,
     fabric: box,
     rock: oval,
     cascade: box,
@@ -432,7 +437,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
-    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill || name === sunGrill || Object.hasOwn(lunchSites, name) ? 1 : 0 },
+    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill || name === sunGrill || Object.hasOwn(laneViews, name) || Object.hasOwn(lunchSites, name) ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
@@ -469,6 +474,7 @@ export function components(room, assets, dining) {
         depthWrite: kind !== 'glass',
         defines: {
           ['PART_' + kind]: 1,
+          ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
           ...(name === hys && (kind === 'rug' || kind === 'landscape') ? { HYS: 1 } : {}),
           ...(name === sunGrill && kind === 'floor' ? { TURF: 1 } : {}),
@@ -523,6 +529,22 @@ export function components(room, assets, dining) {
         float vein=sin(40.*(tex.y-rib*.49));
         a*=.63+.33*tex.y+.074*vein+.36*exp(-rib*83.);
         a*=.68+.51*(1.-smoothstep(.24,.72,leafEdge));
+       #endif
+       #ifdef PART_laneMenu
+        a=texture2D(labels,vec2(tex.x,.505+.24*tex.y)).rgb;
+       #endif
+       #ifdef PART_tablecloth
+        vec2 weave=floor(tex*vec2(15.,11.));
+        a=mix(a,vec3(.67,.023,.013),mod(weave.x+weave.y,2.));
+       #endif
+       #ifdef PART_laneBrick
+        vec2 clay=p.xz*vec2(2.7,4.65);
+        clay.x+=floor(clay.y)*.5;
+        vec2 rim=abs(fract(clay)-.5);
+        a*=.46+.77*texture2D(stone,p.xz*.41).r;
+        a*=1.-.35*smoothstep(.451,.497,max(rim.x,rim.y));
+        vec2 patioUV=vec2(.5+p.x/dims.x,.5+.5*p.z/dims.z);
+        a*=.36+.64*texture2D(labels,clamp(patioUV,vec2(.003),vec2(.997,.493))).r;
        #endif
        #ifdef PART_floor
         vec2 st=vec2(p.z,p.x)*1.48;
@@ -622,7 +644,11 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_stallSign
         float band=tint.r+2.*tint.g;
+        #ifdef TIKI_PATIO
+        a=texture2D(labels,vec2(tex.x,1.-.0625*(band+.98-.96*tex.y))).rgb;
+        #else
         a=texture2D(labels,vec2(tex.x,1.-.125*(band+.98-.96*tex.y))).rgb;
+        #endif
        #endif
        #ifdef PART_brick
         vec2 masonry=tex*vec2(20.,27.);
@@ -882,6 +908,15 @@ export function components(room, assets, dining) {
         }
        #endif
        float joint=1.-.37*exp(-min(min(tex.x,1.-tex.x),min(tex.y,1.-tex.y))*60.);
+       #ifdef TIKI_PATIO
+        vec2 gate=p.xz-vec2(2.65,-.69);
+        vec2 stage=p.xz-vec2(2.77,-14.88);
+        vec2 bar=p.xz-vec2(6.54,-7.3);
+        diffuse+= (1.-day)*(.4+.3*max(0.,norm.y))*(
+          vec3(.72,.042,2.86)/(1.+.17*dot(gate,gate))+
+          vec3(2.7,.14,1.12)/(1.+.19*dot(stage,stage))+
+          vec3(.04,1.65,.96)/(1.+.18*dot(bar,bar)));
+       #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)
         rgb*=joint;

@@ -150,6 +150,7 @@ export function showrooms(scene, profile, assets) {
     const center = point.clone()
     center.y += h / 2
     const returnOrigin = name?.returnOrigin
+    const pick = name?.pick
     const variants = name?.variants
     const change = name?.change
     if (variants) name = variants[0]
@@ -178,6 +179,7 @@ export function showrooms(scene, profile, assets) {
       for (const other of variants.slice(1))
         entries.push({ ...room, name: other, spec: fit(other, tile, w), inactive: true })
       entries.forEach((entry, i) => {
+        if (pick) entry.atHit = (x) => entries[pick(x)]
         entry.activate = () => {
           if (!entry.inactive) return
           entries.forEach((r) => { r.inactive = r !== entry })
@@ -314,7 +316,12 @@ export function showrooms(scene, profile, assets) {
         }
       }
     }
-    controls.near(nearest)
+    // A shared patio can have multiple walk-in destinations. Pick the one
+    // under the viewing ray without swapping the rendered room while panning.
+    const entrance = nearest?.atHit
+      ? nearest.atHit(nearest.x - nearest.d * forward.dot(nearest.side) / forward.dot(nearest.n))
+      : nearest
+    controls.near(entrance)
     if (nearest) nearest.priority = -1
     visible.sort((a, b) => a.priority - b.priority)
     const keep = new Set(visible.slice(0, phone ? 7 : 12))
