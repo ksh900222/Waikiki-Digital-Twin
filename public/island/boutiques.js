@@ -1,8 +1,10 @@
+import { kingsViews, furnishKings } from './kings.js'
 import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
   ...resortViews,
+  'Kings & Queens': kingsViews,
   alo: aloViews,
   'Tori Richard': {
     entry: ['쇼윈도와 통로', 0, -0.42, 0, -0.13],
@@ -13,6 +15,7 @@ export const boutiqueViews = {
 }
 export const boutiqueFinishes = {
   ...resortFinishes,
+  'Kings & Queens': [0xfffcf3, 0xfffcf8, 0xd9b692, 0.23, 4],
   'Tori Richard': [0xffefd9, 0xfff6e8, 0xe1c7a3, 0.37, 1],
   'Mānoa Chocolate': [0x1e573e, 0xefeee2, 0x504f4d, 0.53, 0],
   'Island Slippery': [0xc6ac88, 0xfbefe0, 0xd8c9b4, 0.53, 0],
@@ -33,6 +36,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === 'Kings & Queens') return furnishKings(f)
   if (Object.hasOwn(resortPlans, name)) return resortPlans[name](f)
   const { frame, W, B, h, ink, white, slab, desk, lights, drum, plant, rail, wall, color, bounce, hat } = f
   const { put, box } = frame()

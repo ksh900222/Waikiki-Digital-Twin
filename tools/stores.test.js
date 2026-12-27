@@ -11,6 +11,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Kings & Queens': 8.526666666666666,
   alo: 6.42,
   'Tori Richard': 6.54,
   'Kai Aloha Supply': 5.46,
@@ -153,5 +154,24 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
     } finally {
       model.dispose()
     }
+  }
+})
+
+test('Hyatt 113 separates the reflective glass from the open entry and the portrait pier', async () => {
+  const { kingsFront, kingsViews } = await import('../public/island/kings.js')
+  const calls = []
+  kingsFront({ room: (...args) => calls.push(args), solid() {}, box() {}, sign() {} },
+    widths['Kings & Queens'], 3.79, 3.11, 6.1)
+  assert.equal(calls.length, 1)
+  const [, , , span, , name, , panes, [centre, radius]] = calls[0]
+  assert.equal(name, 'Kings & Queens')
+  assert.equal(panes.length, 2)
+  const onGlass = (x) => panes.some(([u, , , w]) => Math.abs(x - u) < w / 2)
+  assert.ok(onGlass(kingsViews.glass[1]))
+  assert.ok(!onGlass(kingsViews.mural[1]))
+  assert.ok(Math.abs(kingsViews.entry[1] - centre) < radius)
+  for (const [x, , , w] of panes) {
+    assert.ok(Math.abs(x) + w / 2 <= span / 2)
+    assert.ok(x + w / 2 < centre - radius)
   }
 })

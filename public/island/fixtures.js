@@ -1,3 +1,4 @@
+import { kingsAtlas } from './kings.js'
 import { beachGrill, grillSigns } from './kuhioGrill.js'
 import { freshSigns } from './kaiFresh.js'
 import * as T from '../three.module.min.js'
@@ -22,6 +23,16 @@ for (let i = 0; i < upholstery.attributes.position.count; i++) {
   inset.addScaledVector(normal, 0.14)
   p.setXYZ(i, inset.x, inset.y, inset.z)
 }
+// Narrow hanging garments with gathered shoulders and a rippled hem.
+const drape = new T.BoxGeometry(1, 1, 1, 1, 2, 6)
+const fabricPos = drape.attributes.position
+for (let i = 0; i < fabricPos.count; i++) {
+  const x = fabricPos.getX(i), y = fabricPos.getY(i), z = fabricPos.getZ(i)
+  const fold = Math.sin(z * 18 + y * 0.6)
+  fabricPos.setXYZ(i, x * (0.75 - y * 0.18) + fold * 0.115,
+    y - (y > 0.4 ? Math.abs(z) * 0.22 : 0.016 * fold), z * (1 - y * 0.14))
+}
+drape.computeVertexNormals()
 const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
 const ring = new T.TorusGeometry(0.46, 0.04, 3, 12)
 const pastry = new T.TorusGeometry(0.329, 0.171, 6, 12)
@@ -247,6 +258,7 @@ export function components(room, assets, dining) {
     ctx.font = '72px Georgia'
     ctx.fillText('S H O R', 256, 176)
   }
+  if (name === 'Kings & Queens') kingsAtlas(ctx)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -285,6 +297,8 @@ export function components(room, assets, dining) {
     light: box,
     logo: box,
     menu: box,
+    mural: box,
+    drape,
     metal: box,
     board: box,
     floor: box,
@@ -385,6 +399,7 @@ export function components(room, assets, dining) {
         depthWrite: kind !== 'glass',
         defines: {
           ['PART_' + kind]: 1,
+          ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
           ROOM_LIGHTS: lights.length ? 1 : 0,
           PLANTED_WALL: name === 'ROLEX' && kind === 'glass' ? 1 : 0,
         },
@@ -578,7 +593,17 @@ export function components(room, assets, dining) {
        #ifdef PART_logo
         a=texture2D(labels,vec2(tex.x,.814+.185*tex.y)).rgb;
        #endif
-       #ifdef PART_menu
+       #ifdef PART_mural
+        a=texture2D(labels,vec2(.003+.275*tex.x,.504+.305*tex.y)).rgb;
+       #endif
+       #ifdef PART_drape
+        float fold=.85+.14*cos(tex.x*18.+tex.y*.6);
+        a*=fold;
+        gloss=.012;
+       #endif
+       #ifdef KINGS_MENU
+        a=texture2D(labels,vec2(.289+.707*tex.x,.504+.305*tex.y)).rgb;
+       #elif defined(PART_menu)
         a=texture2D(labels,vec2(tex.x,.502+.309*tex.y)).rgb;
        #endif
        #if defined(PART_metal) || defined(PART_loop) || defined(PART_ring) || defined(PART_gem)
