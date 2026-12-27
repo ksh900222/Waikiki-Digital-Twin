@@ -1,3 +1,4 @@
+import { passageRoom, passageViews } from './seaside325.js'
 import { bario, noodle } from './stix.js'
 import { noa } from './royal345.js'
 import { royalViews } from './royal353.js'
@@ -29,6 +30,10 @@ export function furnish(room, assets) {
   if (galleryFinishes[name]) return furnishGallery(room,assets)
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
+  if (Object.hasOwn(passageViews, name)) {
+    passageRoom({ frame })
+    return finish()
+  }
   const { put, box } = frame()
   const till = (x, z, y = 1) => {
     box(x, y + 0.134, z, 0.066, 0.27, 0.094, ink)

@@ -214,19 +214,33 @@ export function vegetation(map, kit, assets, profile) {
       kit.put(sprays, ...p, 3.14, 2.58, 3.64, 0x7caa46, j * 1.4)
     }
   }
-  // The curved palm at 151 Kaʻiulani shares the existing foliage batches.
+  // Seaside 325. The palm sits in the median, the small tree by the scooters.
+  if (sprays && bark) {
+    const root = [-92.71, 2.2, -247.79], fork = [-92.83, 5.26, -247.53]
+    kit.beam(root, fork, 0.84, 0x8d7867, bark)
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.4
+      const p = [fork[0] + 1.53 * Math.cos(a), 8.48 + 0.91 * Math.sin(i * 4), fork[2] + 1.5 * Math.sin(a)]
+      kit.beam(fork, p, 0.122, 0x655039)
+      kit.put(sprays, ...p, 2.83, 2.41, 2.95, 0x759644, a)
+    }
+    map.obstruct(root[0], root[2], 0.29)
+    map.lighting.shade(root[0], root[2], 2.71, 0.52)
+  }
+  // The curved palms share the existing foliage batches.
   // Keep the procedural vegetation sequence untouched.
   if (bark && crown) {
-    const x = 243.48, z = -36.65
-    const mid = [x - 0.37, 6.14, z + 0.06]
-    const tip = [x - 0.51, 11.62, z - 0.52]
-    kit.beam([x, 2.09, z], mid, 1.04, 0xd8c7a8, bark)
-    kit.beam([mid[0], mid[1] - 0.13, mid[2]], tip, 0.92, 0xeed4ac, bark)
-    const args = [...tip, 0.92, 0.92, 0.92, 0xffffff, 1.15, 0.06]
-    if (far) kit.put(near, ...args)
-    kit.put(far || crown, ...args)
-    map.obstruct(x, z, 0.32)
-    map.lighting.shade(x, z, 1.53, 0.61)
+    for (const [x, z] of [[243.48, -36.65], [-86.78, -251.15]]) {
+      const mid = [x - 0.37, 6.14, z + 0.06]
+      const tip = [x - 0.51, 11.62, z - 0.52]
+      kit.beam([x, 2.09, z], mid, 1.04, 0xd8c7a8, bark)
+      kit.beam([mid[0], mid[1] - 0.13, mid[2]], tip, 0.92, 0xeed4ac, bark)
+      const args = [...tip, 0.92, 0.92, 0.92, 0xffffff, 1.15, 0.06]
+      if (far) kit.put(near, ...args)
+      kit.put(far || crown, ...args)
+      map.obstruct(x, z, 0.32)
+      map.lighting.shade(x, z, 1.53, 0.61)
+    }
   }
   for (const [[x, , z]] of trunks) if (z < -180) map.obstruct(x, z, 0.35)
 }

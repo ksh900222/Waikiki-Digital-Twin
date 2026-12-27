@@ -1,3 +1,4 @@
+import { marketWalk, garage, passageDepth } from './seaside325.js'
 import { bario, noodle } from './stix.js'
 import { han } from './han.js'
 import { ihop, rivals, maliaStairs } from './malia.js'
@@ -200,6 +201,8 @@ const bays = {
   [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
   [ihop]: ['dining', 15.36, 0xb76539, 0x735945, 'pair'],
   [rivals]: ['bar', 16.93, 0x804131, 0x423334, 'left'],
+  [marketWalk]: ['service', passageDepth, 0x186049, 0x8f8376, 'pair'],
+  [garage]: ['service', passageDepth, 0x186049, 0x8f8376, 'pair'],
   [bario]: ['dining', 18.6, 0x917046, 0x77574b, 'pair'],
   [noodle]: ['dining', 18.6, 0x917046, 0x77574b, 'pair'],
   [han]: ['dining', 18.12, 0x917046, 0x77574b, 'pair'],

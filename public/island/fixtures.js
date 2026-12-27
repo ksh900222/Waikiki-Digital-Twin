@@ -1,3 +1,4 @@
+import { passageViews, passageLabels } from './seaside325.js'
 import { bario, noodle, stixSigns, stixFloor } from './stix.js'
 import { han } from './han.js'
 import { rivals, sportsScreens } from './malia.js'
@@ -227,6 +228,7 @@ export function components(room, assets, dining) {
   if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
+  if (Object.hasOwn(passageViews, name)) passageLabels(ctx)
   if (name === bario || name === noodle) stixSigns(ctx)
   if (name === sunGrill) sunSigns(ctx)
   if (Object.hasOwn(royalViews, name)) royalSigns(ctx, name)
@@ -512,6 +514,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...(Object.hasOwn(passageViews, name) ? { SEASIDE_PASSAGE: 1 } : {}),
           ...(baseY ? { STIX: 1 } : {}),
           ...(name === han ? { LILIA: 1 } : {}),
           ...(name === rivals ? { RIVALS: 1 } : {}),
@@ -1042,6 +1045,20 @@ export function components(room, assets, dining) {
         diffuse=vec3(.52,.44,.39)+vec3(1.64,1.24,.94)/(1.+dot(stixLight,stixLight)*.53);
         diffuse+=vec3(.21,.45,1.)/(1.+distance(p,vec3(-.7,-.81,-11.05)));
         diffuse+=day*.7*smoothstep(-6.,0.,p.z)*(1.-smoothstep(3.,4.,abs(p.x+11.)));
+       #endif
+       #ifdef SEASIDE_PASSAGE
+        float walk=smoothstep(-1.,2.,p.x);
+        float openEnd=max(smoothstep(-10.,0.,p.z),smoothstep(21.,28.,-p.z));
+        float dayFill=day*(.15+.42*openEnd);
+        vec3 delta=vec3(mod(p.x+.625,1.25)-.625,3.17-p.y,mod(p.z+.04,1.029)-.5145);
+        diffuse=vec3(.123,.121,.133)+dayFill*vec3(.91,1.,1.12);
+        diffuse+=mix(vec3(.26,.25,.22),vec3(.91,.45,.23),walk)/(1.+.24*dot(delta,delta));
+        diffuse=mix(diffuse,vec3(.54,.46,.37)+day*.28,smoothstep(26.,30.,-p.z));
+        #ifdef PART_floor
+         vec2 seam=abs(fract(p.xz*vec2(.68,.69))-.5);
+         a=tint*(.64+.48*texture2D(stone,p.xz*.21).rgb)*(.95-.23*smoothstep(.49,.5,max(seam.x,seam.y)));
+         a*=.27+.73*texture2D(labels,clamp(vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5),vec2(.003),vec2(.997,.493))).r;
+        #endif
        #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(LILIA) && defined(PART_quartz)

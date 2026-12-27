@@ -1,3 +1,4 @@
+import { passageFront } from './seaside325.js'
 import { bario, noodle, stixFront } from './stix.js'
 import { han, hanFront } from './han.js'
 import { ihop, rivals, breakfastFront, loungeFront } from './malia.js'
@@ -405,6 +406,8 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === 'Activity Hut') return passageFront(f)
+        if (args[1] === 'Fun in the Sun') return
         if (args[1] === ihop) return breakfastFront(f)
         if (args[1] === rivals) return loungeFront(f)
         if (args[1] === noodle || args[1] === bario) {
