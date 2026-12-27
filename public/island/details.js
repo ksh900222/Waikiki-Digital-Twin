@@ -1,3 +1,4 @@
+import { replacedBay } from './kaiolu.js'
 import { cooperBay } from './cooper.js'
 import { marineBay } from './marineSurf.js'
 import { gableBay } from './royalDining.js'
@@ -453,7 +454,7 @@ export function buildTile(scene, map, assets, rows, compact) {
     seed = (x * 91393 + z * 883043) >>> 0
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
-    if (type === 'shop' && !args[3] && Math.hypot(x + 146.9, z + 511) > 0.1 && !cooperBay(x, z) && !marineBay(x, z) && Math.hypot(x + 410.61, z + 274.64) > 0.1 && !gableBay(x, z) && !avenueBay(x, z) && !emptyBay(x, z) && !hallBay(x, z) && !regencyBay(x, z) && !lunchBay(x, z) && !kaiulaniBay(x, z)) {
+    if (type === 'shop' && !args[3] && !replacedBay(x, z) && Math.hypot(x + 146.9, z + 511) > 0.1 && !cooperBay(x, z) && !marineBay(x, z) && Math.hypot(x + 410.61, z + 274.64) > 0.1 && !gableBay(x, z) && !avenueBay(x, z) && !emptyBay(x, z) && !hallBay(x, z) && !regencyBay(x, z) && !lunchBay(x, z) && !kaiulaniBay(x, z)) {
       const [u, v] = local(x, z)
       if (!(u > 110 && u < 136 && v < -54 && v > -140)) shop(args[0], args[2])
     }

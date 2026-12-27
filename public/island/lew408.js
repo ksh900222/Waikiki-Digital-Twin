@@ -433,7 +433,7 @@ function souvenirs(f) {
   bounce(-1.5, 2.865, -2.709, 1.736)
 }
 const brassColor = 0xc79e59
-function merch(g, w, n, levels, drinks = false) {
+export function merch(g, w, n, levels, drinks = false) {
   g.box(0, 1.011, -0.209, w, 2.022, 0.069, 0x343337)
   for (let j = 0; j < levels; j++) {
     const y = 0.16 + j * (1.744 / levels)
@@ -464,7 +464,7 @@ function merch(g, w, n, levels, drinks = false) {
     }
   }
 }
-function cooler(f, x, z, a, w) {
+export function cooler(f, x, z, a, w) {
   const g = f.frame(x, z, a)
   g.foot(w, 0.682)
   merch(g, w, Math.floor(w / 0.155), 5, true)

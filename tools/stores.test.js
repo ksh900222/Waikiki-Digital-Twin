@@ -386,7 +386,8 @@ test('Lewers court faces the public paths with a clear boutique doorway and two 
   const rows = courtRows(JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url))).fronts)
   const face = new Proxy({
     sub: () => face,
-    room(x, y, z, w, h, name, tile, panes) {
+    room(x, y, z, w, h, tenant, tile, panes) {
+      const name = tenant.variants?.[0] ?? tenant
       const [, , , , width, door] = courtSites[name]
       assert.equal(width, w)
       const doors = panes.filter(([u]) => Math.abs(u) < door)

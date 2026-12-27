@@ -1,3 +1,4 @@
+import { mahina, alle, whalers, subway, replacedBay, streetFront } from './kaiolu.js'
 import { outlet, pantry, siam, bac, outletFront, pantryFront, lewersCorner } from './lew408.js'
 import { kioskFronts, cafeBlocked } from './arcadeShops.js'
 import { nail, sole, ice, macFront, kuhioFront } from './kuhio2229.js'
@@ -401,7 +402,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
-        if (cooperBay(x, z) || marineBay(x, z)) return { box() {} }
+        if (replacedBay(x, z) || cooperBay(x, z) || marineBay(x, z)) return { box() {} }
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
@@ -417,6 +418,9 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === subway) return
+        if (args[1] === alle) return streetFront(work.frame(-196.45, -561.8, -2.3289), alle)
+        if (args[1] === whalers || args[1] === mahina) return streetFront(f, args[1])
         if (args[1] === outlet) return outletFront(f)
         if (args[1] === pantry) return pantryFront(f)
         if (args[1] === siam || args[1] === bac) return

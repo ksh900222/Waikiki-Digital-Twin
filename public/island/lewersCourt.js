@@ -1,3 +1,4 @@
+import { subway } from './kaiolu.js'
 // 226 Lewers L124 and Nalu face the lawn. The old R112 attraction was
 // behind the shops at 227 Lewers. Only the photographed lobby is modeled.
 export const coco = 'Coco Mango',
@@ -92,7 +93,15 @@ export function courtFront(f, name) {
     f.lamp(s * 1.83, 5.236, 1.395, 5.132)
     if (cafe) cafeSeat(f, s)
   }
-  f.room(0, 3.79, v, w, 3.11, name, cafe ? 3 : 2, panels)
+  // Beach Walk L130 is first-floor bay 9 on the current directory.
+  const tenant = cafe ? {
+    variants: [nalu, subway],
+    change: f.variantSign(0, 5.013, v + 0.359, 2.633, 0.663, [
+      ['n  a  l  u', '#733e24', '#fff7ea', 'SIZE Arial'],
+      ['SUBWAY', '#145039', '#ffe042', 'italic bold SIZE Arial'],
+    ]),
+  } : name
+  f.room(0, 3.79, v, w, 3.11, tenant, cafe ? 3 : 2, panels)
   f.box(0, 5.65, v - 0.112, span, 0.655, 0.688, cream)
   f.box(0, 5.552, 1.054, span, 0.121, 2.112, old ? 0x254662 : bone)
   if (name !== coco) {
@@ -135,7 +144,6 @@ export function courtFront(f, name) {
       f.plant(s * 3.952, 2.714, 1.294, 1.022, 78 + s, true)
       f.block(s * 3.952, 1.294, 0.246)
     }
-    f.sign(0, 5.013, v + 0.359, 2.633, 0.663, 'n  a  l  u', '#733e24', '#fff7ea', 'SIZE Arial')
     f.box(0, 5.011, v + 0.238, 2.669, 0.696, 0.205, wood)
   } else {
     paving(f, 9.13, 4.269)

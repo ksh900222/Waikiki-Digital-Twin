@@ -1,3 +1,4 @@
+import { mahina, kaioluRooms, swimClub } from './kaiolu.js'
 import { districtRooms } from './lew408.js'
 import { kioskRooms } from './arcadeShops.js'
 import { ice, branchRooms } from './kuhio2229.js'
@@ -35,6 +36,10 @@ export function furnish(room, assets) {
   if (galleryFinishes[name]) return furnishGallery(room,assets)
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
+  if (name === mahina) {
+    swimClub({ frame, bounce, ...frame() })
+    return finish()
+  }
   if (Object.hasOwn(lauKeys, name)) {
     lauRoom(room, { frame })
     return finish()
@@ -110,6 +115,10 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
+  }
+  if (Object.hasOwn(kaioluRooms, name)) {
+    kaioluRooms[name]({ frame, put, box, till, bounce })
+    return finish()
   }
   if (Object.hasOwn(districtRooms, name)) {
     districtRooms[name]({frame, put, box, till, bounce})

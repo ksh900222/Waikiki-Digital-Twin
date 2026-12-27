@@ -1,3 +1,4 @@
+import { mahina, subway, letteringInside } from './kaiolu.js'
 import { arcadePrint, coffeeShop, lewersShop } from './arcadeShops.js'
 import { mac } from './kuhio2229.js'
 import { aloh } from './cooper.js'
@@ -363,6 +364,7 @@ export function components(room, assets, dining) {
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
   if (name === coffeeShop || name === lewersShop) arcadePrint(ctx, name)
+  letteringInside(ctx, name)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -438,6 +440,7 @@ export function components(room, assets, dining) {
     fabric: box,
     rock: oval,
     cascade: box,
+    swimWater: box,
     deckWater: box,
     sky: box,
     surf: box,
@@ -496,7 +499,7 @@ export function components(room, assets, dining) {
     tile: {
       value: dining
         ? dining[4]
-        : name === 'KITH'
+        : name === mahina || name === subway ? -1 : name === 'KITH'
           ? 2
           : pale || ['Hala Tree Cafe', 'Honolulu Coffee', 'Kai Coffee', 'Cafe Nene'].includes(name)
             ? 1
@@ -1168,7 +1171,7 @@ export function components(room, assets, dining) {
         opacity=mix(.044,opacity,reflections);
         rgb=mix(vec3(.46,.56,.57),rgb,reflections);
        #endif
-       #ifdef PART_deckWater
+       #if defined(PART_deckWater) || defined(PART_swimWater)
         vec2 uv=p.xz;
         vec2 drift=vec2(elapsed*.032,elapsed*.022);
         vec2 noise=texture2D(stone,uv*.149+drift).rg-texture2D(stone,uv.yx*.193-drift).gr;
@@ -1180,6 +1183,15 @@ export function components(room, assets, dining) {
         vec3 sheen=mix(vec3(.047,.095,.172),vec3(.58,.82,.97),day);
         float caustic=pow(.5+.5*sin(22.*wave.x+3.*sin(13.*wave.y)),6.);
         rgb=mix(base,sheen,angle)+.103*caustic+.043*ripple.y+noise.y*.09+vec3(.2,.82,.99)*light*(1.81-day);
+       #endif
+       #ifdef PART_swimWater
+        vec2 swimUV=(uv+vec2(5.98,13.17))/vec2(4.24,6.56);
+        if(dot(swimUV,swimUV)>1.) discard;
+        vec2 script=vec2(.5,.656)+vec2(-.62,.241)*(swimUV.yx+.011*ripple);
+        float ink=script.y>.504 && script.y<.808 && abs(script.x-.5)<.497 ? texture2D(labels,script).r : 0.;
+        vec3 tile=mix(vec3(.012,.053,.22),vec3(.41,.68,.92),ink);
+        vec3 glint=vec3(1.,.61,.29)*pow(.5+.5*cos(wave.y*2.6+noise.x),15.);
+        rgb=mix(tile*(.43+.56*day)+caustic*.045,day*sheen+(1.-day)*glint,angle*.81)+.014*ripple.x;
        #endif
        #ifdef PART_sky
         float sunSpot=pow(max(dot(-V,sun),0.),190.);

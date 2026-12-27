@@ -1,3 +1,4 @@
+import { mahina, alle, whalers, subway } from './kaiolu.js'
 import { outlet, pantry, siam, bac, corner72, outletEntry, pantryEntry } from './lew408.js'
 import { coffeeShop, villageShop, lewersShop } from './arcadeShops.js'
 import { nail, sole, ice, inkShop, mac, studioStairs, grillStairs } from './kuhio2229.js'
@@ -41,6 +42,10 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [mahina]: ['dining', 33.4, 0x265c57, 0xb29981, 'pair'],
+  [alle]: ['market', 10.7, 0x465633, 0x928b80, 'pair'],
+  [whalers]: ['market', 8.6, 0x718851, 0xcbaf92, 'pair'],
+  [subway]: ['dining', 9.6, 0x338849, 0xe7cfad, 'pair'],
   [outlet]: ['gift', 8.54, 0x396245, 0xc7b396, 'pair'],
   [pantry]: ['market', 7.23, 0x233f72, 0xe6dcca, 'pair'],
   [corner72]: ['market', 14.47, 0x13376d, 0xc9bca6, 'pair'],
@@ -338,7 +343,7 @@ export function fit(title, tile, w, seed = 0) {
   layout ??= ['left', 'right', 'pair', 'back'][id % 4]
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
-  const width = title === pantry ? 4.856 : title === corner72 ? 10.35 : title === inkShop ? 6.4 : title === ice ? 10.62 :
+  const width = title === mahina ? 36.6 : title === alle ? 8.2 : title === pantry ? 4.856 : title === corner72 ? 10.35 : title === inkShop ? 6.4 : title === ice ? 10.62 :
     title === bario || title === noodle ? 36 :
     title === rivals ? 6.68 :
     title === meet || title === kahuna ? 9.36 :
@@ -393,7 +398,7 @@ export function fit(title, tile, w, seed = 0) {
                       : title === 'SEIKO'
                         ? Math.max(w, 6.48)
                         : w
-  const entry = title === ice ? 1.176 :
+  const entry = title === mahina ? 6.6 : title === ice ? 1.176 :
     title === bario || title === noodle ? -11 :
     title === gyu ? -0.57 : title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
