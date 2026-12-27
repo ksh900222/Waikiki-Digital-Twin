@@ -1,6 +1,9 @@
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Cafe Nene': ['coffee', 5.34, 0x84341f, 0xb6a995, 'front'],
+  'Halekulani Bakery': ['sweet', 8.74, 0x45382e, 0xc3976a, 'right'],
+  Banán: ['gelato', 4.16, 0x4b342b, 0xbfa794, 'front'],
   'HI PARADISE': ['bag', 7.3, 0x236e65, 0xe5c8ab, 'right'],
   'Häagen-Dazs': ['gelato', 8.4, 0x822035, 0x87492c, 'right'],
   'AKELA JEWELRY': ['jewel', 7.8, 0xb2915c, 0xe8dcc6, 'pair'],
@@ -18,7 +21,7 @@ const bays = {
   BALENCIAGA: ['bag', 10, 0x323232, 0xb2b0ad, 'left'],
   'KONA Coffee Purveyors': ['coffee', 10.5, 0x584739, 0x988274, 'left'],
   EbiNomi: ['grill', 5.8, 0x214349, 0xb8a491, 'back'],
-  'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0x9b6b4c, 'right'],
+  'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0xe2cfa9, 'right'],
   'Honolulu Cookie Company': ['sweet', 7.7, 0x346348, 0xc59365, 'pair'],
   'H&M': ['dress', 13.5, 0xba2b28, 0xe4dfd6, 'pair'],
   SEIKO: ['watch', 7.4, 0x171f2a, 0xd9c9ab, 'right'],
@@ -32,7 +35,7 @@ const bays = {
   'Coco Mango': ['dress', 7.5, 0xbb8365, 0xd5b292, 'pair'],
   Umi: ['dining', 11.7, 0x47515b, 0xac8e71, 'pair'],
   'Starbucks Reserve': ['coffee', 10.4, 0x413326, 0x7f573e, 'right'],
-  'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x998474, 'left'],
+  'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x978478, 'back'],
   'Crazy Shirts': ['dress', 8.7, 0xa6784f, 0xb7987b, 'right'],
   'Nori Bar': ['sushi', 9.5, 0x313431, 0x978672, 'left'],
   'Bikini Burger': ['grill', 6.8, 0xc2557c, 0xa38661, 'back'],
@@ -48,7 +51,7 @@ const bays = {
   'Kamakura Surf + Dine': ['dining', 11.25, 0x7e9b98, 0xc0ad8b, 'pair'],
   'Spada Bar & Restaurant': ['bar', 10.2, 0x945737, 0xa1876c, 'left'],
   'Kings & Queens': ['dress', 9.2, 0x353630, 0xd1b99d, 'pair'],
-  'Hala Tree Cafe': ['coffee', 7.1, 0xc4a379, 0xd5c5b4, 'right'],
+  'Hala Tree Cafe': ['coffee', 7.1, 0xc4a379, 0xb7b6af, 'left'],
   Hapas: ['grill', 7, 0x753a2f, 0xaf9674, 'back'],
   'Green Lady Cocktail Room': ['bar', 7.9, 0x4a3c22, 0x684b39, 'right'],
   Basalt: ['bar', 11.2, 0x484642, 0xa59686, 'right'],

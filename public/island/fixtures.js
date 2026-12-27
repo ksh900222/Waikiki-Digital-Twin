@@ -41,14 +41,17 @@ export function components(room, assets) {
   ctx.fillStyle = '#fff5de'
   ctx.font = 'bold 48px system-ui'
   ctx.fillText(name || 'W A I K Ī K Ī', 256, 45, 470)
-  const menu = {
-    juice: ['AÇAÍ BOWL', 'SMOOTHIES', 'KONA COFFEE'],
-    gelato: ['ICE CREAM', 'SUNDAES', 'SHAKES'],
-    coffee: ['ESPRESSO', 'KONA BLEND', 'COLD BREW'],
-    sushi: ['SUSHI', 'TEMPURA', 'SAKE'],
-    bar: ['ON TAP', 'COCKTAILS', 'WINE'],
-    grill: ['SPECIALS', 'SIDES', 'DRINKS'],
-  }[type] || ['HOUSE', 'FAVORITES', 'SPECIALS']
+  const menu =
+    name === 'Banán'
+      ? ['BANANA', 'AÇAÍ', 'TOPPINGS']
+      : {
+          juice: ['AÇAÍ BOWL', 'SMOOTHIES', 'KONA COFFEE'],
+          gelato: ['ICE CREAM', 'SUNDAES', 'SHAKES'],
+          coffee: ['ESPRESSO', 'KONA BLEND', 'COLD BREW'],
+          sushi: ['SUSHI', 'TEMPURA', 'SAKE'],
+          bar: ['ON TAP', 'COCKTAILS', 'WINE'],
+          grill: ['SPECIALS', 'SIDES', 'DRINKS'],
+        }[type] || ['HOUSE', 'FAVORITES', 'SPECIALS']
   for (let i = 0; i < 3; i++) {
     const x = 90 + i * 166
     ctx.fillStyle = '#ffc877'
@@ -117,12 +120,7 @@ export function components(room, assets) {
       put,
       box: (...args) => put('box', ...args),
       foot: (width, depth) =>
-        footprint(
-          ox,
-          oz,
-          Math.abs(width * c) + Math.abs(depth * s),
-          Math.abs(width * s) + Math.abs(depth * c),
-        ),
+        footprint(ox, oz, Math.abs(width * c) + Math.abs(depth * s), Math.abs(width * s) + Math.abs(depth * c)),
     }
   }
   const sunlight = new T.Vector3()
@@ -134,7 +132,15 @@ export function components(room, assets) {
     labels: { value: atlas },
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     dims: { value: new T.Vector3(w, h, d) },
-    tile: { value: name === 'KITH' ? 2 : pale ? 1 : 0 },
+    tile: {
+      value:
+        name === 'KITH'
+          ? 2
+          : pale || ['Hala Tree Cafe', 'Honolulu Coffee', 'Kai Coffee', 'Cafe Nene'].includes(name)
+            ? 1
+            : 0,
+    },
+    reflections: assets.showrooms.controls.glass,
     warmth: { value: dark ? 1 : pale ? 0.22 : 0.65 },
   }
   function lighting() {
@@ -163,7 +169,7 @@ export function components(room, assets) {
       varying vec3 p,N,tint;
       varying vec2 tex;
       uniform sampler2D albedo,stone,labels;
-      uniform float day,tile,warmth;
+      uniform float day,tile,warmth,reflections;
       uniform vec3 dims,sun; uniform vec2 door;
       void main(){
        vec3 norm=normalize(N);
@@ -245,8 +251,20 @@ export function components(room, assets) {
         rgb+=a*.51;
        #endif
        #ifdef PART_glass
-        rgb=vec3(.51,.71,.73)+shine*.6;
-        opacity=.12+.49*pow(1.-abs(dot(V,norm)),4.);
+        // Reflect only rays that return through the opening. The ceiling
+        // spots and reflected street light move independently across a pane.
+        vec2 q=p.xy-R.xy*(p.z/max(.001,R.z));
+        q.x-=door.x;
+        float gap=min(door.y-abs(q.x),min(q.y,H-q.y));
+        float windowLight=step(.001,R.z)*smoothstep(.0,.09,gap)
+          *smoothstep(.025,.061,min(abs(q.x),abs(abs(q.x)-.995)));
+        float fresnel=.04+.96*pow(1.-clamp(abs(dot(V,norm)),0.,1.),5.);
+        float glare=pow(max(0.,dot(R,sun)),190.)*beam;
+        vec3 sky=mix(vec3(.12,.105,.081),vec3(.57,.76,.97),day);
+        rgb=mix(vec3(.28,.36,.37),sky,windowLight)+shine*lamp+glare*vec3(4.,3.5,3.);
+        opacity=min(.84,.064+.56*fresnel+.086*day*windowLight+.28*shine+.4*glare);
+        opacity=mix(.044,opacity,reflections);
+        rgb=mix(vec3(.46,.56,.57),rgb,reflections);
        #endif
        gl_FragColor=vec4(rgb,opacity);
        #include <colorspace_fragment>

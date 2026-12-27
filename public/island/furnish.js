@@ -1,3 +1,4 @@
+import { cafeInterior, isCafePlan } from './cafes.js'
 import { components } from './fixtures.js'
 
 const palette = [
@@ -53,6 +54,16 @@ export function furnish(room, assets) {
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
   }
+  const till = (x, z, y = 1) => {
+    box(x, y + 0.134, z, 0.066, 0.27, 0.094, ink)
+    box(x, y + 0.31, z, 0.413, 0.286, 0.059, ink, 0, -0.18)
+    box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
+    box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
+  }
+  if (isCafePlan(name)) {
+    cafeInterior(room, { frame, wood, white, ink, gold, till, seat, cafe, pendant, rack })
+    return finish()
+  }
   const logoW = Math.min(4.1, w * 0.64)
   const signY = Math.min(h - 0.33, food ? 2.42 : 2.1)
   put('logo', 0, signY, back + 0.068, logoW, Math.min(0.52, logoW * 0.21), 0.11, white)
@@ -61,12 +72,6 @@ export function furnish(room, assets) {
     const x = -W + 0.12 + j * 0.24
     if (Math.abs(x) < logoW * 0.51 && signY < 2.12) continue
     put('board', x, 0.9, back + 0.06, 0.117, 1.8, 0.078, dark ? 0x583625 : 0xdcbc90)
-  }
-  const till = (x, z, y = 1) => {
-    box(x, y + 0.134, z, 0.066, 0.27, 0.094, ink)
-    box(x, y + 0.31, z, 0.413, 0.286, 0.059, ink, 0, -0.18)
-    box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
-    box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
   }
   function pendant(x, z) {
     const y = Math.min(2.3, h - 0.34)
@@ -454,7 +459,7 @@ export function furnish(room, assets) {
         rack(frame(side * (W - 0.24), z, (-side * Math.PI) / 2), len, 4, 'bar')
       }
       for (let p = 0; p < len; p += 1.55) pendant(x, -p - 1.66)
-      if (name === 'Hawaiian Aroma Caffe' || name === 'Basalt') {
+      if (name === 'Basalt') {
         for (let z = -2; z > counterZ + 1; z -= 0.866) {
           const x = side * (W - Math.min(1.29, w * 0.24) - 0.756)
           frame(x, z).foot(0.43, 0.43)
@@ -602,9 +607,7 @@ export function furnish(room, assets) {
   if (
     name === 'Zigu' ||
     name === 'Basalt' ||
-    name === 'Hideout' ||
-    name === 'Hala Tree Cafe' ||
-    name === 'KONA Coffee Purveyors'
+    name === 'Hideout'
   ) {
     for (const s of sides)
       for (let j = 0; j < 4; j++) {
@@ -633,7 +636,7 @@ export function furnish(room, assets) {
     frame(-1.049, -4.44).foot(0.872, 5.918)
     for (let j = 0; j < 3; j++) cafe(-0.136, -2.13 - j * 2.015, false)
   }
-  if (name === 'Häagen-Dazs' || name === 'KONA Coffee Purveyors' || name === 'Hawaiian Aroma Caffe') {
+  if (name === 'Häagen-Dazs') {
     for (let j = 0; j < 4; j++) {
       const z = -1.57 - j * (d - 2.58) * 0.25
       put('board', side * (W - 0.107), 1.954, z, 0.215, 0.803, 0.976, wood)
