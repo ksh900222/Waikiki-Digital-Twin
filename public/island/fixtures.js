@@ -101,6 +101,7 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    sky: box,
     glass: box,
   }
   function frame(ox = 0, oz = 0, a = 0) {
@@ -139,6 +140,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
+    coast: { value: name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h, d) },
     pools: { value: [] },
@@ -192,7 +194,7 @@ export function components(room, assets, dining) {
       #endif
       uniform vec3 dims,sun; uniform vec2 door;
       uniform vec4 jamb;
-      uniform float paneOffset;
+      uniform float paneOffset,coast;
       float transmission(float x){
         float u=abs(x-jamb.x);
         float edge=abs(u-jamb.y)-jamb.z;
@@ -259,6 +261,24 @@ export function components(room, assets, dining) {
        float beam=smoothstep(-.08,.08,slit)*transmission(projected.x)
         *smoothstep(.0,.12,sun.z)*smoothstep(.0,.15,sun.y)*day;
        float opening=exp(p.z*.42);
+       if(coast>.5){
+         float u=(W-p.x)/max(.001,sun.x);
+         vec2 hit=p.zy+u*sun.zy;
+         float edge=min(min(-hit.x,dims.z+hit.x),H-.24-hit.y);
+         float pane=abs(fract((hit.x+dims.z*.5)/(dims.z-.5)*4.)-.5);
+         float east=smoothstep(-.07,.07,edge)*smoothstep(.01,.16,sun.x);
+         if(coast>1.5){
+           vec2 roof=p.xz+sun.xz*((H-p.y)/max(.01,sun.y));
+           east=max(east,smoothstep(3.52,3.72,roof.y+dims.z));
+           for(int i=0;i<2;i++){
+             vec2 umbrella=vec2(i==0?-2.11:1.92,-3.087);
+             float r=length(p.xz+sun.xz*((2.36-p.y)/max(.01,sun.y))-umbrella);
+             east*=smoothstep(1.27,1.57,r);
+           }
+         }else east*=1.-smoothstep(.474,.497,pane);
+         beam=max(beam,east*day*smoothstep(0.,.12,sun.y));
+         opening=max(opening,coast>1.5?.88:exp((p.x-W)*.32));
+       }
        float edge=smoothstep(.0,.56,wall);
        float ao=(.62+.38*edge)*(.78+.22*smoothstep(.0,.35,p.y))*(.84+.16*smoothstep(.0,.27,H-p.y));
        vec2 spot=vec2(abs(p.x)-W*.58,mod(-p.z,2.0)-1.);
@@ -319,6 +339,10 @@ export function components(room, assets, dining) {
         opacity=min(.84,.064+.56*fresnel+.086*day*windowLight+.28*shine+.4*glare);
         opacity=mix(.044,opacity,reflections);
         rgb=mix(vec3(.46,.56,.57),rgb,reflections);
+       #endif
+       #ifdef PART_sky
+        float sunSpot=pow(max(dot(-V,sun),0.),190.);
+        rgb=mix(vec3(.012,.02,.047),mix(vec3(.62,.79,.98),vec3(.109,.37,.75),clamp(-V.y,0.,1.)),day)+day*sunSpot;
        #endif
        gl_FragColor=vec4(rgb,opacity);
        #include <colorspace_fragment>

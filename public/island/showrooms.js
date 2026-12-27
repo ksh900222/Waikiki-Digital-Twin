@@ -1,3 +1,4 @@
+import { terrace } from './terrace.js'
 import * as T from '../three.module.min.js'
 import { env } from '../environment.js'
 import { panes, glazing } from './glazing.js'
@@ -157,7 +158,13 @@ export function showrooms(scene, profile, assets) {
     surface.userData.skipMirror = surface.userData.pane = true
     surface.name = 'Shop portal · ' + room.name
     scene.add(surface)
-    const item = { space, surface, target: null, last: frame }
+    const item = {
+      space,
+      surface,
+      target: null,
+      last: frame,
+      coast: terrace(scene, room, space, phone, projection),
+    }
     active.set(room, item)
     return item
   }
@@ -165,6 +172,7 @@ export function showrooms(scene, profile, assets) {
     scene.remove(item.surface)
     item.surface.material.dispose()
     item.target?.dispose()
+    item.coast?.dispose()
     item.space.dispose()
     active.delete(room)
   }
@@ -173,13 +181,14 @@ export function showrooms(scene, profile, assets) {
     const visit = controls.visit
     if (visit) {
       const { room, x, yaw, pitch, z } = visit
-      const { space } = active.get(room) || build(room)
+      const { space, coast } = active.get(room) || build(room)
       space.lighting()
       insideCamera.fov = camera.aspect < 0.86 ? 83 : 68
       insideCamera.aspect = camera.aspect
       insideCamera.updateProjectionMatrix()
       insideCamera.position.set(x, Math.min(1.57, room.h * 0.61), z)
       insideCamera.rotation.set(pitch, -yaw, 0, 'YXZ')
+      coast?.draw(renderer, insideCamera, update)
       lookOut(renderer, insideCamera, visit, space, update)
       renderer.render(space.scene, insideCamera)
       return true
@@ -319,6 +328,7 @@ export function showrooms(scene, profile, assets) {
           lens.rotation.y = Math.atan2(r.n.dot(r.main.side), r.n.dot(r.main.n))
         } else lens.position.x = x + spec.entry
         space.lighting()
+        item.coast?.draw(renderer, lens, update)
         renderer.setRenderTarget(item.target)
         renderer.render(space.scene, lens)
       }

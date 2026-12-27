@@ -34,7 +34,11 @@ export function furnish(room, assets) {
   const circular = type === 'hat'
   const bright = 0xffe9c0
   put('floor', 0, -0.04, -d / 2, w + 0.2, 0.08, d + 0.1, paletteRoom?.[2] ?? floor)
-  box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, paletteRoom?.[1] ?? (dark ? 0x5b4235 : white))
+  const roof = name === 'Queensbreak Restaurant'
+  if (roof) {
+    put('sky', 0, h + 0.04, -d / 2, w + 0.2, 0.08, d + 0.1, white)
+    box(0, h - 0.019, -d + 1.814, w, 0.078, 3.628, white)
+  } else box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, paletteRoom?.[1] ?? (dark ? 0x5b4235 : white))
   const line = paletteRoom ? (...args) => put('lining', ...args) : box
   line(0, h * 0.5, -d - 0.04, w + 0.2, h + 0.03, 0.08, wall)
   for (const s of sides) {

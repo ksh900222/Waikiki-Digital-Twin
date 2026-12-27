@@ -2,9 +2,26 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { finishes, furnishDining } from '../public/island/dining.js'
 import { fit } from '../public/island/tenants.js'
+import { diningViews } from '../public/island/diningViews.js'
+import { edges, coastalView } from '../public/island/terrace.js'
+import { projection } from '../public/island/showrooms.js'
+import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Bikini Burger': 7.38,
+  ShoreFyre: 12.469999999999999,
+  'La Cucaracha Waikiki': 11.969999999999999,
+  'The Capital Grille': 9.49,
+  'Queensbreak Restaurant': 8.549999999999999,
+  'Double Fat Ice Cream': 8.379999999999999,
+  'Momosan Waikiki': 8.379999999999999,
+  'Hammerhead Ice Cream Co.': 7.800000000000001,
+  'Maguro Spot': 7.800000000000001,
+  'TR Fire Grill': 6.9,
+  'Appetito Craft Pizza & Wine Bar': 6.74,
+  'Furusato Sushi': 6.36,
+  'The Cheesecake Factory': 5.65,
   'Kirin Restaurant': 12.86,
   'Acai Republic': 11.809999999999999,
   Zigu: 11.18,
@@ -83,10 +100,10 @@ test('Each dining room has a branch plan, bounded furniture and a walkable arriv
     assert.ok(bounds.length > 0, name)
     for (const [x, z, dx, dz] of bounds) {
       assert.ok(
-        Math.abs(x) + dx < w / 2 + 0.05 && z + dz < 0.01 && z - dz > -spec.depth - 0.055,
+        Math.abs(x) + dx < spec.width / 2 + 0.05 && z + dz < 0.01 && z - dz > -spec.depth - 0.055,
         name + ' ' + [x, z, dx, dz, spec.depth],
       )
-      assert.ok(Math.abs(x) > dx + 0.2 || Math.abs(z + 0.37) > dz + 0.2, name + ' entry')
+      assert.ok(Math.abs(x - spec.entry) > dx + 0.2 || Math.abs(z + 0.37) > dz + 0.2, name + ' entry')
     }
     assert.ok(light.flat().every(Number.isFinite))
   }
@@ -98,4 +115,64 @@ test('Integral grills, angled sushi counter and refrigerated display are separat
   const sushi = sample('Sushi Sho', 8.96)
   assert.ok(sushi.parts.some((p) => p.kind === 'board' && p.a === -Math.PI / 4))
   assert.ok(sample('Hapas', 10.27).parts.some((p) => p.kind === 'glass' && p.dx > 3))
+})
+
+test('Interior viewpoints are reachable on foot from each entrance', () => {
+  for (const [name, views] of Object.entries(diningViews)) {
+    const { bounds, spec } = sample(name, widths[name])
+    const free = (x, z) =>
+      Math.abs(x) < spec.width / 2 - 0.23 &&
+      z > -spec.depth + 0.29 &&
+      z < -0.21 &&
+      !bounds.some(([a, b, w, h]) => Math.abs(a - x) < w + 0.2 && Math.abs(b - z) < h + 0.2)
+    const seen = new Set(),
+      queue = [[0, 0]],
+      points = []
+    for (const [i, j] of queue) {
+      const id = i + ',' + j
+      if (seen.has(id)) continue
+      seen.add(id)
+      const x = spec.entry + i / 10,
+        z = -0.37 + j / 10
+      if (!free(x, z)) continue
+      points.push([x, z])
+      queue.push([i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1])
+    }
+    for (const [label, x, z] of Object.values(views)) {
+      assert.ok(free(x, z) && points.some(([a, b]) => Math.hypot(a - x, b - z) < 0.15), name + ' ' + label)
+    }
+  }
+})
+test('Coastal projection stays aligned to the side opening while walking', () => {
+  for (const [name, [x, y, z, nx, nz]] of Object.entries(edges)) {
+    const { spec } = sample(name, widths[name]),
+      cam = new PerspectiveCamera(),
+      norm = Math.hypot(nx, nz)
+    for (const [, u, v] of Object.values(diningViews[name])) {
+      assert.ok(coastalView(cam, { name, spec, h: 3.11 }, new Vector3(u, 1.57, v), projection))
+      for (const s of [-1, 1])
+        for (const t of [-1, 1]) {
+          const offset = (s * (spec.depth - 0.21)) / 2 / norm
+          const p = new Vector3(x - nz * offset, y + ((1 + t) * (3.11 - 0.24)) / 2, z + nx * offset).project(
+            cam,
+          )
+          assert.ok(Math.hypot(p.x - s, p.y - t) < 1e-6, name)
+        }
+    }
+  }
+})
+
+test('Honolulu private dining rooms have 24, 12 and 24 seats on the floor plan', () => {
+  const { parts } = sample('The Capital Grille', 9.49)
+  const chairs = parts.filter((p) => p.kind === 'tube' && p.dx === 0.448)
+  function seats(left, right, top, bottom) {
+    return chairs.filter(({ x, z }) => {
+      const u = 590 + x / 0.059
+      const v = 580 + z / 0.059
+      return u > left && u < right && v > top && v < bottom
+    }).length
+  }
+  assert.equal(seats(460, 611, 146, 267), 24)
+  assert.equal(seats(611, 708, 146, 267), 12)
+  assert.equal(seats(708, 871, 481, 578), 24)
 })

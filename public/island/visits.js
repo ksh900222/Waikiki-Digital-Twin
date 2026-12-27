@@ -1,3 +1,4 @@
+import { diningViews } from './diningViews.js'
 import { MathUtils } from '../three.module.min.js'
 
 const slug = (name) =>
@@ -12,6 +13,22 @@ export function retailControls(rooms) {
   let nearest = null,
     visit = null,
     nav
+  const viewpoints = document.createElement('select')
+  viewpoints.id = 'diningViews'
+  viewpoints.hidden = true
+  viewpoints.setAttribute('aria-label', '매장 안에서 위치 이동')
+  function viewpoint(key) {
+    const spots = diningViews[visit?.room.name]
+    if (!spots || !Object.hasOwn(spots, key)) return
+    const [, x, z, yaw, pitch] = spots[key]
+    Object.assign(visit, { x, z, yaw, pitch })
+    Object.assign(nav.s, { yaw, pitch })
+  }
+  viewpoints.onchange = () => {
+    viewpoint(viewpoints.value)
+    viewpoints.value = ''
+    $('jump').click()
+  }
   const glass = { value: 1 }
   const enter = document.createElement('button')
   enter.id = 'enterShop'
@@ -28,6 +45,7 @@ export function retailControls(rooms) {
     Object.assign(nav.s, { yaw: visit.savedYaw, pitch: visit.savedPitch })
     document.body.classList.remove('visiting')
     visit = null
+    viewpoints.hidden = true
     nearest = null
     enter.hidden = true
   }
@@ -35,6 +53,13 @@ export function retailControls(rooms) {
     if (!room) return
     room = room.main || room
     nav.stop()
+    const spots = diningViews[room.name]
+    viewpoints.hidden = !spots
+    viewpoints.replaceChildren()
+    if (spots) {
+      viewpoints.add(new Option(room.name + ' · 실내 위치 이동…', ''))
+      for (const [key, [label]] of Object.entries(spots)) viewpoints.add(new Option(label, key))
+    }
     const { s } = nav
     visit = { room, x: room.spec.entry, z: -0.37, yaw: 0, pitch: -0.08, savedYaw: s.yaw, savedPitch: s.pitch }
     s.yaw = 0
@@ -89,7 +114,7 @@ export function retailControls(rooms) {
           a.text.localeCompare(b.text, 'en'),
       )
     select.append(...sorted)
-    $('choices').before(select)
+    $('choices').before(viewpoints, select)
     $('hud').append(enter)
     function indoorButton(id, title, path) {
       const button = document.createElement('button')
@@ -170,7 +195,7 @@ export function retailControls(rooms) {
           if (query.get('look') === 'street') {
             s.yaw = Math.PI
             visit.setback = true
-          }
+          } else viewpoint(query.get('look'))
         }
         initial = null
       }

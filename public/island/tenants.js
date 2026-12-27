@@ -1,6 +1,18 @@
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'The Capital Grille': ['dining', 25.72, 0x812220, 0x553325, 'left'],
+  'The Cheesecake Factory': ['dining', 9.33, 0x8e3424, 0xd78d5d, 'front'],
+  'Momosan Waikiki': ['sushi', 10.48, 0xc43632, 0x464949, 'left'],
+  'Furusato Sushi': ['sushi', 8.9, 0x312627, 0x484546, 'right'],
+  'Queensbreak Restaurant': ['dining', 10.23, 0x337a89, 0x926040, 'back'],
+  'Appetito Craft Pizza & Wine Bar': ['bar', 8.98, 0xc55e31, 0x954423, 'back'],
+  'Hammerhead Ice Cream Co.': ['gelato', 8.68, 0x1964b7, 0xecd9bd, 'right'],
+  'TR Fire Grill': ['dining', 8.61, 0x633025, 0x6f4936, 'right'],
+  ShoreFyre: ['dining', 11.18, 0xc1663b, 0x4a4843, 'left'],
+  'Maguro Spot': ['grill', 7.11, 0x28495e, 0x948e81, 'front'],
+  'Double Fat Ice Cream': ['gelato', 7.47, 0x307479, 0x948771, 'front'],
+  'La Cucaracha Waikiki': ['dining', 10.96, 0xab4232, 0x87563c, 'back'],
   'Aloha Greek': ['dining', 9.65, 0xf0c434, 0xc4c2bc, 'right'],
   Shingen: ['sushi', 8.4, 0x8c4626, 0x826445, 'pair'],
   'Tempura Kiki': ['sushi', 9.75, 0xb88846, 0x898279, 'back'],
@@ -151,20 +163,23 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
-    type === 'corner'
-      ? 41
-      : type === 'steak'
-        ? 24.54
-        : title === 'crocs'
-          ? 9.68
-          : title === 'JUST FUN SOCKS'
-            ? 5.1
-            : title === 'KITH'
-              ? 12.6
-              : title === 'SEIKO'
-                ? Math.max(w, 6.48)
-                : w
-  const entry = type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
+    title === 'The Capital Grille'
+      ? 39.1
+      : type === 'corner'
+        ? 41
+        : type === 'steak'
+          ? 24.54
+          : title === 'crocs'
+            ? 9.68
+            : title === 'JUST FUN SOCKS'
+              ? 5.1
+              : title === 'KITH'
+                ? 12.6
+                : title === 'SEIKO'
+                  ? Math.max(w, 6.48)
+                  : w
+  const entry =
+    title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,
     depth,

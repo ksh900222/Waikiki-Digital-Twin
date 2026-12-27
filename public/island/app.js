@@ -353,8 +353,12 @@ export function contactPass(renderer, scene, camera, profile, map) {
   // Continue the ground-level contact pass out onto the beach and water.
   const draw = contact(renderer, scene, camera, profile, { distance: () => -50 }, 0.49)
   if (new URLSearchParams(location.search).has('metrics')) window.islandStats = world.stats
+  const updateView = (view) => {
+    world.update(view)
+    updateBeach(view.position)
+  }
   return () => {
-    if (stores.draw(renderer, camera, world.update)) return
+    if (stores.draw(renderer, camera, updateView)) return
     world.update(camera)
     updateBeach(camera.position)
     for (const { car, show } of parked) {

@@ -1,3 +1,4 @@
+import { strandPlans, strandFinishes } from './strand.js'
 // Frontage faces +Z. Angles rotate the service face, seats and their
 // collision masks together. Dimensions estimate the public dining areas.
 const pi = Math.PI,
@@ -13,6 +14,7 @@ const oak = 0xd0a468,
 // Branch finishes: lining, ceiling, floor, light temperature, tile or boards.
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
+  ...strandFinishes,
   'Tanaka of Tokyo': [0x432726, 0x291b17, 0x852825, 0.93, 1],
   'Kirin Restaurant': [0xc58b4f, 0xffce87, 0x683b2e, 0.75, 1],
   'Sushi Sho': [0x584036, 0x271917, 0x50362c, 0.82, 0],
@@ -92,6 +94,14 @@ function furniture(room, parts) {
     g.foot(0.896, 0.883)
     g.put('tube', 0, 0.38, 0, 0.099, 0.759, 0.099, black)
     g.put('tube', 0, 0.039, 0, 0.502, 0.057, 0.502, black)
+    if (name === 'The Capital Grille') {
+      g.put(round ? 'tube' : 'box', 0, 0.571, 0, 0.949, 0.412, 0.919, ivory)
+      for (const side of sides) {
+        g.put('glass', side * 0.279, 0.921, 0.154, 0.071, 0.142, 0.071, white)
+        g.put('metal', side * 0.279, 0.839, 0.154, 0.009, 0.093, 0.009, gold)
+        g.box(side * 0.268, 0.832, -0.147, 0.143, 0.034, 0.079, white, 0, 0, 0.39)
+      }
+    }
     g.put(round ? 'tube' : 'board', 0, 0.767, 0, 0.94, 0.066, 0.91, tone)
     tableware(g, -0.04, 0, 0.801)
     for (let j = 0; j < chairs; j++) {
@@ -257,6 +267,7 @@ function furniture(room, parts) {
     const g = frame(x, z)
     g.foot(r * 1.8, r * 1.8)
     g.put('tube', 0, 0.381, 0, r * 0.54, 0.755, r * 0.54, espresso)
+    if (name === 'The Capital Grille') g.put('tube', 0, 0.547, 0, r * 2, 0.42, r * 2, ivory)
     g.put('tube', 0, 0.754, 0, r * 2, 0.092, r * 2, tone)
     if (name === 'Kirin Restaurant') {
       g.put('metal', 0, 0.829, 0, 0.273, 0.047, 0.273, gold)
@@ -350,6 +361,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  ...strandPlans,
   'Tanaka of Tokyo': (f) => {
     for (const s of sides) {
       teppan(f, s * 2.13, -3.03)
