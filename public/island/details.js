@@ -1,3 +1,4 @@
+import { kaiulaniBay } from './kaiulani151.js'
 import { lunchBay } from './plateLunch.js'
 import { courtyardFinish } from './courtyard.js'
 import { local } from '../avenue.js'
@@ -445,7 +446,7 @@ export function buildTile(scene, map, assets, rows, compact) {
     seed = (x * 91393 + z * 883043) >>> 0
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
-    if (type === 'shop' && !args[3] && !lunchBay(x, z)) {
+    if (type === 'shop' && !args[3] && !lunchBay(x, z) && !kaiulaniBay(x, z)) {
       const [u, v] = local(x, z)
       if (!(u > 110 && u < 136 && v < -54 && v > -140)) shop(args[0], args[2])
     }

@@ -1,3 +1,4 @@
+import { suzies } from './kaiulani151.js'
 import { ocean } from './blueOcean.js'
 import { sunGrill } from './sunGrill.js'
 import { lunchSites, monarch, grove } from './plateLunch.js'
@@ -16,6 +17,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [suzies]: '카이울라니 151 · 1층',
   [ocean]: '쿠히오 2449 · 조리실 시점',
   [sunGrill]: '릴리우오칼라니 140 · 푸드트럭',
   [monarch]: '퍼시픽 모나크 · 프린스 에드워드 쪽',
@@ -121,7 +123,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -142,6 +144,10 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      if (name === suzies) {
+        const p = point.clone().addScaledVector(n, 4.179)
+        if (!map.blocked(p.x, p.z)) return p
+      }
       if (name === ocean) {
         const p = point.clone().addScaledVector(n, 2.37).addScaledVector(side, -3.84)
         if (!map.blocked(p.x, p.z)) return p

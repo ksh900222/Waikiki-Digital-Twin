@@ -1,3 +1,4 @@
+import { reserve151 } from './kaiulani151.js'
 import { oceanParking } from './blueOcean.js'
 import { lunchFronts } from './plateLunch.js'
 import { showrooms } from './showrooms.js'
@@ -93,7 +94,7 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
-  map.streets.fronts = lunchFronts(map.streets.fronts)
+  map.streets.fronts = reserve151(lunchFronts(map.streets.fronts))
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores
@@ -136,13 +137,16 @@ export function buildings(scene, map, kit, assets, profile) {
 }
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
-  let far
+  let far, bark, crown
   coast.vegetation(
     map,
     {
       ...kit,
       beam(start, end, r, c, g) {
-        if (g?.material?.map === assets.bark && start[1] < 2.4) trunks.push([start, end])
+        if (g?.material?.map === assets.bark && start[1] < 2.4) {
+          bark = g
+          trunks.push([start, end])
+        }
         kit.beam(start, end, r, c, g)
       },
       put(g, ...p) {
@@ -158,6 +162,7 @@ export function vegetation(map, kit, assets, profile) {
             p[5] *= 0.72
           }
         }
+        if (g.name === 'Coconut palms' && !g.userData.palmLOD) crown = g
         if (g.name === 'Coconut palms' && profile.name === 'desktop') {
           if (!far) {
             far = g.clone()
@@ -180,6 +185,20 @@ export function vegetation(map, kit, assets, profile) {
     assets,
     profile,
   )
+  // The curved palm at 151 Kaʻiulani shares the existing foliage batches.
+  // Keep the procedural vegetation sequence untouched.
+  if (bark && crown) {
+    const x = 243.48, z = -36.65
+    const mid = [x - 0.37, 6.14, z + 0.06]
+    const tip = [x - 0.51, 11.62, z - 0.52]
+    kit.beam([x, 2.09, z], mid, 1.04, 0xd8c7a8, bark)
+    kit.beam([mid[0], mid[1] - 0.13, mid[2]], tip, 0.92, 0xeed4ac, bark)
+    const args = [...tip, 0.92, 0.92, 0.92, 0xffffff, 1.15, 0.06]
+    if (far) kit.put(near, ...args)
+    kit.put(far || crown, ...args)
+    map.obstruct(x, z, 0.32)
+    map.lighting.shade(x, z, 1.53, 0.61)
+  }
   for (const [[x, , z]] of trunks) if (z < -180) map.obstruct(x, z, 0.35)
 }
 export function beach(scene, map, kit, profile) {

@@ -11,6 +11,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  Suzies: 2.24,
   'Alo Cafe': 3.74,
   'Hoku Wireless': 5.48,
   "Smokey's": 4.46,
@@ -248,4 +249,27 @@ test('159 Kaiulani splits the Kuhio frontage and keeps all three entrance paths 
     assert.ok(windows.every(([u, , , span]) => Math.abs(u - x) >= radius + span / 2))
     assert.ok(windows.some(([u, , , span]) => Math.abs(u - laneViews[name].glass[1]) < span / 2))
   }
+})
+
+test('151 Kaʻiulani reserves the north frontage, with two clear doors inset behind privacy glazing', async () => {
+  const { reserve151, suziesFront } = await import('../public/island/kaiulani151.js')
+  const bays = [[230.33,-32.15],[238.2,-32.65],[246.07,-33.15],[233.95,-17.95]]
+    .map(([x,z]) => [x,z,0,7,'',-1,4.1])
+  assert.deepEqual(reserve151(bays).map((r) => r[4]), ['corner return','corner return','corner return',''])
+  const rooms = [], panes = [], origins = []
+  const f = new Proxy({
+    room(...args) { rooms.push(args) },
+    pane(...args) { panes.push(args) },
+    sub() { return f },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  suziesFront({ frame(...args) { origins.push(args); return f } }, f)
+  assert.deepEqual(origins[0], [238.2, -32.65, -3.0781])
+  assert.equal(rooms.length, 1)
+  const [, y, , w, h, name, , glass] = rooms[0]
+  assert.equal(name, 'Suzies')
+  assert.equal(w, widths.Suzies)
+  assert.equal(glass.length, 2)
+  assert.ok(glass.every(([u, v, , dx, dy]) => Math.abs(u) + dx / 2 < w / 2 && v + dy / 2 < h / 2))
+  assert.ok(Math.abs(y - h / 2 - 2.235) < 1e-5)
+  assert.equal(panes.filter(([,y]) => y === 3.716).length,12)
 })

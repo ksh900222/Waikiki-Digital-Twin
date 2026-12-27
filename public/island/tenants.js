@@ -1,3 +1,4 @@
+import { suzies } from './kaiulani151.js'
 import { ocean, oceanSite } from './blueOcean.js'
 import { sunGrill } from './sunGrill.js'
 import { lunchSites, monarch, grove } from './plateLunch.js'
@@ -8,6 +9,7 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [suzies]: ['gift', 11.06, 0xa9233e, 0xd2bcab, 'pair'],
   [ocean]: ['grill', oceanSite.depth, 0x173884, 0x827465, 'back'],
   [sunGrill]: ['grill', 7, 0xce4927, 0x63733e, 'back'],
   [monarch]: ['grill', lunchSites[monarch].depth, 0x902536, 0x514b45, 'back'],
@@ -227,6 +229,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === suzies ? 19.2 :
     Object.hasOwn(lunchSites, title) ? lunchSites[title].width :
     title === beachGrill ? grillWidth :
     title === 'Seoul Tofu House'

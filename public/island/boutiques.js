@@ -1,3 +1,4 @@
+import { suzies, suziesViews, furnish151 } from './kaiulani151.js'
 import { laneViews, laneFinishes, lanePlans } from './kaiulani159.js'
 import { deli, deliViews, furnishDeli } from './delicatessen.js'
 import { marketViews, marketFinishes, furnishMarket } from './abcMarkets.js'
@@ -6,6 +7,7 @@ import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  [suzies]: suziesViews,
   ...resortViews,
   ...marketViews,
   ...laneViews,
@@ -20,6 +22,7 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  [suzies]: [0xede5df, 0xe7e4df, 0xe1cebc, 0.19, -1],
   ...resortFinishes,
   ...marketFinishes,
   ...laneFinishes,
@@ -45,6 +48,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === suzies) return furnish151(f)
   if (Object.hasOwn(lanePlans, name)) return lanePlans[name](f)
   if (name === deli) return furnishDeli(f)
   if (Object.hasOwn(marketViews, name)) return furnishMarket(name, f)

@@ -1,3 +1,4 @@
+import { suzies, suziesFront } from './kaiulani151.js'
 import { ocean, oceanFront } from './blueOcean.js'
 import { sunGrill, sunFront } from './sunGrill.js'
 import { lunchSites, plateFront } from './plateLunch.js'
@@ -363,6 +364,7 @@ export function landmarks(work, map) {
           return oceanFront(work, parasol)
         }
         if (args[1] === sunGrill) return sunFront(f)
+        if (args[1] === suzies) return suziesFront(work, f)
         if (args[1] === 'corner return') return
         if (Object.hasOwn(lunchSites, args[1])) return plateFront(work, args[1], parasol)
         if (args[1] === 'Starbucks') {
