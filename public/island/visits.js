@@ -12,6 +12,9 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  'ABC Stores 17': '하얏트 136호',
+  'ABC Stores 35': '레몬 로드',
+  'ABC Stores 52': '코아 애비뉴',
   [beachGrill]: '쿠히오 비치 · 2476 Kalākaua 1층',
   'Kings & Queens': '하얏트 1층 113호 · Asato’s',
   alo: '센터 오브 와이키키 · 1층 C-130',
@@ -105,7 +108,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === beachGrill || room.name === 'Kings & Queens') viewpoint('entry')
+    if (room.name === beachGrill || room.name === 'Kings & Queens' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -121,7 +124,7 @@ export function retailControls(rooms) {
     select.setAttribute('aria-label', '매장 앞으로 이동')
     select.add(new Option('매장 앞으로 이동…', ''))
     function approach({ point, n, side, w, spec, name }) {
-      const distances = Object.hasOwn(fronts, name)
+      const distances = Object.hasOwn(fronts, name) || name.startsWith('ABC Stores ')
         ? [4.31, 3.68, 5.17, 2.59, 2.28, 1.85, 5.71, 6.4, 1.35]
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
@@ -154,7 +157,7 @@ export function retailControls(rooms) {
     )
     for (const room of chosen) {
       // The two unresolved street tags must not take the Beach Walk bookmark.
-      if (room.name === 'Honolulu Cookie Company') continue
+      if (room.name === 'Honolulu Cookie Company' || room.name === 'ABC') continue
       const key = slug(room.name === beach ? 'Honolulu Cookie Company' : room.name)
       if (!key || options.has(key)) continue
       room.start = approach(room)
@@ -244,7 +247,8 @@ export function retailControls(rooms) {
       if (e.code === 'Enter' && e.target === document.body && enter.getClientRects().length && !e.repeat)
         enter.click()
     })
-    let initial = options.get(slug(query.get('shop') || ''))
+    const requested = slug(query.get('shop') || '')
+    let initial = options.get(requested === 'abc' ? 'abc-stores-35' : requested)
     nav.tick = (dt) => {
       if (initial) {
         jump(initial)

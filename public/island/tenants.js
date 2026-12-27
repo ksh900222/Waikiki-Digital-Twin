@@ -5,6 +5,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'ABC Stores 17': ['market', 13.45, 0x684427, 0xd7caba, 'left'],
+  'ABC Stores 35': ['market', 17.2, 0x173b79, 0xe1d6c1, 'pair'],
+  'ABC Stores 52': ['market', 18.9, 0x192e50, 0xe1d6c1, 'right'],
   [beachGrill]: ['grill', grillDepth, 0xb2231f, 0xdcd7cf, 'pair'],
   alo: ['dress', 32, 0x242425, 0xe3ddcf, 'pair'],
   'Kai Aloha Supply': ['surf', 27.4, 0x283b58, 0x704a32, 'pair'],

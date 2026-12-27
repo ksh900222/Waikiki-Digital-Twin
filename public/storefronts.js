@@ -27,7 +27,8 @@ export function workshop(scene, map, kit, assets, profile) {
     const key = [text, bg, fg, font].join('/')
     if (labels.has(key)) return labels.get(key)
     const i = labels.size
-    const h = 60,
+    // Two extra rows in the detailed district at the same texture resolution.
+    const h = assets.signColumns ? 58 : 60,
       w = 340,
       left = (i % columns) * w,
       top = Math.floor(i / columns) * h

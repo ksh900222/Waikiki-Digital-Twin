@@ -1,3 +1,4 @@
+import { marketBranch, marketFront, koaFrame } from './abcMarkets.js'
 import { kingsFront } from './kings.js'
 import { aloFront } from './alo.js'
 import { beach, marriott } from './cookies.js'
@@ -174,6 +175,18 @@ function deckEntrance(f, title, w, y, opening, top) {
 export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   if (!title || width < 3.1 || h < 3) return work.shop(f, width, title, t, h, style)
   const [x, z] = f.at(0, 0)
+  if (title === 'ABC') {
+    const branch = marketBranch(x, z)
+    if (branch) {
+      if (branch === 'ABC Stores 52') {
+        // Close the original service elevation on the far end of the parcel.
+        f.solid('plaster', 0, 4.05, 0.14, width, h, 0.27, 0xe2cfab)
+        f = koaFrame(work)
+        width = 14.9
+      }
+      return marketFront(f, branch, width, h)
+    }
+  }
   // The two Iyasume entries have the same source tag. Keep the original
   // Beach Walk slug and give the Pacific Monarch unit its own destination.
   if (title === 'Musubi Cafe Iyasume' && Math.hypot(x - 346.01, z - 57.06) < 2) title = 'Musubi Cafe Iyasume Monarch'

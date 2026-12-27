@@ -66,8 +66,11 @@ for (const { id, p, holes, h, n } of map.buildings) {
     }
   }
 }
+const koaMarket = map.buildings.find((b) => b.id === 49428682).p
 for (const [x, z, angle, w, name, t, h] of street.fronts) {
   if (Math.abs(angle + 0.7367) < 0.001 && Math.hypot(x - 99.65, z + 275.2) < 10) continue
+  // The four faces of the Koa ABC store are built together in abcMarkets.js.
+  if (!name && contains(koaMarket, x - 0.3 * Math.sin(angle), z - 0.3 * Math.cos(angle))) continue
   if (w > 3.1 && h >= 3) add('shop', x, z, angle, w, t, h, !!name)
 }
 for (const [w, line, name] of map.roads) {

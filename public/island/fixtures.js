@@ -33,6 +33,7 @@ for (let i = 0; i < fabricPos.count; i++) {
     y - (y > 0.4 ? Math.abs(z) * 0.22 : 0.016 * fold), z * (1 - y * 0.14))
 }
 drape.computeVertexNormals()
+const swimRing = new T.TorusGeometry(0.373, 0.127, 8, 24)
 const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
 const ring = new T.TorusGeometry(0.46, 0.04, 3, 12)
 const pastry = new T.TorusGeometry(0.329, 0.171, 6, 12)
@@ -157,6 +158,24 @@ export function components(room, assets, dining) {
     'Il Gelato': ['Pistachio / Vanilla', 'Espresso / Gelato', 'Latte / Mocha'],
     'Waffle and Berry': ['Classic / Banana', 'Acai / Berry', 'Coconut / Honey'],
   }[name]
+  if (/^ABC Stores (17|35|52)$/.test(name)) {
+    ctx.fillStyle = '#153565'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.font = 'bold 64px Arial'
+    ctx.fillStyle = '#fff'
+    ctx.fillText('ABC STORES', 256, 48, 467)
+    for (const [i, label] of ['ISLAND', 'ALOHA', 'FRESH'].entries()) {
+      const x = 86 + i * 170
+      ctx.fillStyle = ['#326669', '#9a562c', '#386173'][i]
+      ctx.fillRect(x - 84, 96, 167, 160)
+      ctx.fillStyle = '#ffdf96'
+      ctx.font = 'bold 33px Georgia'
+      ctx.fillText(label, x, 157, 144)
+      ctx.fillStyle = '#fff'
+      ctx.font = 'bold 20px Arial'
+      ctx.fillText(['SNACKS', 'GIFTS', 'DRINKS'][i], x, 203, 140)
+    }
+  }
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
@@ -306,6 +325,7 @@ export function components(room, assets, dining) {
     frost: box,
     upholstery,
     loop,
+    floatRing: swimRing,
     ring,
     pastry,
     gem,

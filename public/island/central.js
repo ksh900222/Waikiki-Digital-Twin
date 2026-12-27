@@ -142,7 +142,7 @@ export const centralFinishes = {
 }
 // Each refrigerated run shares the same frame as its contents, including
 // handles, shelf edges and a separate transparent panel on each door.
-function cooler(f, x, z, a, width, doors) {
+export function cooler(f, x, z, a, width, doors) {
   const g = f.frame(x, z, a),
     w = width / doors
   g.foot(width, 0.828)
@@ -170,7 +170,7 @@ function cooler(f, x, z, a, width, doors) {
   g.box(0, 2.063, 0.029, width, 0.272, 0.789, white)
   g.put('logo', 0, 2.063, 0.434, width - 0.061, 0.239, 0.026, white)
 }
-function shelf(f, x, z, a, len, count, seed, paired = false) {
+export function shelf(f, x, z, a, len, count, seed, paired = false) {
   const g = f.frame(x, z, a),
     H = 0.149 + count * 0.339
   g.foot(len, paired ? 0.78 : 0.458)

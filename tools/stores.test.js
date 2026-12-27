@@ -43,6 +43,9 @@ const widths = {
   'AKELA JEWELRY': 3.72,
   'HI PARADISE': 3.72,
   'ABC STORES': 11.86,
+  'ABC Stores 17': 8.85,
+  'ABC Stores 35': 13.01,
+  'ABC Stores 52': 13.94,
   SEIKO: 4.86,
   'Nā Hōkū': 6.46,
   'Rip Curl': 9.86,
@@ -80,7 +83,7 @@ function interiorReach(obstacles, w, d, views = {}, entry = 0) {
 }
 
 test('retail interiors keep a walkable route past the window displays', (t) => {
-  const ctx = { fillRect() {}, fillText() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} }
+  const ctx = { translate() {}, ellipse() {}, fill() {}, stroke() {}, fillRect() {}, fillText() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} }
   const previous = globalThis.document
   t.after(() => {
     if (previous) globalThis.document = previous
@@ -173,5 +176,28 @@ test('Hyatt 113 separates the reflective glass from the open entry and the portr
   for (const [x, , , w] of panes) {
     assert.ok(Math.abs(x) + w / 2 <= span / 2)
     assert.ok(x + w / 2 < centre - radius)
+  }
+})
+
+test('ABC markets keep branch-specific glazing and orient the Koa entrance to the crosswalk', async () => {
+  const { marketBranch, marketFront, marketViews, koaFrame } = await import('../public/island/abcMarkets.js')
+  const [a, b, yaw] = koaFrame({frame: (...args) => args})
+  assert.equal(a, 271.05)
+  assert.equal(b, 115.7)
+  assert.ok(Math.sin(yaw) < -0.73 && Math.cos(yaw) > 0.67)
+  assert.equal(marketBranch(79.38, -241.03), undefined)
+  for (const [x, z, number] of [[170.35, 26.49, 17], [505.85, 444, 35], [290.45, 103.03, 52]]) {
+    const name = marketBranch(x, z)
+    assert.equal(name, 'ABC Stores ' + number)
+    const calls = []
+    const front = {sub() {return this}, room(...args) {calls.push(args)}, solid() {}, box() {}, beam() {}, sign() {}, pole() {}, plant() {}}
+    marketFront(front, name, widths[name] + 0.14, 4.1)
+    assert.equal(calls.length, 1)
+    const [, , , w, , title, , glass, [centre, radius]] = calls[0]
+    assert.equal(title, name)
+    assert.equal(w, widths[name])
+    assert.ok(Math.abs(marketViews[name].entry[1] - centre) < radius)
+    assert.ok(glass.some(([u,,,len]) => Math.abs(u - marketViews[name].glass[1]) < len/2))
+    for (const [u,,,len] of glass) assert.ok(Math.abs(u - centre) >= radius + len/2)
   }
 })
