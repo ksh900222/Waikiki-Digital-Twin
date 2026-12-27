@@ -1,3 +1,4 @@
+import { wave, kahuna, meet, hale, ohiaStairs } from './kuhioBars.js'
 import { mosa } from './lauulaIce.js'
 import { desi, leo } from './seasideFood.js'
 import { italy, harumi } from './royalDining.js'
@@ -191,7 +192,10 @@ const bays = {
   'Tanaka of Tokyo': ['sushi', 10.5, 0x882724, 0x75432d, 'pair'],
   'Kaiwa teppan & sushi': ['sushi', 10.5, 0x39312a, 0x735443, 'left'],
   'Piko Kitchen + Bar': ['bar', 11.5, 0x704626, 0x999283, 'left'],
-  'Big Kahuna': ['bar', 9.5, 0x713847, 0x865541, 'left'],
+  [kahuna]: ['bar', 15.68, 0x713847, 0x865541, 'left'],
+  [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
+  [wave]: ['bar', 14.64, 0x553529, 0x73584a, 'pair'],
+  [hale]: ['studio', 5.934, 0x634437, 0x786558, 'pair'],
   "Kelley O'Neil's": ['bar', 10.4, 0x59322c, 0x544338, 'right'],
   'Acai Republic': ['juice', 7.9, 0xde983b, 0xdccdc0, 'back'],
   'Kamakura Surf + Dine': ['dining', 11.25, 0x7e9b98, 0xc0ad8b, 'pair'],
@@ -297,6 +301,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === meet || title === kahuna ? 9.36 :
     title === aroma || title === honolua ? 12.6 :
     title === earls ? 10 :
     title === ross ? 26.36 : title === golf ? 7.18 :
@@ -362,7 +367,7 @@ export function fit(title, tile, w, seed = 0) {
     deck: isDeck(title),
     width: title === 'Kings & Queens' ? 18.8 : title === 'alo' ? 11.64 : isDeck(title) ? deckWidth : title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
     entry: title === 'alo' ? 1.71 : isDeck(title) ? -5.64 : title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
-    stairs: title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title],
+    stairs: title === meet || title === kahuna ? ohiaStairs : title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title],
     split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }

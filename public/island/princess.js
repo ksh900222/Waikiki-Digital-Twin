@@ -1,3 +1,4 @@
+import { wave, kahuna, meet, hale, waveFront, haleFront, hotelFront } from './kuhioBars.js'
 import { mosa, mosaFront } from './lauulaIce.js'
 import { desi, leo, plazaFront } from './seasideFood.js'
 import { gableBay, italy, harumi, gable, izakaya } from './royalDining.js'
@@ -432,6 +433,10 @@ export function landmarks(work, map) {
           return oceanFront(work, parasol)
         }
         if (Object.hasOwn(seasideViews, args[1])) return seasideFront(f, args[1])
+        if (args[1] === wave) return waveFront(f)
+        if (args[1] === hale) return haleFront(f)
+        if (args[1] === meet) return hotelFront(f)
+        if (args[1] === kahuna) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === mosa) return mosaFront(f, parasol)
         if (args[1] === cuckoo) return laneFront(f, parasol)
         if (args[1] === hys) return hysFront(f)

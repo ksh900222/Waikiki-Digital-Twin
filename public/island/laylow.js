@@ -82,7 +82,8 @@ export function landing(room, parts) {
 
   const gate = frame(0, -door)
   gate.box(0, rise + (room.h + 2.19) / 2, 0, width, room.h - 2.19, 0.158, seoul ? 0x802322 : wood)
-  gate.put('logo', 0, rise + 2.625, 0.087, width * 0.702, 0.431, 0.023, 0xffffff)
+  if (e.ohia) gate.put('stallSign', 0, rise + 2.625, 0.087, width * 0.702, 0.431, 0.023, 0)
+  else gate.put('logo', 0, rise + 2.625, 0.087, width * 0.702, 0.431, 0.023, 0xffffff)
   for (const sign of [-1, 1]) {
     const span = passage - 0.772
     frame((sign * (passage + 0.772)) / 2, -door).foot(span, 0.095)

@@ -17,6 +17,10 @@ const widths = {
   'Big Island Burgers': 9.1,
   "Desi's Indian Curry": 6.48,
   "Leo's Taverna": 6.48,
+  "Tsunami's Waikiki": 9.02,
+  'Big Kahuna': 4.316,
+  "Tiki's Meeting Spot": 4.316,
+  'Hale Nui Tattoo Co.': 5.48,
   Mosa: 11.53,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
@@ -690,4 +694,25 @@ test('MOSA keeps glass on both sides of the open service slot and the prep bench
   assert.equal(blocked(pane.x, -pane.door - 0.2), true)
   assert.equal(blocked(pane.x, -pane.door + 0.45), false)
   assert.ok(parts.some((p) => p.kind === 'laneMenu' && p.u > pane.gap && p.u < pane.width / 2))
+})
+
+test('Ohia shares a stepped entry across eras while the studio and pub have separate fit-outs', async () => {
+  const { wave, meet, kahuna, hale, hotelFront } = await import('../public/island/kuhioBars.js')
+  const rooms = []
+  const facade = new Proxy({
+    sub: () => facade,
+    room: (...args) => rooms.push(args),
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  hotelFront(facade)
+  assert.equal(rooms.length, 1)
+  assert.deepEqual(rooms[0][5].variants, [meet, kahuna])
+  const modern = sample(meet, widths[meet])
+  const original = sample(kahuna, widths[kahuna])
+  assert.deepEqual(modern.spec.stairs, original.spec.stairs)
+  assert.deepEqual(modern.spec.stairs.flights.map(([, count]) => count), [1, 3])
+  assert.notDeepEqual(modern.bounds, original.bounds)
+  const studio = sample(hale, widths[hale])
+  assert.equal(studio.parts.filter(p => p.kind === 'flashPrint').length, 81)
+  assert.ok(Math.abs(studio.spec.width * studio.spec.depth - 32.52) < 0.1)
+  assert.equal(sample(wave, widths[wave]).spec.depth, 14.64)
 })

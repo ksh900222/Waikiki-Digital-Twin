@@ -1,3 +1,4 @@
+import { wave, kahuna, meet, hale, kuhioBarViews, waveRoom, ohiaRoom, studio } from './kuhioBars.js'
 import { mosa, icePlan } from './lauulaIce.js'
 import { desi, leo, plazaPlan } from './seasideFood.js'
 import { italy, harumi, sushiRoom, trattoria } from './royalDining.js'
@@ -46,6 +47,10 @@ const oak = 0xd0a468,
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
   [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
+  [hale]: [0xb7a598, 0x353232, 0x867567, 0.21, -1],
+  [wave]: [0x725342, 0x332929, 0x72503a, 0.29, -1],
+  [kahuna]: [0x583d2e, 0x45332a, 0x795142, 0.31, -1],
+  [meet]: [0x624739, 0x393137, 0x865d49, 0.28, -1],
   [mosa]: [0xf1c3a8, 0xffeadb, 0xbab5aa, 0.276, -1],
   [desi]: [0xece4d7, 0xeee9de, 0xa49788, 0.23, -1],
   [leo]: [0xece4d7, 0xeee9de, 0xa49788, 0.23, -1],
@@ -431,6 +436,10 @@ function teppan(f, x, z) {
 
 const plans = {
   [chang]: changRoom,
+  [wave]: waveRoom,
+  [hale]: studio,
+  [meet]: ohiaRoom,
+  [kahuna]: ohiaRoom,
   [mosa]: icePlan,
   [desi]: plazaPlan,
   [leo]: plazaPlan,
@@ -923,7 +932,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (!Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 

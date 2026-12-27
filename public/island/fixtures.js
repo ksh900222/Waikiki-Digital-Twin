@@ -1,3 +1,4 @@
+import { wave, meet, kahuna, hale, barAtlas, kuhioBarViews } from './kuhioBars.js'
 import { mosa, iceLabels } from './lauulaIce.js'
 import { desi, leo, plazaSigns } from './seasideFood.js'
 import { harumi, scrolls } from './royalDining.js'
@@ -337,6 +338,7 @@ export function components(room, assets, dining) {
   if (name === islandBurger) islandBoard(ctx)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
+  if (Object.hasOwn(kuhioBarViews, name)) barAtlas(ctx, name)
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
   const atlas = new T.CanvasTexture(canvas)
@@ -388,6 +390,7 @@ export function components(room, assets, dining) {
     landscape: box,
     damask: box,
     stallSign: box,
+    flashPrint: box,
     waveArt: box,
     brick: box,
     gingham: box,
@@ -501,6 +504,9 @@ export function components(room, assets, dining) {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
           ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
+          ...(name === hale ? { HALE_NEON: 1 } : {}),
+          ...(name === meet || name === kahuna ? { OHIA_BAR: 1 } : {}),
+          ...(name === wave ? { TSUNAMI_BAR: 1 } : {}),
           ...(name === mosa ? { LAUULA: 1 } : {}),
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
           ...(name === hys && (kind === 'rug' || kind === 'landscape') ? { HYS: 1 } : {}),
@@ -668,6 +674,9 @@ export function components(room, assets, dining) {
         float dotDetail=length(diamond);
         a*=.51+.55*smoothstep(.018,.058,leaf)*smoothstep(.045,.093,dotDetail);
         gloss=.014;
+       #endif
+       #ifdef PART_flashPrint
+        a=texture2D(labels,vec2((64.*(tint.r+2.*tint.g+4.*tint.b)+2.+tex.x*60.)/512.,.504+.242*tex.y)).rgb;
        #endif
        #ifdef PART_stallSign
         float band=tint.r+2.*tint.g;
@@ -965,6 +974,21 @@ export function components(room, assets, dining) {
         diffuse*=mix(.17+.59*booth,.69,day);
         diffuse+=vec3(.34,.59,1.)*spill*(1.-day);
        #endif
+       #ifdef OHIA_BAR
+        vec3 backbar=vec3(p.x+3.5,p.y-2.3,max(0.,abs(p.z+8.4)-4.));
+        vec3 mural=vec3(p.x-4.,p.y-2.,max(0.,abs(p.z+8.3)-4.));
+        diffuse*=mix(.19,.56,day);
+        diffuse+=mix(1.,.39,day)*(vec3(.27,.41,2.1)/(1.+dot(backbar,backbar))
+           +vec3(1.7,.14,.64)/(1.+dot(mural,mural)));
+       #endif
+       #ifdef TSUNAMI_BAR
+        diffuse*=mix(.34,.68,day);
+       #endif
+       #ifdef HALE_NEON
+        vec3 neon=mix(vec3(.12,1.83,.78),vec3(2.,.29,.13),day);
+        vec3 distSign=vec3(p.x-2.54,p.y-1.81,max(0.,abs(p.z+2.55)-.81));
+        diffuse+=neon*.68/(1.+3.*dot(distSign,distSign));
+       #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)
         rgb*=joint;
@@ -987,6 +1011,9 @@ export function components(room, assets, dining) {
        #endif
        #if defined(PART_stallSign) || defined(PART_logo) || defined(PART_menu) || defined(PART_surf)
         rgb+=a*.51;
+        #if defined(HALE_NEON) && defined(PART_stallSign)
+         rgb=mix(rgb*.54,neon,smoothstep(.35,.74,a.r));
+        #endif
         #if defined(LAUULA) && defined(PART_stallSign)
          // Only the pale letters light up behind the counter surround.
          rgb+=smoothstep(.49,.89,a.g)*vec3(.73,1.,1.59)*(1.-day);
