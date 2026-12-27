@@ -28,6 +28,11 @@ export function reflectedView(projection, cam, room, eye, left, right, bottom, t
     room.spec.depth + 2,
   )
   cam.position.set(eye.x, eye.y, offset + near)
+  cam.rotation.y = 0
+  if (room.returnOrigin) {
+    cam.rotation.y = Math.PI / 2
+    cam.position.set(room.returnOrigin.x + cam.position.z, eye.y, room.returnOrigin.z - eye.x)
+  }
   cam.updateMatrixWorld()
 }
 
@@ -53,7 +58,9 @@ export function glazing(street, phone, projection) {
    void main(){
     coord=uv;
     vec4 p=modelMatrix*vec4(position,1.);
-    toEye=cameraPosition-p.xyz;
+    // Keep Fresnel incidence in pane coordinates on both street faces.
+    vec3 ray=cameraPosition-p.xyz;
+    toEye=vec3(dot(ray,normalize(modelMatrix[0].xyz)),dot(ray,normalize(modelMatrix[1].xyz)),dot(ray,modelMatrix[2].xyz));
     gl_Position=projectionMatrix*viewMatrix*p;
    }`,
     fragmentShader: `

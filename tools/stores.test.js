@@ -11,6 +11,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Island Uplift': 4.54,
   'iDo Laundry': 2.26,
   Suzies: 2.24,
   'Alo Cafe': 3.74,

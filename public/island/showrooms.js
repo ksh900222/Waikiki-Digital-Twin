@@ -44,14 +44,34 @@ export function showrooms(scene, profile, assets) {
   })
   const ray = new T.Vector3()
   const { outside, capture } = glazing(streetTarget, phone, projection)
+  // Allocate the second street view only on entering a glazed corner.
+  let sideView
+  const sideCamera = new T.PerspectiveCamera()
+  function lookSide(renderer, camera, room, space, update) {
+    if (!sideView) {
+      const target = new T.WebGLRenderTarget(phone ? 512 : 896, phone ? 384 : 640, { colorSpace: T.SRGBColorSpace })
+      sideView = { ...glazing(target, phone, projection), target }
+    }
+    const { x, z } = room.returnOrigin
+    sideCamera.projectionMatrix.copy(camera.projectionMatrix)
+    sideCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
+    sideCamera.position.set(z - camera.position.z, camera.position.y, camera.position.x - x)
+    sideCamera.quaternion.copy(camera.quaternion)
+    sideCamera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP, -Math.PI / 2)
+    lookOut(renderer, sideCamera, { room, x: sideCamera.position.x, z: sideCamera.position.z }, space, update, sideView)
+  }
   // Reverse the off-axis projection when a visitor looks back through the
   // door. Clip the old building shell behind it and include moving traffic.
-  function lookOut(renderer, camera, visit, space, update) {
+  function lookOut(renderer, camera, visit, space, update, secondary) {
     const { room, x, z } = visit
     const { w, h, spec, side, n, point } = room
-    outside.position.set(spec.entry, h / 2, 0)
-    outside.scale.set(w, h, 1)
-    space.scene.add(outside)
+    const windowMesh = secondary?.outside ?? outside
+    if (secondary) {
+      windowMesh.position.set(room.returnOrigin.x, h / 2, room.returnOrigin.z)
+      windowMesh.rotation.y = -Math.PI / 2
+    } else windowMesh.position.set(spec.entry, h / 2, 0)
+    windowMesh.scale.set(w, h, 1)
+    space.scene.add(windowMesh)
     camera.updateMatrixWorld()
     frustum.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse))
     openingBounds.min.set(spec.entry - w * 0.5, 0, 0)
@@ -87,7 +107,8 @@ export function showrooms(scene, profile, assets) {
     if (right <= left || top <= bottom) return
     const dx = right - left,
       dy = top - bottom
-    capture(
+    const renderGlass = secondary?.capture ?? capture
+    renderGlass(
       renderer,
       room,
       space,
@@ -114,7 +135,7 @@ export function showrooms(scene, profile, assets) {
     const centers = sky.map((obj) => obj.position.clone())
     try {
       for (const o of sky) o.position.copy(streetLens.position)
-      renderer.setRenderTarget(streetTarget)
+      renderer.setRenderTarget(secondary?.target ?? streetTarget)
       renderer.render(scene, streetLens)
     } finally {
       renderer.setRenderTarget(prev)
@@ -127,6 +148,7 @@ export function showrooms(scene, profile, assets) {
     const n = new T.Vector3(-side.z, 0, side.x)
     const center = point.clone()
     center.y += h / 2
+    const returnOrigin = name?.returnOrigin
     const variants = name?.variants
     const change = name?.change
     if (variants) name = variants[0]
@@ -146,6 +168,10 @@ export function showrooms(scene, profile, assets) {
       spec,
       bounds: new T.Sphere(center, Math.hypot(w, h) * 0.5),
     }
+    if (main && returnOrigin) {
+      main.returnWindow = room
+      room.returnOrigin = returnOrigin
+    }
     const entries = [room]
     if (variants) {
       for (const other of variants.slice(1))
@@ -162,6 +188,7 @@ export function showrooms(scene, profile, assets) {
     f.box(x, y, z - 0.015, w, h, 0.024, 0x413832)
     for (const [u, v, g, width, height] of room.panels) f.pane(x + u, y + v, z + g, width, height)
     return () => {
+      if (main?.returnWindow === room) delete main.returnWindow
       for (const entry of entries) {
         rooms.delete(entry)
         if (active.has(entry)) cleanup(entry, active.get(entry))
@@ -236,6 +263,7 @@ export function showrooms(scene, profile, assets) {
           room.name === 'H&M' || elevation > 0 || x >= edge || (z >= -flight.start && frustum.intersectsBox(openingBounds))
       }
       if (!room.spec.deck && elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
+      if (room.returnWindow) lookSide(renderer, insideCamera, room.returnWindow, space, update)
       renderer.render(space.scene, insideCamera)
       return true
     }

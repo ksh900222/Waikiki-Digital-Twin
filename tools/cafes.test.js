@@ -4,7 +4,7 @@ import { cafeInterior, isCafePlan } from '../public/island/cafes.js'
 import { fit } from '../public/island/tenants.js'
 
 const locations = {
-  'Cafe Nene': 10.51,
+  'Cafe Nene': 3.42,
   'Halekulani Bakery': 8.28,
   Banán: 9.07,
   'Honolulu Coffee': 8.19,

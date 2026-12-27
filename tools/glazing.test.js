@@ -99,3 +99,55 @@ test('open door rays bypass the mirror, moving and changing light refresh it, fa
     RangeError,
   )
 })
+
+test('209 Kaiulani side pane reflects from the same aisle as the street pane', async () => {
+  const { corner209, uplift } = await import('../public/island/kaiulani209.js')
+  const rooms = []
+  function frame(x = 0, z = 0, a = 0) {
+    return new Proxy(
+      {
+        sub: (u, v, r = 0) =>
+          frame(x + Math.cos(a) * u + Math.sin(a) * v, z + Math.cos(a) * v - Math.sin(a) * u, a + r),
+        room: (u, y, v, w, h, name, tile, glass) =>
+          rooms.push({
+            x: x + u,
+            z: z + v,
+            a,
+            w,
+            h,
+            name,
+            panels: panes(glass, w, h),
+            spec: { entry: 0, depth: 5.92 },
+          }),
+      },
+      { get: (obj, key) => obj[key] ?? (() => {}) },
+    )
+  }
+  corner209(frame())
+  const [front, side] = rooms
+  assert.equal(front.name, uplift)
+  assert.equal(side.name.main, uplift)
+  assert.equal(side.a, Math.PI / 2)
+  assert.equal(front.panels.length, 4)
+  assert.equal(side.panels.length, 3)
+  const origin = (side.returnOrigin = side.name.returnOrigin)
+  assert.ok(Math.abs(side.x - front.x - front.w / 2) < 1e-9)
+  assert.ok(Math.abs(side.z - front.z + side.w / 2) < 1e-9)
+  assert.deepEqual(origin, { x: front.w / 2, z: -side.w / 2 })
+  const cam = new PerspectiveCamera()
+  for (const visitor of [new Vector3(-0.68, 1.57, -2.042), new Vector3(1.33, 1.57, -0.392)]) {
+    const eye = new Vector3(origin.z - visitor.z, visitor.y, visitor.x - origin.x)
+    reflectedView(projection, cam, side, eye, 0, side.w, 0, side.h)
+    const offset = side.panels[0][2]
+    assert.ok(
+      cam.position.distanceTo(new Vector3(2 * (origin.x + offset) - visitor.x, visitor.y, visitor.z)) < 1e-8,
+    )
+    for (const u of [0, 0.5, 1]) {
+      const target = new Vector3(origin.x, 1.57, origin.z + side.w * (u - 0.5))
+      const ray = target.sub(visitor).normalize()
+      const hit = visitor.clone().addScaledVector(ray, (offset - eye.z) / ray.x)
+      const uv = hit.addScaledVector(ray.reflect(new Vector3(1, 0, 0)), 1.2).project(cam)
+      assert.ok(Math.abs(uv.x - (1 - 2 * u)) < 1e-8)
+    }
+  }
+})

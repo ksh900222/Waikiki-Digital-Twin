@@ -314,24 +314,31 @@ export function cafeInterior(room, parts) {
       [0.549, tone],
     ])
       put('tube', 0.85, 0.54, z + 0.48 - r * 0.04, r, 0.04, r, a, 0, Math.PI / 2)
-    for (let j = 0; j < 8; j++) {
-      const a = (j * Math.PI) / 4
-      put(
-        'oval',
-        0.85 + 0.177 * Math.sin(a),
-        0.54 + 0.177 * Math.cos(a),
-        z + 0.501,
-        0.093,
-        0.23,
-        0.023,
-        cream,
-        -a + 0.54,
-      )
-    }
+    // Raised bird and cup in the carved wood medallion.
+    for (let i = 0; i < 6; i++)
+      put('oval', 0.55 - 0.043 * i, 0.792 - 0.069 * i, z + 0.508, 0.166, 0.483, 0.038, cream, 1.05 + i * 0.24)
+    put('oval', 0.89, 0.484, z + 0.518, 0.401, 0.305, 0.036, cream)
+    put('oval', 0.89, 0.566, z + 0.549, 0.348, 0.078, 0.015, walnut)
+    put('ring', 1.105, 0.479, z + 0.536, 0.139, 0.138, 0.028, cream)
     till(-1.398, z)
-    machine(2.55, z)
-    rack(frame(1.74, back + 0.17), 3.88, 4, 'bar')
-    menu(-1.27, 1.73, back + 0.17, 1.87)
+    machine(1.926, z)
+    box(-1.239, 1.203, back + 0.062, 1.241, 2.397, 0.054, 0x433e39)
+    box(0.956, 0.408, back + 0.331, 2.945, 0.815, 0.648, 0xdac6a8)
+    put('metal', 0.574, 0.841, back + 0.37, 0.758, 0.057, 0.452, 0x969590)
+    put('tube', 0.572, 1.046, back + 0.129, 0.036, 0.379, 0.036, 0xc6c3bd)
+    put('tube', 0.572, 1.228, back + 0.244, 0.032, 0.229, 0.032, 0xc6c3bd, 0, Math.PI / 2)
+    for (let i = 0; i < 3; i++) {
+      const y = 1.529 + i * 0.366
+      put('board', 0.789, y, back + 0.19, 2.459, 0.049, 0.361, oak)
+      put('light', 0.789, y - 0.031, back + 0.347, 2.324, 0.012, 0.018, cream)
+      for (let j = 0; j < 10; j++) {
+        const x = -0.245 + j * 0.222
+        put('tube', x, y + 0.11, back + 0.207, 0.131, 0.167, 0.131, cream)
+        put('ring', x + 0.078, y + 0.125, back + 0.211, 0.064, 0.077, 0.012, cream)
+      }
+    }
+    for (let i = 0; i < 4; i++)
+      put('tube', -0.93 + i * 0.168, 1.155, z, 0.142, 0.242, 0.142, i % 2 ? oak : cream)
     plant(-W + 0.63, -1.15)
   } else if (name === 'Kai Coffee') {
     const x = W - 1.43
