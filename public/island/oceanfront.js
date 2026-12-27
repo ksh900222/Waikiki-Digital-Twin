@@ -146,14 +146,18 @@ function banyan(f, map) {
   for (const side of [-1, 1])
     for (let i = 0; i < 5; i++) {
       if (side < 0 && (i === 1 || i === 2)) continue
-      const g = f.sub(-13.34 + 6.66 * i, side * 11.66, 0.205 * cos(i * 4))
+      // Flank the open approach from the banyan to the Beach Bar.
+      const [u, v] = side > 0 && i === 1 ? [-10.26, 8.61] :
+        side > 0 && i === 2 ? [0.71, 9.38] : [-13.34 + 6.66 * i, side * 11.66]
+      const g = f.sub(u, v, 0.205 * cos(i * 4))
       g.solid(parasol, 0, 5.001, 0, 0.965, 0.978, 0.965, i % 3 === 2 ? 0xe6dbbb : trim)
       g.pole(0, 3.61, 0, 0.078, 2.861, bronze)
-      g.pole(0, 2.955, 0, 1.266, 0.072, 0xad754d)
+      g.box(0, 2.955, 0, 1.226, 0.067, 1.226, 0xfffbef)
       for (let k = 0; k < 4; k++) {
         const seat = g.sub(0, 0, (k * PI) / 2)
         seat.solid('koa', 0, 2.626, 1.026, 0.525, 0.098, 0.494, bronze)
-        seat.solid('koa', 0, 2.886, 1.235, 0.52, 0.494, 0.06, 0x9a6743)
+        for (const h of [2.762, 2.883, 3.004]) seat.box(0, h, 1.235, 0.504, 0.098, 0.034, 0x604239)
+        for (const s of [-1, 1]) seat.box(0.239 * s, 2.856, 1.217, 0.032, 0.456, 0.032, 0xb0a79c)
         for (const s of [-1, 1])
           for (const d of [0.831, 1.215]) seat.box(0.203 * s, 2.393, d, 0.042, 0.474, 0.042, bronze)
       }

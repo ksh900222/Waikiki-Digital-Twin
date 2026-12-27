@@ -131,6 +131,14 @@ export function courtyardFinish(m) {
         float glow=max(0.,1.-min(min(roomDist.x,roomDist.y),roomDist.z)*.238);
         outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.91,1.19,.645)*glow*glow;
       }
+      // Lanterns on the six posts of the Moana Beach Bar.
+      if(courtPower>.001 && courtP.y<5.48 && abs(courtP.z-82.714)<5. && abs(courtP.x-82.53)<5.){
+        vec2 d=courtP.xz-vec2(82.53,82.714);
+        vec2 q=abs(mat2(.9913,-.1316,.1316,.9913)*d);
+        float r=min(length(q-vec2(3.06,0.)),length(q-vec2(1.53,2.65)));
+        float pool=(1.-smoothstep(.1,3.75,r))*smoothstep(1.95,3.6,courtP.y);
+        outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.25,.73,.32)*pool;
+      }
       // Warm spill on the projecting, street-facing Moana verandas.
       if(courtPower>.001 && courtP.z>6. && courtP.z<30. && courtP.x>49. && courtP.x<182. && courtP.y<30.){
         float lamp=1.-smoothstep(0.,2.6,abs(mod(courtP.x-1.4,6.31)-3.155));

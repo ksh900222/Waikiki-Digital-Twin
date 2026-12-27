@@ -1,3 +1,4 @@
+import { moanaBar } from './moanaBar.js'
 import { concessionFront, bistroWalk } from './beachsideBistro.js'
 import { parasol, board, pad, pillow, basalt } from './models.js'
 import { span, length } from './shoreline.js'
@@ -87,36 +88,7 @@ function counter(g, width, stools = true) {
 }
 function beachBar(f) {
   const bar = f.sub(82.53, 82.714, 0.132)
-  const rim = [
-    [-5.32, -0.93],
-    [-3.93, -2.167],
-    [3.864, -2.167],
-    [5.419, -0.89],
-    [5.419, 1.609],
-    [3.796, 2.19],
-    [-4.985, 2.19],
-  ]
-  for (let j = 1; j < rim.length; j++) {
-    const a = rim[j - 1],
-      b = rim[j]
-    counter(span(bar, b, a), length(a, b))
-  }
-  for (const x of [-3.548, 0, 3.548])
-    for (const z of [-1.825, 1.87]) canopy(bar.sub(x, z), 2.36, white, 1.093)
-  bar.solid('koa', 0, 3.04, 0, 5.737, 1.644, 0.757, teak)
-  for (const y of [3.259, 3.813]) {
-    bar.box(0, y, 0, 5.977, 0.088, 1.102, oak)
-    for (let i = -13; i <= 13; i++) {
-      const c = [0x395c3b, 0xbd7138, 0x6b9292, 0xb29a6f][(i + 17) % 4]
-      bar.pole(i * 0.2, y + 0.181, 0, 0.123, 0.306, c)
-      bar.pole(i * 0.2, y + 0.367, 0, 0.063, 0.103, c)
-    }
-  }
-  for (const s of [-1, 1]) {
-    const g = bar.sub(0, 0, s > 0 ? 0 : PI)
-    g.sign(0, 3.581, 0.383, 3.121, 0.462, 'THE BEACH BAR', '#563831')
-    g.lamp(0, 4.521, 1.95, 5)
-  }
+  moanaBar(bar)
   for (const x of [-0.412, 0.412]) f.box(84.38 + x, 2.73, 58.51, 0.069, 1.105, 0.088, oak)
   f.box(84.38, 3.227, 58.51, 1.52, 0.365, 0.087, white)
   f.sub(84.38, 58.51, PI).sign(0, 3.227, 0.046, 1.506, 0.354, 'BEACH BAR   →', '#e0d6b8', '#342b25')
