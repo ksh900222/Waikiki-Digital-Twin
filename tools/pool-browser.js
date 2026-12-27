@@ -68,6 +68,9 @@ try {
         } else if (camera.userData.shopReflection) {
           stats.windows = (stats.windows || 0) + 1
         } else if (camera.layers.mask === 2) {
+          const doors = scene.getObjectByName('Kaiulani sliding doors')
+          stats.doorMirror = doors.visible && doors.layers.test(camera.layers)
+          stats.doorPower = doors.material.uniforms.lights.value
           stats.pool++
           stats.size = [target.width, target.height]
         } else stats.sea++
@@ -79,6 +82,8 @@ try {
   await p.waitForFunction(() => window.passes.pool > 0)
   assert.deepEqual((await read()).size, [256, 448])
   assert.equal((await read()).lamps, 1)
+  assert.equal((await read()).doorMirror, true)
+  assert.equal((await read()).doorPower, 1)
   assert.deepEqual((await read()).furniture, [true, true])
   await shot('portrait')
   await p.setViewportSize({ width: 844, height: 390 })
@@ -96,6 +101,7 @@ try {
   })
   await p.tap('#time')
   await p.waitForFunction((n) => window.passes.lamps === 0 && window.passes.pool > n, after.pool)
+  await p.waitForFunction(() => window.passes.doorPower === 0)
   await shot('day')
   await p.tap('#time')
   await p.tap('[data-time=night]')

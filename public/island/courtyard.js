@@ -165,9 +165,9 @@ export function courtyardFinish(m) {
         // Canvas roofs shade the chairs below. The pool side of a canopy
         // receives less than its top or the side facing the restaurant.
         float shade=smoothstep(-63.,-59.,courtP.z)*smoothstep(76.,80.,courtP.x);
-        lobby*=1.-.64*shade*(1.-smoothstep(2.,3.2,height));
+        lobby*=1.-.78*shade*(1.-smoothstep(2.,3.2,height));
         lobby+=.048*smoothstep(1.,6.,height)*(1.-smoothstep(7.,23.,height));
-        float pools=spill.r*1.43*exp(-.43*abs(height-.62));
+        float pools=spill.r*.68*exp(-.43*abs(height-.62));
         float foliage=spill.b*(1.05+.28*smoothstep(1.,3.,height))*exp(-.169*max(0.,height-2.));
         float fade=1.-smoothstep(.35,.5,max(abs(deckUV.x-.5),abs(deckUV.y-.5)));
         // Scallops cast by the fixtures above the continuous white fascia.
@@ -176,10 +176,10 @@ export function courtyardFinish(m) {
         float cone=(1.-smoothstep(.05,.35,abs(courtP.z+62.78)))*
           (1.-smoothstep(.3,1.,abs(dx)/(.23+max(drop,0.)*1.3)))*smoothstep(0.,.28,drop);
         vec3 warm=vec3(1.,.53,.22)*(pools+lobby)+vec3(1.,.89,.54)*foliage;
-        warm+=vec3(1.,.81,.53)*cone*.48;
+        warm+=vec3(1.,.81,.53)*cone*.25;
         float rimLight=exp(-.56*abs(courtP.y-2.5))*exp(-.32*abs(courtP.z+50.));
         warm+=vec3(1.,.52,.17)*spill.b*exp(-1.4*abs(height));
-        outgoingLight+=diffuseColor.rgb*courtPower*fade*(warm+vec3(.024,.144,.197)*rimLight);
+        outgoingLight+=diffuseColor.rgb*courtPower*fade*(warm+vec3(.015,.072,.193)*rimLight);
       }
       #include <opaque_fragment>`,
       )
@@ -219,7 +219,7 @@ export function courtyard(scene, trunks) {
       const y = a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t)
       const next = pos(x, y, z)
       wire.push(...previous, ...next)
-      bulb(x, y - 0.055, z, 0.51)
+      bulb(x, y - 0.055, z, 0.66)
       previous = next
     }
   }
@@ -284,7 +284,7 @@ export function courtyard(scene, trunks) {
         vec2 p=gl_PointCoord-.5;
         float r=dot(p,p);
         if(r>.25)discard;
-        float glow=exp(-20.*r)*(.048+.071*hot)+.53*exp(-180.*r)+3.8*exp(-785.*r);
+        float glow=exp(-20.*r)*(.071+.085*hot)+.63*exp(-154.*r)+4.6*exp(-610.*r);
         gl_FragColor=vec4(col*glow*power,1.);
         #include <colorspace_fragment>
       }`,
@@ -295,7 +295,7 @@ export function courtyard(scene, trunks) {
     // Resolve the tiny filament through the low resolution mirror and
     // bilinear sampling, even when a bulb falls between two texels.
     const h = renderer.getCurrentViewport(viewport).w
-    pixels.value = camera.userData.poolReflection ? Math.max(470, h * 1.24) : h
+    pixels.value = camera.userData.poolReflection ? Math.max(460, h * 1.58) : h * 1.08
     points.material.uniformsNeedUpdate = true
   }
   points.userData.poolMirror = true

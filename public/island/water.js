@@ -148,43 +148,63 @@ export function basin(scene, map, assets, profile) {
      float stairs=1.-smoothstep(2.4,2.5,curb);
      float tread=smoothstep(.025,.13,fract(curb*2.5));
      float ca=texture2D(caustics,q*.17+t*.016).r+texture2D(caustics,q.yx*.231-t*.022).r;
-     vec3 bed=mix(vec3(.06,.73,.79),vec3(.008,.405,.568),depth);
-     bed=mix(bed,vec3(.42,.86,.82)*(.25+.75*tread),stairs*.86);
-     bed*=.67+ca*1.33;
-     bed*=1.-.35*smoothstep(.93,1.,radius);
-     vec3 col=bed*(outgoingLight*.72+vec3(.09,.19,.24));
-     // Opposing submerged fixtures below the coping. Cool cores and
-     // broad beams are attenuated separately from surface reflections.
-     float spot=0.,beam=0.;
-     for(int i=0;i<2;i++){
-       float side=float(i)*2.-1.;
-       vec2 lamp=vec2(5.88*side,4.64*sign(q.y));
-       vec2 offset=lamp-q;
-       float dist2=dot(offset,offset);
-       spot+=.044/(.014+dist2);
-       float cone=max(0.,dot(offset,normalize(lamp/(axes*axes))));
-       beam+=exp(-.19*dist2)*(.25+.75*cone*cone/(.18+dist2));
+     vec3 col=vec3(0.);
+     // Lamp power is uniform across the draw. Only twilight needs both beds.
+     if(bulbs<1.){
+       vec3 bed=mix(vec3(.06,.73,.79),vec3(.008,.405,.568),depth);
+       bed=mix(bed,vec3(.42,.86,.82)*(.25+.75*tread),stairs*.86);
+       bed*=.67+ca*1.33;
+       bed*=1.-.35*smoothstep(.93,1.,radius);
+       col=bed*(outgoingLight*.72+vec3(.09,.19,.24));
      }
-     vec3 blue=mix(vec3(.001,.225,.457),vec3(.014,.52,1.02),smoothstep(.26,.94,facing));
-     blue*=.89+.23*ca-.32*smoothstep(.87,1.,radius);
-     blue+=vec3(.035,.33,.41)*beam+vec3(.87,1.04,1.36)*spot;
-     blue=mix(blue,blue*.69+vec3(.13,.26,.27)*tread,stairs*.77);
-     col=mix(col,blue,bulbs);
+     if(bulbs>0.){
+       // Opposing submerged fixtures below the coping. Cool cores and
+       // broad beams are attenuated separately from surface reflections.
+       float spot=0.,beam=0.;
+       for(int i=0;i<2;i++){
+         float side=float(i)*2.-1.;
+         vec2 lamp=vec2(5.88*side,q.y<0.?-4.64:4.64);
+         vec2 offset=lamp-q;
+         float dist2=dot(offset,offset);
+         spot+=.044/(.014+dist2);
+         float cone=max(0.,dot(offset,normalize(lamp/(axes*axes))));
+         beam+=exp(-.19*dist2)*(.25+.75*cone*cone/(.18+dist2));
+       }
+       vec3 blue=mix(vec3(.0004,.075,.338),vec3(.002,.24,.716),smoothstep(.15,.88,facing));
+       // From the balconies the shorter optical path reveals the pale
+       // pool floor and larger cones of light below the waterline.
+       float overhead=smoothstep(.56,.98,facing);
+       blue+=overhead*vec3(.026,.217,.207);
+       blue*=.96+.094*ca-.32*smoothstep(.87,1.,radius);
+       blue+=vec3(.024,.146,.51)*beam*(1.+1.85*overhead)+vec3(.58,.79,1.38)*spot;
+       blue=mix(blue,blue*.69+vec3(.13,.26,.27)*tread,stairs*.77);
+       col=mix(col,blue,bulbs);
+     }
      vec4 projected=viewToPool*vec4(P,1.);
      vec2 coord=projected.xy/max(.001,projected.w)*.5+.5;
-     vec2 slope=rip*mix(vec2(.008,.021),vec2(.004,.019),bulbs);
+     vec2 slope=rip*mix(vec2(.008,.021),vec2(.003,.012),bulbs);
      slope.y+=.0014*sin(q.x*8.+q.y*11.-t*1.7);
      coord+=slope;
      vec2 edge=min(coord,1.-coord);
      float valid=smoothstep(.0,.025,min(edge.x,edge.y))*step(.0,projected.w);
-     float fresnel=.026+mix(.92,.34,bulbs)*pow(1.-facing,4.);
+     float fresnel=.026+mix(.92,.58,bulbs)*pow(1.-facing,4.+bulbs);
      vec3 reflection=texture2D(mirrored,clamp(coord,.002,.998)).rgb;
-     vec3 image=mix(col,reflection,weight*valid*fresnel);
-     // Bright reflected lamps cut through the transmitted blue at grazing angles.
-     float highlight=smoothstep(.39,.88,min(reflection.r,reflection.g));
-     outgoingLight=image+reflection*highlight*bulbs*weight*valid*(.29+1.06*(1.-facing));
-     outgoingLight+=vec3(1.47,1.45,1.39)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),1240.);
-     outgoingLight+=vec3(.45,.63,.91)*moonLight*pow(max(0.,dot(reflect(-V,N),moonDir)),600.);
+     float mirrorWeight=weight*valid;
+     outgoingLight=mix(col,reflection,mirrorWeight*fresnel);
+     if(bulbs>0. && weight>0.){
+       // Small bulbs are narrower than the ripples. Spread their light
+       // along the projected slope, favouring peaks over broad walls.
+       vec2 spread=vec2(.0007*rip.x,.0018+.002*abs(rip.y));
+       vec3 upper=texture2D(mirrored,coord+spread).rgb;
+       vec3 lower=texture2D(mirrored,coord-spread).rgb;
+       vec3 peak=max(reflection,.79*max(upper,lower));
+       float contrast=max(0.,peak.g-min(upper.g,lower.g));
+       float glow=smoothstep(.28,.89,min(peak.r,peak.g));
+       float gain=.27+.81*smoothstep(.04,.51,contrast);
+       outgoingLight+=peak*glow*gain*bulbs*mirrorWeight*(1.25-.95*facing);
+     }
+     if(day>0.)outgoingLight+=vec3(1.47,1.45,1.39)*day*smoothstep(0.,.05,sun.y)*pow(max(0.,dot(reflect(-V,N),sun)),1240.);
+     if(moonLight>0.)outgoingLight+=vec3(.45,.63,.91)*moonLight*pow(max(0.,dot(reflect(-V,N),moonDir)),600.);
      #include <opaque_fragment>`,
       )
   }
@@ -230,7 +250,8 @@ export function basin(scene, map, assets, profile) {
   // first use and cache it independently of the animated normal map.
   let target, aspect, fov
   let stamp = -10,
-    lastDay = -1
+    lastDay = -1,
+    lastLamps = -1
   return (renderer, camera) => {
     const dist = centre.distanceTo(camera.position)
     if (
@@ -265,7 +286,7 @@ export function basin(scene, map, assets, profile) {
     const turn = lastLook.dot(dir),
       moved = lastPos.distanceToSquared(camera.position)
     const shifted = turn < 0.99993 || moved > 0.0025
-    const changed = Math.abs(env.light.value - lastDay) > 0.038
+    const changed = Math.abs(env.light.value - lastDay) > 0.038 || Math.abs(env.lamps.value - lastLamps) > 0.038
     // A sustained slowdown first reduces pixel density in the main view.
     // Slow the extra pass in step with it, keeping the animated surface.
     const interval = phone ? (renderer.getPixelRatio() < 1.18 ? 0.15 : 0.09) : 0.04
@@ -282,6 +303,7 @@ export function basin(scene, map, assets, profile) {
     fov = camera.fov
     stamp = env.clock.value
     lastDay = env.light.value
+    lastLamps = env.lamps.value
     lastLook.copy(dir)
     lastPos.copy(camera.position)
     mirror.position.copy(camera.position)

@@ -1,3 +1,4 @@
+import { slidingDoors } from './lanaiGlass.js'
 import { avenue } from '../avenue.js'
 import { Batch } from '../geometry.js'
 import { courtyardFinish } from './courtyard.js'
@@ -69,6 +70,7 @@ function facade(scene, wing) {
 export function hotel(scene) {
   facade(scene, princess)
   facade(scene, tower)
+  slidingDoors(scene, [princess, tower])
 }
 function seat(g, h) {
   for (const s of [-1, 1]) {
