@@ -182,6 +182,18 @@ export function components(room, assets, dining) {
     ctx.font = 'bold 64px Georgia'
     ctx.fillText('ORDER HERE', 256, 49, 453)
   }
+  if (name === 'H&M') {
+    ctx.fillStyle = '#354352'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.fillStyle = '#b3edff'
+    ctx.font = 'italic 63px Georgia'
+    ctx.fillText('H&M Honolulu', 256, 48, 460)
+    ctx.fillStyle = '#ad1721'
+    ctx.fillRect(0, 96, 512, 160)
+    ctx.fillStyle = '#fff'
+    ctx.font = 'bold 64px system-ui'
+    ctx.fillText(room.lift ? 'MEN' : 'WOMEN', 256, 176)
+  }
   if (name === 'TUDOR') {
     ctx.fillStyle = '#e3e1df'
     ctx.fillRect(0, 0, 512, 96)
@@ -196,7 +208,7 @@ export function components(room, assets, dining) {
     ctx.font = '900 92px system-ui'
     ctx.fillText('DARE', 256, 212)
   }
-  if (room.lift) {
+  if (room.lift && name !== 'H&M') {
     ctx.fillStyle = name === 'FENDI' ? '#976045' : '#232529'
     ctx.fillRect(0, 96, 512, 160)
     ctx.fillStyle = '#fffcf2'
@@ -399,7 +411,8 @@ export function components(room, assets, dining) {
           float seam=smoothstep(.0,.025,min(edge.x*5.6,edge.y));
           float shade=fract(sin(dot(floor(plank),vec2(17.3,81.2)))*1531.);
           vec3 oak=texture2D(albedo,vec2(plank.x*.32,plank.y*.07+shade)).rgb;
-          a*=(.62+.9*oak)*(.62+.72*shade)*(.62+.38*seam);
+          vec3 boards=(.62+.9*oak)*(.62+.72*shade)*(.62+.38*seam);
+          a*=tile>3.5 ? mix(vec3(.92), boards, .32) : boards;
         } else if(tile>1.5) {
           float radius=length(vec2(max(abs(p.x)-2.06,0.),p.z+5.7));
           a*=mix(vec3(.95,.66,.46), vec3(.84+.10*offset)*(.62+.38*grout),smoothstep(2.21,2.23,radius));

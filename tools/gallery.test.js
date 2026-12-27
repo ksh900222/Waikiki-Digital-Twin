@@ -16,7 +16,7 @@ test('All boutique viewpoints connect to the ground floor and the staircase work
   const ctx = { fillRect() {}, fillText() {}, save() {}, beginPath() {}, rect() {}, clip() {}, restore() {} }
   globalThis.document = { createElement: () => ({ getContext: () => ctx }) }
   for (const [name, spots] of Object.entries(galleryViews)) {
-    const w = name === 'BALENCIAGA' ? 11.75 : 10.86,
+    const w = name === 'H&M' ? 9.61 : name === 'BALENCIAGA' ? 11.75 : 10.86,
       spec = fit(name, 0, w),
       room = { name, w, h: name === 'BALENCIAGA' ? 3.54 : 3.11, spec }
     const glass = { value: 1 }
@@ -44,11 +44,34 @@ test('All boutique viewpoints connect to the ground floor and the staircase work
         for (const spot of pending) {
           const [label, a, b, , , storey = 0] = spot
           assert.ok(clearFloor(room, a, b, storey), name + ' ' + label)
-          if (Math.hypot(a - x, b - z) < 0.11 && level === storey) pending.delete(spot)
+          if (Math.hypot(a - x, b - z) < 0.11 && Math.abs(level - storey) < 0.012) pending.delete(spot)
         }
         queue.push([u + 1, v, level], [u - 1, v, level], [u, v + 1, level], [u, v - 1, level])
       }
       assert.deepEqual([...pending], [], name)
+      if (name === 'H&M') {
+        for (const side of [-1, 1]) {
+          let level = 0
+          function walk(x, z) {
+            assert.ok(clearFloor(room, x, z, level))
+            const next = levelAt(room, x, z, level)
+            assert.ok(Math.abs(next - level) < 0.017)
+            level = next
+          }
+          for (let i = 0; i <= 90; i++) walk(0, -4.9 - i * 0.05)
+          for (let i = 0; i <= 80; i++) walk(side * i * 0.05, -9.4)
+          assert.equal(level, 1)
+          for (let i = 80; i >= 0; i--) walk(side * i * 0.05, -9.4)
+          for (let i = 90; i >= 0; i--) walk(0, -4.9 - i * 0.05)
+          assert.equal(level, 0)
+          assert.equal(levelAt(room, 0, -4.97, 0.012), 0)
+          assert.equal(levelAt(room, 0, -4.97, 1), 1)
+          assert.equal(clearFloor(room, side * 3.6, -9.4, 0), false)
+          assert.equal(clearFloor(room, side * 0.96, -6.4, 0.21), false)
+          assert.equal(clearFloor(room, side * 3.6, -6.4, 1), false)
+        }
+        continue
+      }
       if (!spec.split) continue
       let level = 0
       const x = w / 2 - flight.width * 0.5

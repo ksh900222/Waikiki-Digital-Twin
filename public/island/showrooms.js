@@ -215,7 +215,7 @@ export function showrooms(scene, profile, assets) {
         openingBounds.min.set(edge, 0, -flight.start)
         openingBounds.max.set(room.spec.width / 2, room.h, -flight.start)
         space.upstairs.visible =
-          elevation > 0 || x >= edge || (z >= -flight.start && frustum.intersectsBox(openingBounds))
+          room.name === 'H&M' || elevation > 0 || x >= edge || (z >= -flight.start && frustum.intersectsBox(openingBounds))
       }
       if (elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
       renderer.render(space.scene, insideCamera)

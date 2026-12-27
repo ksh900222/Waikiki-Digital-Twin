@@ -87,7 +87,7 @@ const bays = {
   EbiNomi: ['grill', 5.8, 0x214349, 0xb8a491, 'back'],
   'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0xe2cfa9, 'right'],
   'Honolulu Cookie Company': ['sweet', 7.7, 0x346348, 0xc59365, 'pair'],
-  'H&M': ['dress', 13.5, 0xba2b28, 0xe4dfd6, 'pair'],
+  'H&M': ['dress', 18.6, 0xba2b28, 0xe4dfd6, 'pair'],
   SEIKO: ['watch', 11.18, 0x171f2a, 0xd9c9ab, 'right'],
   TUDOR: ['watch', 8.4, 0x891923, 0x8a7362, 'left'],
   FENDI: ['bag', 13.62, 0xb79a66, 0xeee0cb, 'island'],
@@ -240,7 +240,7 @@ export function fit(title, tile, w, seed = 0) {
     width: title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
     entry: title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
     stairs: entries[title],
-    split: title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
+    split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }
 }

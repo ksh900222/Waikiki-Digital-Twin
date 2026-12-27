@@ -1,3 +1,4 @@
+import { plazaFloor, plazaShop } from './plazaShop.js'
 import { components } from './fixtures.js'
 import { flight } from './galleryLevels.js'
 
@@ -9,6 +10,7 @@ const R = Math.PI / 2,
   honey = 0xc58d5b,
   chalk = 0xf7f7fa
 export const galleryFinishes = {
+  'H&M': [0xebe8e3, 0xfafafa, 0xbfb6a9, 0.21, 4],
   FENDI: [0xeadbc5, 0xfff9f2, 0xd6c8b4, 0.31, 1],
   MONCLER: [0xf4e6ce, 0xae724b, 0xb8ada2, 0.49, 1],
   BALENCIAGA: [0x717078, 0x394147, 0xbfbfc5, 0.06, 1],
@@ -63,6 +65,7 @@ function level(room, assets, up) {
       put(part, 0, y, B / 2, w + 0.02, slab / 2, d, tone)
       return
     }
+    if (name === 'H&M') return plazaFloor(put, w, d, y, part, tone, slab)
     // Three contiguous slabs leave a real opening above the full stair run.
     put(part, -width / 2, y, B / 2, w - width, slab / 2, d, tone)
     put(part, mid, y, -start / 2, width, slab / 2, start, tone)
@@ -75,17 +78,21 @@ function level(room, assets, up) {
   put('lining', 0, h / 2, B - 0.035, w, h + slab, 0.07, wall)
   if (up) {
     box(0, h / 2, 0.036, w, h, 0.072, dark)
-    put('menu', mid, 1.587, B + 0.02, 1.58, 0.56, 0.039, cream)
-    for (const t of S) box(mid + t * 0.822, 1.587, B + 0.021, 0.024, 0.616, 0.06, fendi ? brass : dark)
-    for (const t of S) put('light', mid, 1.587 + t * 0.305, B + 0.051, 1.667, 0.015, 0.03, cream)
+    if (name !== 'H&M') {
+      put('menu', mid, 1.587, B + 0.02, 1.58, 0.56, 0.039, cream)
+      for (const t of S) box(mid + t * 0.822, 1.587, B + 0.021, 0.024, 0.616, 0.06, fendi ? brass : dark)
+      for (const t of S) put('light', mid, 1.587 + t * 0.305, B + 0.051, 1.667, 0.015, 0.03, cream)
+    }
     for (const s of [-2, -1, 0, 1, 2])
       put('frost', (s * w) / 5, h / 2, -0.02, w / 5 - 0.084, h - 0.19, 0.025, 0xb4d2e1)
-    barrier(edge, -(start + end) / 2, 0.115, end - start, 0.58, 1.16, wall)
-    barrier(mid, -start, width, 0.11, 0.58, 1.16, wall)
-    box(edge, 1.16, -(start + end) / 2, 0.141, 0.06, end - start, dark)
-    box(mid, 1.16, -start, width, 0.06, 0.126, dark)
-    box(mid, -slab / 2, -start + 0.045, width, slab, 0.09, wall)
-  } else if (split) {
+    if (name !== 'H&M') {
+      barrier(edge, -(start + end) / 2, 0.115, end - start, 0.58, 1.16, wall)
+      barrier(mid, -start, width, 0.11, 0.58, 1.16, wall)
+      box(edge, 1.16, -(start + end) / 2, 0.141, 0.06, end - start, dark)
+      box(mid, 1.16, -start, width, 0.06, 0.126, dark)
+      box(mid, -slab / 2, -start + 0.045, width, slab, 0.09, wall)
+    }
+  } else if (split && name !== 'H&M') {
     barrier(edge, (B - start) / 2, 0.125, d - start, rise / 2, rise, wall)
     const count = 21,
       tread = (end - start) / count
@@ -210,7 +217,9 @@ function level(room, assets, up) {
       put('spot', x, h - 0.21, v, 0.093, 0.018, 0.093, chalk)
     }
   }
-  if (fendi) {
+  if (name === 'H&M') {
+    plazaShop({ frame, w, h, d, rise, up, track, bounce })
+  } else if (fendi) {
     for (const x of [-3.45, -0.7, 2.1]) track(x, B / 2, d - 0.46)
     if (!up) {
       put('fabric', 0, 0.009, -3.472, 5.47, 0.014, 5.762, 0x786b4b)
