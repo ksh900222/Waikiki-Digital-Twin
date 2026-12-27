@@ -1,3 +1,4 @@
+import { ramp, rampLevel } from './lauulaDrive.js'
 import { bario, noodle, stixFloor } from './stix.js'
 import { hys, hysLevel } from './hys.js'
 import { floorAt } from './laylow.js'
@@ -244,7 +245,11 @@ export function showrooms(scene, profile, assets) {
       insideCamera.far = room.spec.deck ? 180 : 60
       insideCamera.aspect = camera.aspect
       insideCamera.updateProjectionMatrix()
-      const elevation = (visit.level || 0) * (room.h + flight.slab) + (room.name === bario || room.name === noodle ? stixFloor(x, z) : room.name === hys ? hysLevel(x, z) : floorAt(room.spec.stairs, z))
+      let ground = floorAt(room.spec.stairs, z)
+      if (room.name === ramp) ground = rampLevel(z)
+      else if (room.name === bario || room.name === noodle) ground = stixFloor(x, z)
+      else if (room.name === hys) ground = hysLevel(x, z)
+      const elevation = (visit.level || 0) * (room.h + flight.slab) + ground
       insideCamera.position.set(x, elevation + Math.min(1.57, room.h * 0.61), z)
       insideCamera.rotation.set(pitch, -yaw, 0, 'YXZ')
       coast?.draw(renderer, insideCamera, update)

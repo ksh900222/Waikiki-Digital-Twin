@@ -1,3 +1,4 @@
+import { lauLabels, lauKeys, ramp } from './lauulaDrive.js'
 import { passageViews, passageLabels } from './seaside325.js'
 import { bario, noodle, stixSigns, stixFloor } from './stix.js'
 import { han } from './han.js'
@@ -228,6 +229,7 @@ export function components(room, assets, dining) {
   if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
+  if (Object.hasOwn(lauKeys, name)) lauLabels(ctx, name)
   if (Object.hasOwn(passageViews, name)) passageLabels(ctx)
   if (name === bario || name === noodle) stixSigns(ctx)
   if (name === sunGrill) sunSigns(ctx)
@@ -515,6 +517,7 @@ export function components(room, assets, dining) {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
           ...(Object.hasOwn(passageViews, name) ? { SEASIDE_PASSAGE: 1 } : {}),
+          ...(name === ramp ? { PLAZA_RAMP: 1 } : {}),
           ...(baseY ? { STIX: 1 } : {}),
           ...(name === han ? { LILIA: 1 } : {}),
           ...(name === rivals ? { RIVALS: 1 } : {}),
@@ -1059,6 +1062,16 @@ export function components(room, assets, dining) {
          a=tint*(.64+.48*texture2D(stone,p.xz*.21).rgb)*(.95-.23*smoothstep(.49,.5,max(seam.x,seam.y)));
          a*=.27+.73*texture2D(labels,clamp(vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5),vec2(.003),vec2(.997,.493))).r;
         #endif
+       #endif
+       #ifdef PLAZA_RAMP
+        vec3 task=vec3(abs(p.x)-1.85,p.y-4.32,mod(-p.z+.045,3.97)-1.985);
+        diffuse=vec3(.18,.19,.21)+vec3(.86,.88,.87)/(1.+.25*dot(task,task));
+        diffuse+=day*1.05*smoothstep(-10.,0.,p.z);
+        #ifdef PART_floor
+         a=tint;
+         gloss=.026;
+        #endif
+        a*=.79+.31*texture2D(stone,p.xz*.45+p.xy*.15).rgb;
        #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(LILIA) && defined(PART_quartz)

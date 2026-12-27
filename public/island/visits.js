@@ -1,3 +1,4 @@
+import { ramp, lobby, desk, wind, lauKeys, lauViews } from './lauulaDrive.js'
 import { marketWalk, garage, passageKeys, passageViews } from './seaside325.js'
 import { bario, noodle } from './stix.js'
 import { han } from './han.js'
@@ -48,7 +49,7 @@ import { chronoViews } from './chronoViews.js'
 import { gemsViews } from './gemsViews.js'
 import { MathUtils } from '../three.module.min.js'
 
-const roomViews = { ...passageViews, [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
+const roomViews = { ...passageViews, [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews, ...lauViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
   [noa]: '로열 하와이안 345 · 101호',
@@ -69,6 +70,10 @@ const branchLabels = {
   [tommy]: '비치워크 298 · 1층 의류 매장',
   [ihop]: '와이키키 말리아 · IHOP 대기실과 창가 홀',
   [rivals]: '와이키키 말리아 · 라이벌스 스포츠 라운지',
+  [desk]: '라우울라 모퉁이 · 투어 안내',
+  [lobby]: '공동 현관 · 레이레이 주얼리 303호',
+  [ramp]: '라우울라 · 쇼핑 플라자 주차장',
+  [wind]: '시사이드 334 · 103호',
   [marketWalk]: '시사이드 325 · 시장 보행로',
   [garage]: '시사이드 325 · 주차장 입구',
   [bario]: 'STIX 지하 · 바리오 라멘',
@@ -223,7 +228,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(passageViews, room.name) || room.name === bario || room.name === noodle || room.name === han || room.name === ihop || room.name === rivals || room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(lauViews, room.name) || Object.hasOwn(passageViews, room.name) || room.name === bario || room.name === noodle || room.name === han || room.name === ihop || room.name === rivals || room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -250,6 +255,10 @@ export function retailControls(rooms) {
       }
       if (name === ihop || name === rivals) {
         const p = point.clone().addScaledVector(n, name === ihop ? 6.183 : 5.29)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (Object.hasOwn(lauViews, name)) {
+        const p = point.clone().addScaledVector(n, name === ramp ? 4.96 : 4.64)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (name === marketWalk || name === garage) {
@@ -394,7 +403,7 @@ export function retailControls(rooms) {
     for (const room of chosen) {
       // The two unresolved street tags must not take the Beach Walk bookmark.
       if (room.name === 'Honolulu Cookie Company' || room.name === 'ABC') continue
-      const key = passageKeys[room.name] ?? slug(room.name === beach ? 'Honolulu Cookie Company' : room.name)
+      const key = lauKeys[room.name] ?? passageKeys[room.name] ?? slug(room.name === beach ? 'Honolulu Cookie Company' : room.name)
       if (!key || options.has(key)) continue
       room.start = approach(room)
       if (!room.start) continue

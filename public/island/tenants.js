@@ -1,3 +1,4 @@
+import { ramp, lobby, desk } from './lauulaDrive.js'
 import { marketWalk, garage, passageDepth } from './seaside325.js'
 import { bario, noodle } from './stix.js'
 import { han } from './han.js'
@@ -201,6 +202,9 @@ const bays = {
   [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
   [ihop]: ['dining', 15.36, 0xb76539, 0x735945, 'pair'],
   [rivals]: ['bar', 16.93, 0x804131, 0x423334, 'left'],
+  [ramp]: ['service', 25, 0x465144, 0x4b4946, 'pair'],
+  [lobby]: ['service', 7.61, 0x443b36, 0xcabb9a, 'pair'],
+  [desk]: ['service', 7.18, 0x247782, 0xac8467, 'pair'],
   [marketWalk]: ['service', passageDepth, 0x186049, 0x8f8376, 'pair'],
   [garage]: ['service', passageDepth, 0x186049, 0x8f8376, 'pair'],
   [bario]: ['dining', 18.6, 0x917046, 0x77574b, 'pair'],

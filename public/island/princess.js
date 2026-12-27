@@ -1,3 +1,4 @@
+import { rampFront, centerFront, centerSide, wind } from './lauulaDrive.js'
 import { passageFront } from './seaside325.js'
 import { bario, noodle, stixFront } from './stix.js'
 import { han, hanFront } from './han.js'
@@ -395,6 +396,7 @@ export function landmarks(work, map) {
       frame(x, z, a) {
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
+        if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
         if (Math.hypot(x + 128.87, z + 243.95) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
@@ -406,14 +408,17 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === 'Honolulu Souvenirs' || args[1] === 'Lei Lei （3rd floor room 303）') return
+        if (args[1] === noodle) return rampFront(f)
+        if (args[1] === 'Affordable Tours') return centerFront(f)
+        if (args[1] === wind) return centerSide(f)
         if (args[1] === 'Activity Hut') return passageFront(f)
         if (args[1] === 'Fun in the Sun') return
         if (args[1] === ihop) return breakfastFront(f)
         if (args[1] === rivals) return loungeFront(f)
-        if (args[1] === noodle || args[1] === bario) {
+        if (args[1] === bario) {
           work.shop(f, args[0], '', -1, args[3])
-          if (args[1] === bario) return stixFront(work.frame(-128.87, -243.95, 0.8112).sub(0, 0.544))
-          return
+          return stixFront(work.frame(-128.87, -243.95, 0.8112).sub(0, 0.544))
         }
         if (args[1] === han) return hanFront(f)
         if (args[1] === gyu) {

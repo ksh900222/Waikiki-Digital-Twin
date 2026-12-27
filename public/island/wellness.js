@@ -242,21 +242,56 @@ export function furnishWellness(name, f) {
     return
   }
   if (name === 'Waikiki Wind Foot Massage') {
-    const taupe = 0xc7b69c
-    for (const x of [-2.59, -0.813, 0.987, 2.77]) {
-      const g = frame(x, -4.54)
-      recliner(g, taupe, false)
-      basin(g, 1.11)
-      drapes(x, -5.426, 1.816, 0xc4b7aa)
+    // Suite 103: a dark row against the frosted windows, green privacy
+    // curtains, a pale settee and built-in storage at the rear.
+    for (const x of [-2.74, -1.49, 1.53, 2.75]) {
+      const g = frame(x, -0.965, Math.PI)
+      recliner(g, 0x594744)
+      g.put('fabric', 0, 0.443, 0.941, 0.741, 0.032, 0.567, 0x978583)
+      g.put('fabric', 0, 0.314, 1.224, 0.741, 0.264, 0.027, 0x978583)
+      g.put('frost', 0, 1.25, -0.833, 1.087, 1.768, 0.023, 0xb3cece)
     }
-    for (const x of [-1.679, 0.074, 1.881]) {
-      slab(frame(x, -4.2), 0.626, 0.679, 0.62, walnut)
-      orchid(x, 0.62, -4.17)
+    for (const x of [-3.31, -1.008, 1.008, 3.31]) {
+      drapes(x, -0.395, 0.262, 0x63673b)
+      put('metal', x, 2.59, -0.56, 0.039, 0.046, 1.114, white)
     }
-    desk(2.827, -1.537, 2.138, ash)
-    plant(-3.715, 0, -1.048)
-    bed(-1.692, -7.244, R)
-    bed(1.692, -7.244, R)
+    for (const x of [-1.84, 1.84]) {
+      const g = frame(x, -5.16)
+      recliner(g, 0xbeb19e, false)
+      basin(g, 1.01)
+      frame(x, -4.15).foot(0.69, 0.59)
+      drapes(x, -5.826, 1.824, 0x8a8668)
+      slab(frame(x + Math.sign(x) * 0.972, -4.98), 0.594, 0.613, 0.618, walnut)
+      orchid(x + Math.sign(x) * 0.972, 0.62, -4.98)
+    }
+    for (const x of [-1.157, 1.157]) {
+      slab(frame(x, B + 0.379), 1.896, 0.717, 0.959, 0xf0e6d8)
+      for (const side of S) {
+        box(x + side * 0.446, 0.487, B + 0.747, 0.864, 0.842, 0.055, cream)
+        put('metal', x + side * 0.146, 0.784, B + 0.792, 0.124, 0.027, 0.04, ash)
+        const g = frame(x + side * 0.423, B + 0.277)
+        for (let i = 0; i < 4; i++) g.put('tube', 0, 1.031 + i * 0.139, 0, 0.144, 0.413, 0.144, white, R)
+      }
+      box(x, 1.832, B + 0.202, 1.38, 0.046, 0.396, white)
+      put('light', x, 1.802, B + 0.306, 1.31, 0.018, 0.071, cream)
+    }
+    put('logo', 0, 2.19, B + 0.08, 1.89, 0.471, 0.046, white)
+    for (const s of S) {
+      box(s * (W - 0.063), 0.534, -4.13, 0.107, 1.063, 7.959, walnut)
+      box(s * (W - 0.076), 1.092, -4.13, 0.141, 0.066, 7.984, cream)
+      for (let j = 0; j < 44; j++) box(s * (W - 0.121), 0.539, -0.312 - j * 0.174, 0.019, 1.052, 0.012, ash)
+    }
+    for (const x of [-1.96, 1.94]) orchid(x, 0.97, B + 0.508)
+    const sofa = frame(2.981, -3.191, -R)
+    sofa.foot(1.351, 0.745)
+    sofa.put('upholstery', 0, 0.37, 0.01, 1.397, 0.326, 0.696, cream)
+    sofa.put('upholstery', 0, 0.774, -0.268, 1.379, 0.407, 0.191, cream)
+    for (const side of S) sofa.put('upholstery', side * 0.641, 0.599, 0, 0.155, 0.315, 0.724, cream)
+    sofa.box(0, 1.825, -0.413, 1.412, 0.841, 0.08, ink)
+    sofa.put('waveArt', 0, 1.825, -0.353, 1.323, 0.756, 0.026, 0x206f95)
+    plant(-2.94, 0, -3.038)
+    for (let i = 0; i < 53; i++) box((i - 26) * 0.124, h - 0.073, -2.023, 0.116, 0.083, 3.893, 0xb89572)
+    for (const x of [-2.63, -1.36, 1.36, 2.63]) lights(x, -4.285, 7.22)
     return
   }
   if (name === 'Shirley Foot & Body Massage') {

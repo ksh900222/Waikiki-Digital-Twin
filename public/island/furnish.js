@@ -1,3 +1,4 @@
+import { lauRoom, lauKeys } from './lauulaDrive.js'
 import { passageRoom, passageViews } from './seaside325.js'
 import { bario, noodle } from './stix.js'
 import { noa } from './royal345.js'
@@ -30,6 +31,10 @@ export function furnish(room, assets) {
   if (galleryFinishes[name]) return furnishGallery(room,assets)
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
+  if (Object.hasOwn(lauKeys, name)) {
+    lauRoom(room, { frame })
+    return finish()
+  }
   if (Object.hasOwn(passageViews, name)) {
     passageRoom({ frame })
     return finish()
