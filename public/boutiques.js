@@ -14,6 +14,27 @@ function showcase(f, w, watch) {
   f.solid('koa', 0, 2.6, -0.05, w, 0.6, 0.69, watch ? 0x9d683a : 0x634333)
   f.solid('shell', 0, 2.935, -0.05, w + 0.04, 0.098, 0.76, stone)
   f.solid('glow', 0, 2.86, 0.3, w - 0.16, 0.025, 0.015, 0xffeab7)
+  // The Honolulu branch rotates its nautical displays. Use brass
+  // silhouettes behind the watch stands so they read from both sides.
+  if (watch && f.projected) {
+    for (let j = -3; j <= 3; j++) {
+      const x = j * w * 0.137
+      const y = 4.12 + 0.24 * Math.cos(j * 1.99)
+      f.pole(x, (2.98 + y) / 2, -0.319, 0.026, y - 2.98, trim)
+      f.pole(x, (5.43 + y) / 2, -0.319, 0.009, 5.43 - y, gold)
+      if (j % 2) {
+        f.solid('pole', x, y, -0.319, 0.294, 0.043, 0.294, trim, PI / 2)
+        f.solid('pole', x, y, -0.319, 0.227, 0.055, 0.227, gold, PI / 2)
+      } else {
+        const sail = 0.117
+        for (const s of [-1, 1]) {
+          f.beam([x, y + 0.24, -0.319], [x + s * sail, y - 0.28, -0.319], 0.021, trim)
+          f.pole(x + s * sail, y - 0.577, -0.319, 0.023, 0.595, trim)
+        }
+        f.box(x, y - 0.277, -0.319, 0.258, 0.025, 0.03, trim)
+      }
+    }
+  }
   const count = watch ? 5 : 4
   for (let k = 0; k < count; k++) {
     const x = ((k + 0.5) / count - 0.5) * (w - 0.2),
@@ -61,6 +82,7 @@ export function boutique(f, w, watch) {
   for (let i = -w / 2; i < w / 2; i += 0.4) f.block(i, 0.45, 0.32)
   f.solid('shell', 0, 6.06, -0.55, w, 1.06, 2.6, watch ? stone : 0xc8bdae)
   if (watch) {
+    if (f.projected) f.box(0, 6.056, 0.754, w - 0.91, 1.01, 0.018, 0x4f4336)
     inscription(f, 'ROLEX', 0, 6.045, 0.767, 2.22, 0.365, 0x009453)
     for (const s of [-1, 1]) {
       const x = 1.57 * s

@@ -23,6 +23,15 @@ for (let i = 0; i < upholstery.attributes.position.count; i++) {
 const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
 const ring = new T.TorusGeometry(0.46, 0.04, 3, 12)
 const pastry = new T.TorusGeometry(0.329, 0.171, 6, 12)
+// A creased blade with four faces for the planted wall.
+const frond = new T.BufferGeometry()
+frond.setAttribute(
+  'position',
+  new T.Float32BufferAttribute([0, -0.5, 0, -0.5, -0.09, 0, 0, 0, 0.5, 0, 0.5, 0, 0.5, -0.09, 0], 3),
+)
+frond.setAttribute('uv', new T.Float32BufferAttribute([0.5, 0, 0, 0.41, 0.5, 0.5, 0.5, 1, 1, 0.41], 2))
+frond.setIndex([0, 2, 1, 1, 2, 3, 3, 2, 4, 4, 2, 0])
+frond.computeVertexNormals()
 const gem = new T.IcosahedronGeometry(0.5)
 const colors = new Map()
 const sides = [-1, 1]
@@ -182,6 +191,13 @@ export function components(room, assets, dining) {
     ctx.font = 'bold 64px Georgia'
     ctx.fillText('ORDER HERE', 256, 49, 453)
   }
+  if (name === 'ROLEX') {
+    ctx.fillStyle = '#19321c'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.fillStyle = '#ffe7a8'
+    ctx.font = 'bold 82px Georgia'
+    ctx.fillText('R O L E X', 256, 50, 482)
+  }
   if (name === 'H&M') {
     ctx.fillStyle = '#354352'
     ctx.fillRect(0, 0, 512, 96)
@@ -263,6 +279,7 @@ export function components(room, assets, dining) {
     ring,
     pastry,
     gem,
+    frond,
     fabric: box,
     rock: oval,
     cascade: box,
@@ -349,7 +366,11 @@ export function components(room, assets, dining) {
         uniforms,
         transparent: kind === 'glass',
         depthWrite: kind !== 'glass',
-        defines: { ['PART_' + kind]: 1, ROOM_LIGHTS: lights.length ? 1 : 0 },
+        defines: {
+          ['PART_' + kind]: 1,
+          ROOM_LIGHTS: lights.length ? 1 : 0,
+          PLANTED_WALL: name === 'ROLEX' && kind === 'glass' ? 1 : 0,
+        },
         vertexShader: `
       varying vec3 p,N,tint;
       varying vec2 tex;
@@ -392,6 +413,13 @@ export function components(room, assets, dining) {
        float wall=min(W-abs(p.x),dims.z+p.z);
        vec3 a=tint;
        float gloss=.045;
+       #ifdef PART_frond
+        float rib=abs(tex.x-.5);
+        float leafEdge=abs(tex.y-.48)*1.4+rib;
+        float vein=sin(40.*(tex.y-rib*.49));
+        a*=.63+.33*tex.y+.074*vein+.36*exp(-rib*83.);
+        a*=.68+.51*(1.-smoothstep(.24,.72,leafEdge));
+       #endif
        #ifdef PART_floor
         vec2 st=vec2(p.z,p.x)*1.48;
         vec2 line=smoothstep(vec2(.001),vec2(.008),abs(fract(st+.5)-.5));
@@ -627,7 +655,24 @@ export function components(room, assets, dining) {
         #endif
         vec3 sky=mix(vec3(.12,.105,.081),vec3(.57,.76,.97),day);
         rgb=mix(vec3(.28,.36,.37),sky,windowLight)+shine*lamp+glare*vec3(4.,3.5,3.);
+        #if PLANTED_WALL
+         // Intersect the reflected eye ray with the planted wall and its
+         // walnut dividers without rendering the room a second time.
+         float tWall=(-W+.39-p.x)/min(R.x,-.0001);
+         vec3 panel=p+tWall*R;
+         float zone=abs(mod(panel.z+2.99+.91,1.82)-.91);
+         bool wallHit=R.x<-.001 && tWall>0. && panel.y>0. && panel.y<H && abs(panel.z+2.99)<2.94;
+         if(wallHit){
+           float detail=texture2D(albedo,panel.zy*.43).g;
+           vec3 planting=mix(vec3(.032,.075,.013),vec3(.21,.33,.044),detail);
+           vec3 surface=mix(planting,vec3(.047,.026,.015),smoothstep(.66,.72,zone));
+           rgb=surface*(1.1+.54*day)+shine*lamp+glare;
+         }
+        #endif
         opacity=min(.84,.064+.56*fresnel+.086*day*windowLight+.28*shine+.4*glare);
+        #if PLANTED_WALL
+         if(wallHit) opacity+=.087;
+        #endif
         opacity=mix(.044,opacity,reflections);
         rgb=mix(vec3(.46,.56,.57),rgb,reflections);
        #endif

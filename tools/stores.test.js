@@ -16,6 +16,7 @@ const widths = {
   'Florence Marine X': 5.48,
   'Hawaii Swim Collective': 4.46,
   'Hawaii’s Gold & Gems': 6.72,
+  ROLEX: 8.75,
   TUDOR: 8.985,
   '123 Body & Feet Relaxation': 3.87,
   'Kawaii Kawaii': 4.22,
@@ -92,6 +93,17 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
     const model = furnish(room, { showrooms: { controls: { glass } } })
     try {
       const { width, depth } = spec
+      if (name === 'ROLEX') {
+        // The long counter is beside the green wall, clear of both
+        // window chairs. The public aisle continues to the rear table.
+        const [wall, desk, left, right, table] = room.obstacles
+        assert.ok(wall[0] < desk[0] && desk[0] + desk[2] < -1.8)
+        assert.ok(left[0] < table[0] && table[0] < right[0])
+        for (const seat of [left, right]) assert.ok(seat[1] - seat[3] > desk[1] + desk[3])
+        const cases = model.scene.children.filter((m) => m.material.defines.PLANTED_WALL)
+        assert.equal(cases.length, 1)
+        assert.equal(cases[0].count, 4)
+      }
       if (name === 'Mānoa Chocolate') {
         // Both long racks must flank a continuous central aisle.
         const racks = room.obstacles.filter(([, , a, b]) => b > 3 && a < 0.3)
