@@ -49,19 +49,26 @@ export function shopFront(f, name, w, y, h, top) {
   f.box(0, b + height, 0.447, span, 0.075, 0.094, frame)
   f.box(0, top - 0.389, 0.423, w, 0.811, 0.467, korean ? white : frame)
   if (market) {
+    // The atlas stores every word on a 340 × 60 strip. Sample a
+    // letter-sized region for each individually painted character.
+    const boardY = top - 0.878
+    f.box(0, boardY, 0.676, 3.185, 1.029, 0.14, 0x303231)
+    for (const s of [-1, 1]) f.box(s * 1.238, top - 0.216, 0.681, 0.042, 0.426, 0.042, dark)
     for (let i = 0; i < 8; i++)
       f.sign(
-        (i - 3.5) * 0.399,
-        top - 0.308,
-        0.669,
-        0.412,
-        0.422,
+        (i - 3.5) * 0.363,
+        boardY + 0.097,
+        0.758,
+        0.361,
+        0.63,
         text[i],
         bg,
         ['#36baba', '#e8ca36', '#f05247', '#79c675'][i % 4],
         'bold SIZE Arial',
+        0.447,
+        0.553,
       )
-    f.sign(0, top - 0.643, 0.67, 2.372, 0.181, 'C A F É   &   M A R K E T', bg, '#67c8ba')
+    f.sign(0, boardY - 0.227, 0.759, 2.55, 0.212, 'C A F É   &   M A R K E T', bg, '#67c8ba')
     for (let i = -3; i <= 3; i++) f.box(i * 1.08, top + 0.016, 1.214, 0.052, 0.119, 2.165, dark)
     f.box(0, top + 0.103, 1.197, w, 0.066, 2.26, white)
   } else f.sign(0, top - 0.385, 0.677, Math.min(4.28, span + 0.66), 0.548, text, bg, fg, 'bold SIZE Arial')
