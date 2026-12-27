@@ -1,3 +1,4 @@
+import { hys, hysViews } from './hys.js'
 import { ululani, iceViews } from './ululani.js'
 import { hallViews } from './foodHall.js'
 import { nalu, naluViews } from './lewersCourt.js'
@@ -18,6 +19,7 @@ import { cookieViews } from './cookies.js'
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
   [chang]: changViews,
+  [hys]: hysViews,
   [ululani]: iceViews,
   [nalu]: naluViews,
   ...hallViews,

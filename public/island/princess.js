@@ -1,3 +1,4 @@
+import { hys, hysFront } from './hys.js'
 import { ululani, iceFront } from './ululani.js'
 import { burger, hallFront } from './foodHall.js'
 import { courtSites, courtFront } from './lewersCourt.js'
@@ -406,6 +407,7 @@ export function landmarks(work, map) {
           work.shop(f, args[0], '', -1, args[3])
           return oceanFront(work, parasol)
         }
+        if (args[1] === hys) return hysFront(f)
         if (args[1] === ululani) return iceFront(f)
         if (args[1] === sunGrill) return sunFront(f)
         if (args[1] === suzies) return suziesFront(work, f)

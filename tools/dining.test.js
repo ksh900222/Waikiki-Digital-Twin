@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "Hy's Steakhouse": 6.426,
   "Ululani's Shave Ice": 5.456,
   'Banzai Burger': 24.42,
   'La Piña Cantina': 24.42,
@@ -569,4 +570,27 @@ test('Ululani keeps the central doorway clear and models the cold case and queue
   }, { get: (obj, key) => obj[key] ?? (() => {}) })
   iceFront(facade)
   assert.equal(openings, 1)
+})
+
+test('Hy’s connects both dining rooms to the raised lounge and keeps the reception opening clear', async () => {
+  const { hys, hysLevel, hysFront } = await import('../public/island/hys.js')
+  const { parts, spec } = sample(hys, widths[hys])
+  assert.equal(hysLevel(spec.entry, -0.87), 0)
+  assert.equal(hysLevel(0, -7.11), 0.306)
+  assert.equal(hysLevel(-7.03, -11.54), 0)
+  for (const [x, z] of [[6.233, -2.7], [2.993, -13.09], [-3.883, -14.23]])
+    assert.ok(Math.abs(hysLevel(x, z) - 0.153) < 1e-6)
+  assert.equal(parts.filter(p => p.kind === 'light' && p.dx === 1.137).length, 20)
+  assert.equal(parts.filter(p => p.kind === 'tube' && p.dx === 0.421).length, 5)
+  let portals = 0
+  hysFront(new Proxy({
+    room(x, y, z, width, height, name, tile, panes) {
+      portals++
+      assert.equal(name, hys)
+      assert.equal(width, widths[hys])
+      for (const [u, v, , dx, dy] of panes)
+        assert.ok(Math.abs(u) - dx / 2 > 1.12 || v - dy / 2 > 0.94)
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) }))
+  assert.equal(portals, 1)
 })

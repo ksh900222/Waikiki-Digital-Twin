@@ -383,66 +383,6 @@ export function furnish(room, assets) {
     }
     register(-5, -2.647, 4.17)
     register(11.101, -11.56, 4.565)
-  } else if (type === 'steak') {
-    // Tables, side booths, stage, host desk and bar are located by their
-    // centres on the published plan. Keep all three aisles connected.
-    const X = (u) => (u - 404.5) * 0.06,
-      Z = (v) => (v - 390) * 0.06
-    const partition = (u, v, a, b, y = 1.18) => {
-      const g = frame(X(u), Z(v))
-      g.foot(0.06 * a, 0.06 * b)
-      g.put('board', 0, y / 2, 0, 0.06 * a, y, 0.06 * b, 0x542719)
-      g.put('metal', 0, y, 0, 0.06 * a + 0.035, 0.037, 0.06 * b + 0.035, gold)
-    }
-    partition(334, 89, 3, 91, h)
-    partition(459, 90, 3, 92, h)
-    partition(459, 239, 3, 115, h)
-    partition(347, 187, 18, 39, 0.23)
-    partition(260, 225, 104, 3, 0.84)
-    register(X(574), Z(356), 2.44)
-    register(X(436), Z(252), 2.57)
-    partition(419, 274, 9, 43, 1)
-    for (let i = 0; i < 3; i++) seat(X(405), Z(239 + 15 * i), 1)
-    for (const [u, rows] of [
-      [222, [97, 130, 165, 196]],
-      [477, [108, 169, 219]],
-      [585, [56, 104, 143, 182, 231, 265, 295, 329]],
-      [533, [107, 148, 187, 222, 266, 295]],
-      [391, [61, 95, 139, 175, 201]],
-      [434, [95, 130, 174, 201]],
-      [268, [112, 162, 199, 249, 283]],
-      [313, [169, 204, 253, 286]],
-      [223, [251, 286]],
-    ]) {
-      for (const v of rows) {
-        const x = X(u),
-          z = Z(v)
-        const booth = u === 222 || u === 477 || v === 329
-        frame(x, z).foot(1.15, 0.89)
-        put('board', x, 0.383, z, 0.631, 0.766, 0.56, 0x4a2b23)
-        box(x, 0.786, z, 1.176, 0.081, 0.937, white)
-        if (booth) {
-          box(x - 0.665, 0.48, z, 0.54, 0.813, 1.38, 0x59322c)
-          box(x - 0.884, 0.774, z, 0.16, 0.92, 1.38, 0x65382c)
-        }
-        for (const s of sides) {
-          seat(x, z + s * 0.663, s)
-          put('tube', x, 0.85, z + s * 0.244, 0.276, 0.04, 0.276, white)
-          put('tube', x + 0.357 * s, 0.948, z, 0.076, 0.232, 0.076, 0xccac78)
-        }
-        put('light', x, 0.941, z, 0.068, 0.21, 0.068, bright)
-        if (v % 3 === 1) pendant(x, z)
-      }
-    }
-    for (let j = 0; j < 6; j++) {
-      const x = -W + 2.24 + j * 4.04
-      box(x, 1.79, back + 0.187, 3.126, 1.296, 0.101, 0x98622b)
-      box(x, 1.79, back + 0.259, 2.923, 1.121, 0.062, 0x3d2a21)
-      put('light', x, 2.433, back + 0.309, 1.33, 0.027, 0.037, bright)
-    }
-    partition(534, 63, 35, 24, 1.03)
-    put('metal', X(534), 1.84, Z(63), 1.95, 1.53, 1.31, 0x725741)
-    put('light', X(534), 1.346, Z(63) + 0.67, 1.423, 0.17, 0.023, 0xff751f)
   } else if (food || hotel || type === 'salon') {
     register(0, counterZ, w * 0.69)
     if (food) put('menu', 0, 1.642, back + 0.193, Math.min(3.54, w * 0.73), 0.713, 0.079, white)

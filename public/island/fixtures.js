@@ -1,3 +1,4 @@
+import { hys } from './hys.js'
 import { ululani, iceAtlas } from './ululani.js'
 import { hallViews, hallAtlas } from './foodHall.js'
 import { grind, grindPrint } from './kuhioBreakfast.js'
@@ -469,6 +470,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
+          ...(name === hys && (kind === 'rug' || kind === 'landscape') ? { HYS: 1 } : {}),
           ...(name === sunGrill && kind === 'floor' ? { TURF: 1 } : {}),
           ROOM_LIGHTS: lights.length ? 1 : 0,
           PLANTED_WALL: name === 'ROLEX' && kind === 'glass' ? 1 : 0,
@@ -606,6 +608,10 @@ export function components(room, assets, dining) {
         a=tex.y<ridge?a:sky;
         if(tex.y<.23+.085*sin(tex.x*5.+phase))a=vec3(.067,.156,.12);
         a*=.71+.53*texture2D(stone,tex*.52).r;
+        #ifdef HYS
+        float patina=texture2D(stone,tex*1.91).r;
+        a=mix(a,vec3(.324,.116,.024),.41+.21*sin(p.z*2.))*(.35+patina);
+        #endif
        #endif
        #ifdef PART_damask
         vec2 diamond=abs(fract(tex*vec2(33.,6.))-.5);
@@ -671,12 +677,22 @@ export function components(room, assets, dining) {
         gloss=.08;
        #endif
        #ifdef PART_rug
+        #ifdef HYS
+        vec2 weave=p.xz*4.6;
+        weave.x+=.5*floor(weave.y);
+        vec2 motif=fract(weave)-.5;
+        float petal=length(motif)+.058*cos(atan(motif.y,motif.x)*6.);
+        float thread=1.-smoothstep(.02,.069,abs(petal-.24));
+        float silk=texture2D(stone,p.xz*.714).g;
+        a=mix(a,vec3(.44,.195,.064),thread*.47)*(.58+silk);
+        #else
         vec2 rug=p.xz*vec2(3.,2.);
         rug.x+=.4*floor(rug.y);
         rug+=.16*texture2D(stone,p.xz*.67).rg;
         vec2 dash=abs(fract(rug)-.5);
         float stripe=1.-smoothstep(.17,.21,dash.x);
         a=mix(a,vec3(.78,.75,.68),stripe*(1.-smoothstep(.29,.35,dash.y)));
+        #endif
         gloss=.009;
        #endif
        #ifdef PART_panama
