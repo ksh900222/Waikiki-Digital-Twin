@@ -1,3 +1,4 @@
+import { aroma, aromaAtlas } from './beachcomber.js'
 import { saratogaAtlas, saratogaViews } from './saratoga.js'
 import { walkAtlas, walkViews as walk280Views } from './walk280.js'
 import { northCanvas, northViews } from './beachWalkNorth.js'
@@ -319,6 +320,7 @@ export function components(room, assets, dining) {
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
+  if (name === aroma) aromaAtlas(ctx)
   if (Object.hasOwn(saratogaViews, name)) saratogaAtlas(ctx, name)
   if (Object.hasOwn(walk280Views, name)) walkAtlas(ctx, name)
   if (Object.hasOwn(northViews, name)) northCanvas(ctx, name)
@@ -398,6 +400,7 @@ export function components(room, assets, dining) {
     fabric: box,
     rock: oval,
     cascade: box,
+    deckWater: box,
     sky: box,
     surf: box,
     jade: box,
@@ -996,6 +999,19 @@ export function components(room, assets, dining) {
         #endif
         opacity=mix(.044,opacity,reflections);
         rgb=mix(vec3(.46,.56,.57),rgb,reflections);
+       #endif
+       #ifdef PART_deckWater
+        vec2 uv=p.xz;
+        vec2 drift=vec2(elapsed*.032,elapsed*.022);
+        vec2 noise=texture2D(stone,uv*.149+drift).rg-texture2D(stone,uv.yx*.193-drift).gr;
+        vec2 ripple=sin(uv*vec2(13.,19.)+elapsed*1.18+cos(uv.yx*6.2+elapsed*.71));
+        vec2 wave=uv+.36*noise+.104*ripple;
+        float angle=pow(1.-clamp(abs(V.y+noise.x*.19+.095*ripple.x),0.,1.),4.);
+        float light=exp(-1.63*length(wave-vec2(2.36,-32.12)))+exp(-1.64*length(wave-vec2(-2.,-35.52)));
+        vec3 base=mix(vec3(.006,.054,.179),vec3(.024,.422,.51),day);
+        vec3 sheen=mix(vec3(.047,.095,.172),vec3(.58,.82,.97),day);
+        float caustic=pow(.5+.5*sin(22.*wave.x+3.*sin(13.*wave.y)),6.);
+        rgb=mix(base,sheen,angle)+.103*caustic+.043*ripple.y+noise.y*.09+vec3(.2,.82,.99)*light*(1.81-day);
        #endif
        #ifdef PART_sky
         float sunSpot=pow(max(dot(-V,sun),0.),190.);

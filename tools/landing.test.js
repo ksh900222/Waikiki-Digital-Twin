@@ -63,3 +63,33 @@ test('Earls street entrance rises continuously to the dining landing with a clea
   assert.equal(floorAt(approach, earlViews.landing[2]), approach.rise)
   assert.equal(last, approach.rise)
 })
+
+test('Beachcomber keeps the lobby landing level and a second short climb to the cafe and pool', async () => {
+  const { aroma, aromaViews, cafeRoute, beachPortal } = await import('../public/island/beachcomber.js')
+  const { fit } = await import('../public/island/tenants.js')
+  let opening
+  const facade = new Proxy({
+    sub: () => facade,
+    room(...args) { opening = args },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  beachPortal(facade)
+  const [, , , width, , name, tile, panels] = opening
+  const spec = fit(name, tile, width)
+  assert.equal(name, aroma)
+  assert.equal(spec.stairs, cafeRoute)
+  assert.deepEqual(panels, [])
+  const at = key => floorAt(spec.stairs, aromaViews[key][2])
+  assert.equal(at('entry'), 0)
+  assert.ok(at('case') > 0 && at('case') < at('lobby'))
+  assert.equal(at('lobby'), at('salon'))
+  assert.ok(at('counter') > at('lobby'))
+  assert.equal(at('counter'), at('deck'))
+  assert.equal(at('deck'), cafeRoute.rise)
+  assert.ok(aromaViews.glass[2] > -cafeRoute.door && aromaViews.deck[2] < -cafeRoute.door)
+  const lens = new PerspectiveCamera()
+  for (const key of ['glass', 'deck']) {
+    const [, x, z] = aromaViews[key]
+    assert.ok(landingLens(lens, cafeRoute, new Vector3(x, at(key) + 1.57, z), projection))
+    assert.ok(Math.abs(lens.position.z + z + 2 * cafeRoute.door) < 1e-6)
+  }
+})

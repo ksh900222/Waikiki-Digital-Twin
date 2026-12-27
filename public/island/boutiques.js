@@ -1,3 +1,4 @@
+import { aroma, aromaViews, aromaPlan } from './beachcomber.js'
 import { earls, earlViews, earlPlan } from './earls.js'
 import { saratogaFinishes, saratogaPlans, saratogaViews } from './saratoga.js'
 import { walkFinishes, walkPlans, walkViews } from './walk280.js'
@@ -18,6 +19,7 @@ import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  [aroma]: aromaViews,
   [earls]: earlViews,
   ...saratogaViews,
   ...walkViews,
@@ -44,6 +46,7 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  [aroma]: [0xf6f5ef, 0xfffdf8, 0xcac3b6, 0.317, -1],
   [earls]: [0xe3d8c4, 0xffedd4, 0x99816c, 0.317, 0],
   ...saratogaFinishes,
   ...walkFinishes,
@@ -83,6 +86,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === aroma) return aromaPlan(f)
   if (name === earls) return earlPlan(f)
   if (Object.hasOwn(saratogaPlans, name)) return saratogaPlans[name](f)
   if (Object.hasOwn(walkPlans, name)) return walkPlans[name](f)

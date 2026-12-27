@@ -1,3 +1,4 @@
+import { aroma } from './beachcomber.js'
 import { bills, inn, landingCeiling } from './walk280.js'
 import { northCeiling, northViews } from './beachWalkNorth.js'
 import { islandBurger } from './bigIsland.js'
@@ -54,9 +55,13 @@ export function furnish(room, assets) {
   const bright = 0xffe9c0
   put('floor', 0, -0.04, -d / 2, w + 0.2, 0.08, d + 0.1, paletteRoom?.[2] ?? floor)
   const roof = name === 'Queensbreak Restaurant'
+  const covered = name === aroma ? room.spec.stairs.door : d
   if (roof) {
     put('sky', 0, h + 0.04, -d / 2, w + 0.2, 0.08, d + 0.1, white)
     box(0, h - 0.019, -d + 1.814, w, 0.078, 3.628, white)
+  } else if (name === aroma) {
+    box(0, h + 0.042, -covered / 2, w, 0.084, covered, white)
+    put('sky', 0, h + 0.042, -(d + covered) / 2, w, 0.084, d - covered, white)
   } else if (Object.hasOwn(northViews, name)) northCeiling(room, frame())
   else if (name === inn || name === bills) landingCeiling(frame(), h)
   else box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, paletteRoom?.[1] ?? (dark ? 0x5b4235 : white))
@@ -67,9 +72,9 @@ export function furnish(room, assets) {
     if (s === 1 && (name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
     line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)
-    box(s * (W - 0.132), h - 0.142, -d / 2, 0.264, 0.284, d, paletteRoom?.[1] ?? (socks || dark ? accent : white))
-    put('light', s * (W - 0.186), h - 0.286, -d / 2, 0.028, 0.01, d, bright)
-    for (let z = -1; z > -d; z -= 2) {
+    box(s * (W - 0.132), h - 0.142, -covered / 2, 0.264, 0.284, covered, paletteRoom?.[1] ?? (socks || dark ? accent : white))
+    put('light', s * (W - 0.186), h - 0.286, -covered / 2, 0.028, 0.01, covered, bright)
+    for (let z = -1; z > -covered; z -= 2) {
       const x = s * W * 0.58
       if (store || corner) {
         put('light', x, h - 0.033, z, 0.22, 0.055, 1.47, white)

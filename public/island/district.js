@@ -1,3 +1,4 @@
+import { livingWall } from './beachcomber.js'
 import { earlUpper } from './earls.js'
 import * as T from '../three.module.min.js'
 import { inscription } from '../finishes.js'
@@ -225,10 +226,7 @@ function kalakaua({ strip }) {
   for (const s of [-1, 1])
     for (let i = 0; i < 14; i++)
       brew.solid('plaster', s * (8.638 + i * 0.312), 8.097, 0.825, 0.206, 5.14, 0.57, 0xb79f7b)
-  const green = strip(-101.4, -15.08)
-  green.solid('plaster', 0, 8.598, 0.924, 13.52, 5.12, 0.87, 0x385d39)
-  for (let i = -8; i <= 8; i++) green.plant(i * 0.77, 6.291, 1.5, 0.914, i, true)
-  inscription(green, 'BEACHCOMBER', 0, 8.76, 1.411, 6.949, 0.542, white)
+  livingWall(strip(-68.8125, -13.84325))
   const centre = strip(-199.5, 15.18, true)
   for (let j = -2; j <= 2; j++) {
     const x = j * 3.07

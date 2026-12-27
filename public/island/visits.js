@@ -1,3 +1,4 @@
+import { aroma } from './beachcomber.js'
 import { earls } from './earls.js'
 import { ohana } from './ohana.js'
 import { eggs, arnold, saratogaViews } from './saratoga.js'
@@ -38,6 +39,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [aroma]: '칼라카우아 2300 · 로비와 수영장 카페',
   [earls]: '칼라카우아 2280 · 1층 안내대와 2층 식당',
   [ohana]: '사라토가 339 · 타투와 피어싱',
   [eggs]: '사라토가 343 · 기념품과 주문대',
@@ -187,7 +189,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -210,6 +212,10 @@ export function retailControls(rooms) {
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (name === aroma) {
+        const p = point.clone().addScaledVector(n, 7.27)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (name === earls) {
@@ -420,7 +426,7 @@ export function retailControls(rooms) {
         enter.click()
     })
     const original = slug(query.get('shop') || '')
-    const requested = original === 'sacred-art-tattoo' ? slug(ohana) : original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
+    const requested = original === 'hawaiian-asian-cafe' ? slug(aroma) : original === 'sacred-art-tattoo' ? slug(ohana) : original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
     let initial = options.get(requested === 'abc' ? 'abc-stores-35' : requested)
     nav.tick = (dt) => {
       if (initial) {
