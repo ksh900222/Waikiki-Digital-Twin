@@ -12,6 +12,8 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Hard Rock Cafe': 10.94,
+  'Tommy Bahamas Restaurant and Bar': 17.76,
   Ross: 15.48,
   Golf: 6.38,
   'Coco Mango': 6.372,
@@ -418,5 +420,37 @@ test('Seaside 333 keeps both shop entrances clear and merges the vacant bay into
     }, { get: (o, k) => o[k] ?? (() => {}) })
     seasideFront(facade, name)
     assert.equal(rooms, 1)
+  }
+})
+
+test('Beach Walk has two distinct ground-floor shops and the display glass clears both doors', async () => {
+  const { rock, tommy, beachRowsNorth, northFront, northCeiling } = await import('../public/island/beachWalkNorth.js')
+  const [unchanged, moved] = beachRowsNorth([[1, 2, 0, 11.7, rock], [-390.3, -444.95, 1.5344, 5.5, tommy]])
+  assert.equal(unchanged[0], 1)
+  assert.deepEqual(moved, [-383.4, -461.8, 1.5809, 19.8, tommy, 0, 4.1])
+  for (const name of [rock, tommy]) {
+    const panes = []
+    const facade = new Proxy({
+      sub: () => facade,
+      room(x, y, z, w, h, title, tile, glass, [, gap]) {
+        assert.equal(w, widths[name])
+        assert.equal(title, name)
+        assert.equal(fit(title, tile, w).type, 'surf')
+        for (const [u, v, , dx, dy] of glass) {
+          assert.ok(Math.abs(u) - dx / 2 >= gap && Math.abs(u) + dx / 2 <= w / 2)
+          assert.ok(Math.abs(v) + dy / 2 <= h / 2)
+          panes.push(u)
+        }
+        const [cx, cz] = name === rock ? [2.298, -13] : [4.821, -4.024]
+        northCeiling({ name, h, spec: fit(title, tile, w) }, {
+          put() {},
+          box(a, b, c, width, height, depth) {
+            if (b < h + 0.1) assert.ok(Math.abs(a - cx) > width / 2 || Math.abs(c - cz) > depth / 2)
+          },
+        })
+      },
+    }, { get: (obj, key) => obj[key] ?? (() => {}) })
+    northFront(facade, name)
+    assert.equal(panes.length, name === rock ? 2 : 6)
   }
 })

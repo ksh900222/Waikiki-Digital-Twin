@@ -1,3 +1,4 @@
+import { northCanvas, northViews } from './beachWalkNorth.js'
 import { islandBurger, islandBoard } from './bigIsland.js'
 import { seasideLabels, seasideViews } from './seaside333.js'
 import { laneLabels, laneViews } from './royalLane.js'
@@ -316,6 +317,7 @@ export function components(room, assets, dining) {
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
+  if (Object.hasOwn(northViews, name)) northCanvas(ctx, name)
   if (name === islandBurger) islandBoard(ctx)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)

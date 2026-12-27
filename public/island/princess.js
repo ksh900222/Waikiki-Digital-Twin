@@ -1,3 +1,4 @@
+import { northFront, northViews } from './beachWalkNorth.js'
 import { islandBurger, islandFront } from './bigIsland.js'
 import { seasideFront, seasideViews } from './seaside333.js'
 import { cuckoo, laneFront } from './royalLane.js'
@@ -384,6 +385,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(northViews, args[1])) return northFront(f, args[1])
         if (args[1] === islandBurger) return islandFront(f)
         if (args[1] === burger) return hallFront(f, parasol)
         if (Object.hasOwn(courtSites, args[1])) return courtFront(f, args[1])
