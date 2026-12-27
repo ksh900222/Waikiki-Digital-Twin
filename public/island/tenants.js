@@ -1,3 +1,4 @@
+import { ululani } from './ululani.js'
 import { burger, pina } from './foodHall.js'
 import { brunch, grind } from './kuhioBreakfast.js'
 import { uplift, nene } from './kaiulani209.js'
@@ -168,6 +169,7 @@ const bays = {
   'Nā Hōkū': ['jewel', 8.3, 0x133f52, 0xcfb794, 'pair'],
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
   Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
+  [ululani]: ['dining', 8.34, 0xb53b7a, 0x978477, 'back'],
   [burger]: ['dining', 18.91, 0x99602f, 0x95745a, 'pair'],
   [pina]: ['dining', 18.91, 0x99602f, 0x95745a, 'pair'],
   'Ginza Bairin': ['dining', 12.48, 0x752e82, 0x665347, 'left'],

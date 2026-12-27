@@ -1,3 +1,4 @@
+import { ululani, iceAtlas } from './ululani.js'
 import { hallViews, hallAtlas } from './foodHall.js'
 import { grind, grindPrint } from './kuhioBreakfast.js'
 import { uplift, upliftAtlas } from './kaiulani209.js'
@@ -309,6 +310,7 @@ export function components(room, assets, dining) {
     ctx.fillText('S H O R', 256, 176)
   }
   if (name === 'Kings & Queens') kingsAtlas(ctx)
+  if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace

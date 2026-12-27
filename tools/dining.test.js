@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "Ululani's Shave Ice": 5.456,
   'Banzai Burger': 24.42,
   'La Piña Cantina': 24.42,
   'Nalu Health Bar': 7.74,
@@ -545,4 +546,27 @@ test('Kuhio counters share a continuous dining room with an open street entrance
   assert.ok(a.parts.filter(p => p.kind === 'stallSign').length >= 4)
   assert.deepEqual(hallViews[burger].case, hallViews[pina].burger)
   assert.deepEqual(hallViews[pina].case, hallViews[burger].cantina)
+})
+
+test('Ululani keeps the central doorway clear and models the cold case and queue', async () => {
+  const { ululani, iceFront } = await import('../public/island/ululani.js')
+  const { bounds, parts } = sample(ululani, widths[ululani])
+  assert.ok(bounds.some(([x, z, w, d]) => x === 1.25 && z < -3 && w < 0.03 && d > 1))
+  assert.equal(parts.filter(p => p.kind === 'glass').length, 4)
+  let openings = 0
+  const facade = new Proxy({
+    sub() { return facade },
+    room(x, y, z, w, h, name, tile, panes) {
+      openings++
+      assert.equal(name, ululani)
+      assert.equal(w, widths[name])
+      assert.equal(panes.length, 4)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2)
+        assert.ok(Math.abs(u) - dx / 2 > 1 || v - dy / 2 > 0.8)
+      }
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  iceFront(facade)
+  assert.equal(openings, 1)
 })
