@@ -15,9 +15,10 @@ export function mirrorLens(lens, center, size, eye, projection, height = size) {
 export function wallMirror(room, space, phone, projection) {
   if (room.spec?.stairs) return landingGlass(room.spec.stairs, space, phone, projection)
   const pair = room.name === 'MONCLER'
-  if (!pair && room.name !== 'Kawaii Kawaii') return
-  const diameter = pair ? 6.55 : 0.616,
-    height = pair ? 2.51 : diameter,
+  const alo = room.name === 'alo'
+  if (!alo && !pair && room.name !== 'Kawaii Kawaii') return
+  const diameter = alo ? 2.68 : pair ? 6.55 : 0.616,
+    height = alo ? 2.71 : pair ? 2.51 : diameter,
     resolution = phone ? 160 : 320
   const rt = new T.WebGLRenderTarget(pair ? resolution * 3 : resolution, resolution, {
     colorSpace: T.SRGBColorSpace,
@@ -26,7 +27,7 @@ export function wallMirror(room, space, phone, projection) {
   rt.texture.offset.x = 1
   // Both mirrors are on one plane. Remove the middle strip, keeping
   // continuous UVs so that a single reflected camera serves both panels.
-  const geometry = pair ? new T.PlaneGeometry(diameter, height, 3, 1) : new T.CircleGeometry(diameter * 0.5, 40)
+  const geometry = alo ? new T.PlaneGeometry(diameter, height) : pair ? new T.PlaneGeometry(diameter, height, 3, 1) : new T.CircleGeometry(diameter * 0.5, 40)
   if (pair) {
     const { position, uv } = geometry.attributes
     for (let i = 0; i < 8; i++) {
@@ -37,7 +38,8 @@ export function wallMirror(room, space, phone, projection) {
     geometry.setIndex([0, 4, 1, 4, 5, 1, 2, 6, 3, 6, 7, 3])
   }
   const mirror = new T.Mesh(geometry, new T.MeshBasicMaterial({ map: rt.texture, color: 0xe3ecf1 }))
-  if (pair) mirror.position.set(-room.spec.width / 2 + 0.595, 1.425, -4.35)
+  if (alo) mirror.position.set(-2.153, 1.419, -5.971)
+  else if (pair) mirror.position.set(-room.spec.width / 2 + 0.595, 1.425, -4.35)
   else mirror.position.set(-room.spec.width * 0.5 + 0.618, 1.747, -2.387)
   mirror.rotation.y = Math.PI / 2
   space.scene.add(mirror)
@@ -61,7 +63,7 @@ export function wallMirror(room, space, phone, projection) {
       const previous = renderer.getRenderTarget()
       const shadow = renderer.shadowMap.needsUpdate
       try {
-        if (pair) street?.(lens)
+        if (pair || alo) street?.(lens)
         renderer.setRenderTarget(rt)
         renderer.render(space.scene, lens)
         refresh = now + (phone ? 166 : 83)

@@ -1,3 +1,4 @@
+import { furnishAlo } from './alo.js'
 import { furnishRolex } from './rolex.js'
 import { furnishGems } from './gems.js'
 import { furnishTudor } from './tudor.js'
@@ -14,6 +15,7 @@ const ivory = 0xfff1d9,
 export const storeFinishes = {
   ...boutiqueFinishes,
   ...wellnessFinishes,
+  alo: [0xfffcf7, 0xfffefc, 0xe3ddcf, 0.135, 1],
   'Hawaii’s Gold & Gems': [0xd6b896, 0xfff3d9, 0xb68e68, 0.71, 0],
   ROLEX: [0x443127, 0xfff9f0, 0xe9deca, 0.47, 1],
   TUDOR: [0xdedee2, 0x26232c, 0xb39d8c, 0.26, 0],
@@ -81,6 +83,7 @@ export function furnishStore({ name, returnView, h, spec: { width: w, depth: d }
     }
   }
   if (name === 'Hawaii’s Gold & Gems') return furnishGems({ ...f, W, B, h, returnView, wall, plant })
+  if (name === 'alo') return furnishAlo({ ...f, h, plant })
   if (name === 'ROLEX') return furnishRolex({ ...f, W, B, h, plant, wall })
   if (name === 'TUDOR') return furnishTudor({ ...f, W, B, h, slab, plant, wall })
   if (Object.hasOwn(wellnessFinishes, name)) {

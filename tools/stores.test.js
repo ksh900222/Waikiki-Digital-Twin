@@ -11,6 +11,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  alo: 6.42,
   'Tori Richard': 6.54,
   'Kai Aloha Supply': 5.46,
   'Florence Marine X': 5.48,

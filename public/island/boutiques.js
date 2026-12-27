@@ -1,7 +1,9 @@
+import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
   ...resortViews,
+  alo: aloViews,
   'Tori Richard': {
     entry: ['쇼윈도와 통로', 0, -0.42, 0, -0.13],
     shirts: ['셔츠 진열대', -0.602, -4.25, -0.19, -0.151],

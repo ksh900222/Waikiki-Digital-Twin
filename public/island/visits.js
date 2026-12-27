@@ -11,6 +11,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  alo: '센터 오브 와이키키 · 1층 C-130',
   SWIM: '하얏트 3층 · 풀사이드 바',
   SHOR: '하얏트 3층 · 조식 홀',
   'Hawaii Swim Collective': '아웃리거 1층 · 위치 추정',

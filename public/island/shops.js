@@ -1,3 +1,4 @@
+import { aloFront } from './alo.js'
 import { beach, marriott } from './cookies.js'
 import { fronts, shopFront } from './central.js'
 import { entries } from './laylow.js'
@@ -257,6 +258,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
+  if (title === 'alo') return aloFront(f, w, y, opening, top)
   if (title === 'SWIM' || title === 'SHOR') return deckEntrance(f,title,w,y,opening,top)
   if (Object.hasOwn(fronts, title)) return shopFront(f, title, w, y, opening, top)
   // The historic pizza window is recessed behind the street aperture.
