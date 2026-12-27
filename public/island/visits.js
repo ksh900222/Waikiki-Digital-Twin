@@ -1,3 +1,4 @@
+import { sunGrill } from './sunGrill.js'
 import { lunchSites, monarch, grove } from './plateLunch.js'
 import { aloCafe, smoke, units } from './kaiulani159.js'
 import { beachGrill } from './kuhioGrill.js'
@@ -14,6 +15,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [sunGrill]: '릴리우오칼라니 140 · 푸드트럭',
   [monarch]: '퍼시픽 모나크 · 프린스 에드워드 쪽',
   [grove]: '울루니우 151 · 2025년 테라스',
   ...Object.fromEntries(Object.entries(units).map(([name, unit]) => [name, '카이울라니 159 · ' + unit[3]])),
@@ -117,7 +119,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false

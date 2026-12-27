@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "O'sun Grill": 8.78,
   'Me BBQ': 8.88,
   'Hanul BBQ': 11.53,
   "McDonald's": 10.84,
@@ -375,4 +376,15 @@ test('Uluniu corner restaurants share a single interior between aligned front an
     assert.ok(Math.hypot(side.x - x + nz * shift, side.z - z - nx * shift) < 1e-6)
     assert.ok(sample(name, front.w).parts.some(p => p.kind === 'glass' && p.dx > 2))
   }
+})
+
+test('Liliuokalani food truck has an open hatch between two sliding panes facing along the street', () => {
+  const truck = sample("O'sun Grill", 8.78)
+  const panes = truck.parts.filter((p) => p.kind === 'glass')
+  assert.equal(panes.length, 2)
+  assert.ok(panes.every((p) => p.a === -Math.PI / 2 && Math.abs(p.u) - p.dx / 2 > 0.43))
+  assert.ok(panes[0].u * panes[1].u < 0)
+  assert.ok(truck.parts.some((p) => p.kind === 'metal' && p.v < -2 && p.dy > 0.4))
+  assert.ok(truck.parts.some((p) => p.kind === 'menu' && p.y < 1))
+  assert.equal(truck.light.length, 3)
 })

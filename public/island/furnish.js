@@ -1,3 +1,4 @@
+import { sunGrill } from './sunGrill.js'
 import { furnishGallery, galleryFinishes } from './gallery.js'
 import { furnishStore, storeFinishes } from './stores.js'
 import { furnishDining, finishes } from './dining.js'
@@ -26,7 +27,7 @@ export function furnish(room, assets) {
     box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
     box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
   }
-  if (room.spec.deck) {
+  if (room.spec.deck || name === sunGrill) {
     furnishDining(room, {frame,white,ink,gold,wood,till,bounce})
     return finish()
   }

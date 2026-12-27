@@ -1,3 +1,4 @@
+import { sunGrill, sunSigns } from './sunGrill.js'
 import { lunchSites, plateMenu } from './plateLunch.js'
 import { coffeeMenu, coffeePlans } from './islandCoffee.js'
 import { kingsAtlas } from './kings.js'
@@ -189,6 +190,7 @@ export function components(room, assets, dining) {
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (Object.hasOwn(lunchSites, name)) plateMenu(ctx, name)
+  if (name === sunGrill) sunSigns(ctx)
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {
@@ -395,7 +397,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
-    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill || Object.hasOwn(lunchSites, name) ? 1 : 0 },
+    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' || name === beachGrill || name === sunGrill || Object.hasOwn(lunchSites, name) ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
@@ -433,6 +435,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
+          ...(name === sunGrill && kind === 'floor' ? { TURF: 1 } : {}),
           ROOM_LIGHTS: lights.length ? 1 : 0,
           PLANTED_WALL: name === 'ROLEX' && kind === 'glass' ? 1 : 0,
         },
@@ -517,6 +520,14 @@ export function components(room, assets, dining) {
         vec2 uv=vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5);
         a*=.19+.81*texture2D(labels,clamp(uv,vec2(.003),vec2(.997,.493))).r;
         gloss=.19;
+        #ifdef TURF
+         vec3 lawn=texture2D(albedo,p.xz*1.73).rgb;
+         float blade=fract(sin(dot(floor(p.xz*173.),vec2(17.31,73.88)))*1601.);
+         float closeUp=1.-smoothstep(.002,.015,length(fwidth(p.xz)));
+         a=tint*(.55+1.15*lawn)*mix(1.,.46+blade,closeUp)
+           *(.19+.81*texture2D(labels,clamp(uv,vec2(.003),vec2(.997,.493))).r);
+         gloss=.008;
+        #endif
        #endif
        #ifdef PART_lining
         vec2 st=vec2(abs(norm.x)>.5?p.z:p.x,p.y);

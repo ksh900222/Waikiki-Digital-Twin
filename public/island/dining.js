@@ -1,3 +1,4 @@
+import { sunGrill, sunCourt } from './sunGrill.js'
 import { monarch, grove, lunchPlans } from './plateLunch.js'
 import { coffeePlans, coffeeFinishes } from './islandCoffee.js'
 import { beachGrill, grillInterior } from './kuhioGrill.js'
@@ -26,6 +27,7 @@ const oak = 0xd0a468,
 // Branch finishes: lining, ceiling, floor, light temperature, tile or boards.
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
+  [sunGrill]: [0xf8f4ec, 0xffffff, 0x5b7040, 0.2, -1],
   [monarch]: [0x605754, 0x252220, 0x574f4a, 0.64, -1],
   [grove]: [0xf2ebde, 0xd8d6cc, 0x5e5248, 0.23, -1],
   [beachGrill]: [0xf2eadf, 0xdcd9d2, 0xcfc6bb, 0.18, -1],
@@ -385,6 +387,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [sunGrill]: sunCourt,
   ...lunchPlans,
   [beachGrill]: grillInterior,
   ...strandPlans,
@@ -868,7 +871,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (!room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 
