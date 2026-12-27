@@ -152,6 +152,9 @@ export function showrooms(scene, profile, assets) {
     const { w, h, n, bounds } = room
     const space = furnish(room.main || room, assets)
     const surface = new T.Mesh(plane, new T.MeshBasicMaterial())
+    // Deep links can render the street before the first exterior pass.
+    // Keep the untextured portal out of reflections and street captures.
+    surface.visible = false
     surface.position.copy(bounds.center)
     surface.rotation.y = Math.atan2(n.x, n.z)
     surface.scale.set(w, h, 1)
@@ -307,6 +310,7 @@ export function showrooms(scene, profile, assets) {
         if (!item.target) {
           item.target = new T.WebGLRenderTarget(px, py, { colorSpace: T.SRGBColorSpace })
           surface.material.map = item.target.texture
+          surface.material.needsUpdate = true
           item.cam = new T.Vector3()
           item.sun = new T.Vector3()
         } else item.target.setSize(px, py)

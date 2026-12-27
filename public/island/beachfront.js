@@ -523,15 +523,14 @@ function arcade(f) {
   const entrance = span(f, [185.8, -7.8], [264.1, -2.1])
   for (let i = -6; i <= 6; i++) {
     const g = entrance.sub(i * 6.025, 0)
-    if (Math.abs(i) > 1) interior(g, [3, 7, 0, 5, 4, 1, 7][Math.abs(i)], 0, 4.037, 0.527, 5.893, 3.723)
-    else interior(g, 7, 0, 4.23, 0.739, 6.03, 4.238)
+    // The Hyatt parade in landmarks.js already supplies the glazed shops.
+    // A second set of bays here would block the view through their doors.
     g.solid('shell', 0, 6.698, 1.181, 6.084, 1.181, 2.958, 0xefcea1)
     g.solid('koa', 0, 6.093, 1.243, 6.063, 0.139, 2.972, teak)
     g.solid('glow', 0, 5.995, 2.384, 5.617, 0.054, 0.081, 0xffdfa2)
     g.lamp(0, 5.619, 1.923, 6.778)
     g.solid('shell', -3.014, 4.127, 2.253, 0.476, 4.109, 0.789, 0xf5dfb5)
     g.block(-3.014, 2.253, 0.453)
-    for (let k = -2; k <= 2; k++) g.box(k * 1.356, 4.135, 1.067, 0.06, 3.871, 0.089, teak)
     for (const s of [-1, 1]) g.beam([s * 2.9, 4.84, 2.426], [s * 1.763, 6.098, 2.426], 0.279, 0xf5dfb5, 'box')
     g.box(0, 7.465, 2.6, 6.034, 0.179, 0.432, white)
     if (Math.abs(i) >= 2) {
