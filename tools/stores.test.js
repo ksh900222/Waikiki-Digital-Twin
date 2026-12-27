@@ -11,6 +11,9 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Alo Cafe': 3.74,
+  'Hoku Wireless': 5.48,
+  "Smokey's": 4.46,
   'Kings & Queens': 8.526666666666666,
   alo: 6.42,
   'Tori Richard': 6.54,
@@ -218,4 +221,31 @@ test('Royal Hawaiian deli keeps the entry left of its pier and the tote display 
   assert.ok(centre + radius < x - span / 2)
   assert.ok(Math.abs(deliViews.entry[1] - centre) < radius)
   assert.ok(Math.abs(deliViews.glass[1] - x) < span / 2)
+})
+
+test('159 Kaiulani splits the Kuhio frontage and keeps all three entrance paths clear of glass', async () => {
+  const { units, aloCafe, hoku, smoke, laneFront, laneViews } = await import('../public/island/kaiulani159.js')
+  const { panes } = await import('../public/island/glazing.js')
+  const rooms = []
+  function facade(offset) {
+    return {
+      sub(x) { return facade(offset + x) },
+      room(...args) { rooms.push([offset, ...args]) },
+      box() {}, solid() {}, sign() {}, pole() {}, pane() {},
+    }
+  }
+  laneFront(facade(0), hoku, 9.63)
+  assert.deepEqual(rooms.map(r => r[6]), [hoku, aloCafe])
+  assert.ok(rooms[0][0] + rooms[0][4] / 2 < rooms[1][0] - rooms[1][4] / 2)
+  laneFront(facade(0), aloCafe, 9.15)
+  laneFront(facade(0), smoke, 9.15)
+  assert.deepEqual(rooms.map(r => r[6]), [hoku, aloCafe, smoke])
+  for (const [, , , , w, h, name, , panels, [x, radius]] of rooms) {
+    assert.equal(w, widths[name])
+    assert.equal(x, units[name][1])
+    assert.ok(Math.abs(laneViews[name].entry[1] - x) < radius)
+    const windows = panes(panels, w, h).filter(([, y, , , height]) => y < height / 2)
+    assert.ok(windows.every(([u, , , span]) => Math.abs(u - x) >= radius + span / 2))
+    assert.ok(windows.some(([u, , , span]) => Math.abs(u - laneViews[name].glass[1]) < span / 2))
+  }
 })

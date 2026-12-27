@@ -1,3 +1,4 @@
+import { units, laneFront } from './kaiulani159.js'
 import { deli, deliFront } from './delicatessen.js'
 import { marketBranch, marketFront, koaFrame } from './abcMarkets.js'
 import { kingsFront } from './kings.js'
@@ -201,6 +202,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   let depth = 1.1
   while (depth < 4.2 && work.clear(...f.at(0, depth + 0.4))) depth += 0.4
   f.solid('shell', 0, 2.1, depth * 0.5, width + 0.02, 0.248, depth, 0xd7c4aa)
+  if (Object.hasOwn(units, title)) return laneFront(f, title, width)
   if (title === 'shoreline Hotel · Waikiki') {
     for (let i = 0; i < 16; i++)
       f.box(

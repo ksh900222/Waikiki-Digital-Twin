@@ -5,6 +5,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Alo Cafe': ['coffee', 5.93, 0x368a85, 0x734f37, 'back'],
+  'Hoku Wireless': ['gift', 6.88, 0xb62635, 0x8b8580, 'right'],
+  "Smokey's": ['gift', 7.53, 0x155d43, 0xdfcba5, 'left'],
   'Starbucks Royal Hawaiian': ['coffee', 7.83, 0x155143, 0x685448, 'left'],
   'Starbucks A102': ['coffee', 9.44, 0x155143, 0x393637, 'back'],
   'Starbucks Marriott Lobby': ['coffee', 5.66, 0x155143, 0xa78d70, 'back'],

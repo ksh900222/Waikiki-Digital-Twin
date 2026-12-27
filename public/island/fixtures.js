@@ -117,6 +117,7 @@ export function components(room, assets, dining) {
     'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
     "Luigi's Pizza": ['PIZZA', 'SLICES', 'DRINKS'],
     'Dean & Deluca': ['BAKERY', 'DELI', 'COFFEE'],
+    'Alo Cafe': ['AÇAÍ BOWLS', 'SMOOTHIES', 'COFFEE'],
     EbiNomi: ['SHRIMP', 'CURRY', 'PLATES'],
     'SATO SEAFOOD': ['POKE', 'DONBURI', 'SEAFOOD'],
     'Donut King': ['GLAZED', 'FILLED', 'COFFEE'],
@@ -177,6 +178,13 @@ export function components(room, assets, dining) {
       ctx.font = 'bold 20px Arial'
       ctx.fillText(['SNACKS', 'GIFTS', 'DRINKS'][i], x, 203, 140)
     }
+  }
+  if (name === 'Hoku Wireless') {
+    ctx.fillStyle = '#faf0d9'
+    ctx.fillRect(0, 96, 512, 160)
+    ctx.font = 'bold 88px Arial'
+    ctx.fillStyle = '#ba2730'
+    ctx.fillText('SIM CARD', 256, 174, 473)
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (name === beachGrill) grillSigns(ctx)

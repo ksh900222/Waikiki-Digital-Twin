@@ -1,3 +1,4 @@
+import { aloCafe, smoke, units } from './kaiulani159.js'
 import { beachGrill } from './kuhioGrill.js'
 import { beach, marriott, outrigger } from './cookies.js'
 import { boutiqueViews } from './boutiques.js'
@@ -12,6 +13,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  ...Object.fromEntries(Object.entries(units).map(([name, unit]) => [name, '카이울라니 159 · ' + unit[3]])),
   Starbucks: '기존 지도 표기 · 층 미확인',
   'Starbucks Royal Hawaiian': '로열 하와이안 센터 1층 A-104',
   'Starbucks A102': '메리어트 해변 쪽',
@@ -112,7 +114,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -133,6 +135,14 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      if (Object.hasOwn(units, name)) {
+        // Keep the camera beside the palm and the queue at the 108 door.
+        const dx = name === aloCafe ? -1.57 : name === smoke ? 0.51 : units[name][1]
+        for (const d of [3.52, 3.05, 2.6, 4.18]) {
+          const p = point.clone().addScaledVector(n, d).addScaledVector(side, dx)
+          if (!map.blocked(p.x, p.z)) return p
+        }
+      }
       if (name === 'Starbucks Royal Hawaiian' || name === 'Starbucks A102' || name === 'Starbucks Marriott Lobby') {
         for (const d of [6.67, 5.4, 4.31, 3.1]) {
           const p = point.clone().addScaledVector(n, d)
