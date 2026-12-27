@@ -156,7 +156,7 @@ export function marketFront(f, name, width, height) {
   }
 }
 const both = [-1, 1]
-function shirts(g, len, child = false) {
+export function shirts(g, len, child = false) {
   g.foot(len, 0.696)
   const y = child ? 1.36 : 1.63
   for (const s of both) {

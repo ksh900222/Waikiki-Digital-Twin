@@ -12,6 +12,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  "P.F. Chang's": ['dining', 12.88, 0x752322, 0x8a6252, 'left'],
+  'ABC Stores 78': ['market', 12.21, 0x8a5934, 0xe3d4b2, 'pair'],
   Dior: ['bag', 12.41, 0x777078, 0xc89566, 'pair'],
   'Bottega Veneta': ['bag', 12.94, 0x6e5b48, 0xdcc3ad, 'left'],
   Carludovica: ['hat', 8.43, 0x533020, 0x875137, 'pair'],
@@ -139,7 +141,7 @@ const bays = {
   Umi: ['dining', 11.7, 0x47515b, 0xac8e71, 'pair'],
   'Starbucks Reserve': ['coffee', 10.4, 0x413326, 0x7f573e, 'right'],
   'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x978478, 'back'],
-  'Crazy Shirts': ['dress', 8.7, 0xa6784f, 0xb7987b, 'right'],
+  'Crazy Shirts': ['surf', 9.84, 0x804423, 0x99816b, 'pair'],
   'Nori Bar': ['sushi', 17.25, 0x313431, 0x978672, 'left'],
   'Bikini Burger': ['grill', 6.8, 0xc2557c, 0xa38661, 'back'],
   Baikohken: ['sushi', 7.6, 0x735037, 0xc09b72, 'left'],
@@ -245,6 +247,9 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Crazy Shirts' ? 8.544 :
+    title === 'ABC Stores 78' ? 9.486 :
+    title === "P.F. Chang's" ? 14.72 :
     title === 'Dior' ? 18.46 :
     title === 'Bottega Veneta' ? 7.28 :
     title === 'Carludovica' ? 3.458 :

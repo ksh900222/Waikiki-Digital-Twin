@@ -1,3 +1,4 @@
+import { chang, changRoom } from './plazaWest.js'
 import { walkPlans } from './beachWalkDining.js'
 import { targetRoom } from './targetCafe.js'
 import { brunch, grind, brunchRoom, grindRoom } from './kuhioBreakfast.js'
@@ -33,6 +34,7 @@ const oak = 0xd0a468,
 // Keep the actual facade opening and the navigation identifier independent.
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
+  [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
   Taormina: [0xe9d8be, 0xfff4d1, 0xb19776, 0.37, 1],
   'Yard House': [0x694937, 0x332d2c, 0x49392f, 0.18, 0],
   Starbucks: [0xf4efea, 0xfffefa, 0xddd9cb, 0.16, 1],
@@ -399,6 +401,7 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [chang]: changRoom,
   ...walkPlans,
   Target: targetRoom,
   Starbucks: targetRoom,
@@ -875,7 +878,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (!Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 

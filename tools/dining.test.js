@@ -12,6 +12,7 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  "P.F. Chang's": 12.38,
   Taormina: 8.84,
   'Yard House': 9.3,
   Target: 5.02,

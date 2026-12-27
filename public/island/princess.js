@@ -1,3 +1,4 @@
+import { tees, abc, chang, promenade, changFront } from './plazaWest.js'
 import { bagPlans, bagFront } from './kalakauaBags.js'
 import { lewersPlans, lewersFront } from './lewers.js'
 import { walkPlans, walkFront } from './beachWalkDining.js'
@@ -366,6 +367,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
+        if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
         // The two empty bays bordering Dior get procedural awnings upstream.
         // Leave the random sequence intact for every other building.
         if (Math.hypot(x + 335.14, z + 320.25) < 0.2 || Math.hypot(x + 324.11, z + 329.43) < 0.2)
@@ -373,6 +375,12 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === tees) return work.shop(f, args[0], '', -1, args[3])
+        if (args[1] === 'ABC' && Math.hypot(f.at(0, 0)[0] + 377.8, f.at(0, 0)[1] + 301.98) < 0.15) {
+          promenade(f, tees)
+          return promenade(work.frame(-370, -308.32, 0.6833).sub(0, 0.58), abc)
+        }
+        if (args[1] === chang) return changFront(f.sub(-2.43, 0.484), parasol)
         if (Object.hasOwn(bagPlans, args[1])) return bagFront(work, f, args[1])
         if (Object.hasOwn(lewersPlans, args[1])) return lewersFront(f, args[1])
         if (Object.hasOwn(walkPlans, args[1])) return walkFront(f, args[1])

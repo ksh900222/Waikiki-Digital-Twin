@@ -1,3 +1,4 @@
+import { promenade, changFront, tees, abc, chang } from '../public/island/plazaWest.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { storeFinishes } from '../public/island/stores.js'
@@ -11,6 +12,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Crazy Shirts': 7.452, 'ABC Stores 78': 8.69,
   Dior: 17.6,
   'Bottega Veneta': 5.46,
   Carludovica: 3.14,
@@ -339,4 +341,24 @@ test('Kalakaua glazing stays within the two new openings and the B wing entrance
   bagFront(work, face, 'Dior')
   bagFront(work, face, 'Bottega Veneta')
   assert.deepEqual(rooms, [['Dior', 8], ['Bottega Veneta', 6]])
+})
+
+test('Beach Walk displays flank the open entrances and the terrace has a glazed door pair', () => {
+  const rooms = []
+  const face = new Proxy({
+    sub: () => face,
+    room(x, y, z, w, h, name, tile, panes) {
+      assert.equal(w, name === chang ? 12.38 : widths[name])
+      assert.ok(Math.abs(y - h / 2 - 2.235) < 0.001)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2 && Math.abs(v) + dy / 2 <= h / 2)
+        if (name !== chang && v - dy / 2 < 0) assert.ok(Math.abs(u) - dx / 2 >= (name === tees ? 1.21 : 2.644))
+      }
+      rooms.push([name, panes.length])
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  promenade(face, tees)
+  promenade(face, abc)
+  changFront(face, 'parasol')
+  assert.deepEqual(rooms, [[tees, 3], [abc, 3], [chang, 10]])
 })

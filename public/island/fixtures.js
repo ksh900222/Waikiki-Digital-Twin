@@ -351,6 +351,7 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    islandTee: upholstery,
     braid: upholstery,
     quilt: upholstery,
     rug: box,
@@ -582,6 +583,14 @@ export function components(room, assets, dining) {
        #if defined(PART_fabric) || defined(PART_upholstery)
         float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
         a*=.966+.032*weave;
+        gloss=.013;
+       #endif
+       #ifdef PART_islandTee
+        vec2 printUV = (tex - vec2(.5,.54))*vec2(1.,1.25);
+        float horizon=printUV.y+.045*sin(printUV.x*19.+a.r*5.);
+        vec3 ink=horizon<-.035?vec3(.032,.485,.55):mix(vec3(1.,.29,.048),vec3(1.,.84,.19),smoothstep(.0,.21,horizon));
+        if(a.r>.55) ink=ink.bgr;
+        a=mix(a,ink,(1.-smoothstep(.23,.24,length(printUV)))*smoothstep(.08,.19,fract(printUV.y*21.)));
         gloss=.013;
        #endif
        #if defined(PART_braid) || defined(PART_quilt)

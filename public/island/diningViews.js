@@ -1,3 +1,4 @@
+import { chang, changViews } from './plazaWest.js'
 import { walkViews } from './beachWalkDining.js'
 import { targetViews } from './targetCafe.js'
 import { breakfastViews } from './kuhioBreakfast.js'
@@ -12,6 +13,7 @@ import { cookieViews } from './cookies.js'
 // regular entrance for visitors who do not choose an interior viewpoint.
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
+  [chang]: changViews,
   ...walkViews,
   ...targetViews,
   ...breakfastViews,
