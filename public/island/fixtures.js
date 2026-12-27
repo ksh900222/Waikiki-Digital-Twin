@@ -351,6 +351,10 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    braid: upholstery,
+    quilt: upholstery,
+    rug: box,
+    constellation: box,
     upholstery,
     loop,
     floatRing: swimRing,
@@ -579,6 +583,34 @@ export function components(room, assets, dining) {
         float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
         a*=.966+.032*weave;
         gloss=.013;
+       #endif
+       #if defined(PART_braid) || defined(PART_quilt)
+        vec2 thread=mat2(.707,.707,-.707,.707)*tex*vec2(12.,10.);
+        vec2 cell=abs(fract(thread)-.5);
+        #ifdef PART_braid
+         float seam=mix(cell.x,cell.y,mod(dot(floor(thread),vec2(1.)),2.));
+         a*=1.04-.43*smoothstep(.37,.5,seam);
+        #else
+         a*=1.07-.32*smoothstep(.39,.5,max(cell.x,cell.y));
+        #endif
+        gloss=.23;
+       #endif
+       #ifdef PART_constellation
+        vec2 skyPoint=tex*vec2(105.,68.);
+        float star=fract(sin(dot(floor(skyPoint),vec2(22.1,78.2)))*1379.);
+        float radius=length(fract(skyPoint)-.5);
+        float mist=texture2D(stone,tex*1.5).g;
+        a=a*(.43+mist*2.)+vec3(.84,.81,.74)*step(.77,star)*(1.-smoothstep(.01,.18,radius));
+        gloss=.08;
+       #endif
+       #ifdef PART_rug
+        vec2 rug=p.xz*vec2(3.,2.);
+        rug.x+=.4*floor(rug.y);
+        rug+=.16*texture2D(stone,p.xz*.67).rg;
+        vec2 dash=abs(fract(rug)-.5);
+        float stripe=1.-smoothstep(.17,.21,dash.x);
+        a=mix(a,vec3(.78,.75,.68),stripe*(1.-smoothstep(.29,.35,dash.y)));
+        gloss=.009;
        #endif
        #ifdef PART_panama
         float warp=sin(3.141593*tex.x*92.);

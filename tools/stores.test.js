@@ -11,6 +11,8 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  Dior: 17.6,
+  'Bottega Veneta': 5.46,
   Carludovica: 3.14,
   'Lemuria Crystal Shop': 3.972,
   'Pull-In': 5.814,
@@ -312,4 +314,29 @@ test('Lewers shops keep a clear centre for Pull-In and glazed doors at the two n
   }, { get: (o, key) => o[key] ?? (() => {}) })
   for (const name of Object.keys(lewersPlans)) lewersFront(face, name)
   assert.equal(seen.length, 3)
+})
+
+test('Kalakaua glazing stays within the two new openings and the B wing entrance faces the avenue', async () => {
+  const { bagFront } = await import('../public/island/kalakauaBags.js')
+  const rooms = []
+  const face = new Proxy({
+    sub: () => face,
+    room(x, y, z, w, h, name, tile, panes) {
+      assert.equal(w, widths[name])
+      assert.ok(Math.abs(y - h / 2 - 2.235) < 0.001)
+      assert.ok(panes.every(([u, v, , dx, dy]) => Math.abs(u) + dx / 2 <= w / 2 && Math.abs(v) + dy / 2 <= h / 2))
+      rooms.push([name, panes.length])
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  const work = {
+    shop(f, w, name) { assert.equal(name, '') },
+    frame(x, z, angle) {
+      assert.ok(Math.sin(angle) > 0.69 && Math.cos(angle) < -0.68)
+      assert.ok(Math.hypot(x + 228.7, z + 221.62) < 0.1)
+      return face
+    },
+  }
+  bagFront(work, face, 'Dior')
+  bagFront(work, face, 'Bottega Veneta')
+  assert.deepEqual(rooms, [['Dior', 8], ['Bottega Veneta', 6]])
 })

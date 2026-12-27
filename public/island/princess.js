@@ -1,3 +1,4 @@
+import { bagPlans, bagFront } from './kalakauaBags.js'
 import { lewersPlans, lewersFront } from './lewers.js'
 import { walkPlans, walkFront } from './beachWalkDining.js'
 import { targetFront } from './targetCafe.js'
@@ -364,7 +365,15 @@ export function landmarks(work, map) {
         if (v === -17 && (u === 52 || u === 103)) return { box() {} }
         return strip(u, v, reverse)
       },
+      frame(x, z, a) {
+        // The two empty bays bordering Dior get procedural awnings upstream.
+        // Leave the random sequence intact for every other building.
+        if (Math.hypot(x + 335.14, z + 320.25) < 0.2 || Math.hypot(x + 324.11, z + 329.43) < 0.2)
+          return { box() {} }
+        return work.frame(x, z, a)
+      },
       shop(f, ...args) {
+        if (Object.hasOwn(bagPlans, args[1])) return bagFront(work, f, args[1])
         if (Object.hasOwn(lewersPlans, args[1])) return lewersFront(f, args[1])
         if (Object.hasOwn(walkPlans, args[1])) return walkFront(f, args[1])
         if (args[1] === 'GNC') return targetFront(f, false)

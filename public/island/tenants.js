@@ -12,6 +12,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  Dior: ['bag', 12.41, 0x777078, 0xc89566, 'pair'],
+  'Bottega Veneta': ['bag', 12.94, 0x6e5b48, 0xdcc3ad, 'left'],
   Carludovica: ['hat', 8.43, 0x533020, 0x875137, 'pair'],
   'Lemuria Crystal Shop': ['jewel', 8.36, 0xa48568, 0xad9986, 'right'],
   'Pull-In': ['surf', 8.98, 0x22201e, 0xaea499, 'pair'],
@@ -243,6 +245,8 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Dior' ? 18.46 :
+    title === 'Bottega Veneta' ? 7.28 :
     title === 'Carludovica' ? 3.458 :
     title === 'Lemuria Crystal Shop' ? 4.436 :
     title === 'Pull-In' ? 6.21 :

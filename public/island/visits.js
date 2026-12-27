@@ -1,3 +1,4 @@
+import { bagViews } from './kalakauaBags.js'
 import { lewersViews } from './lewers.js'
 import { walkViews } from './beachWalkDining.js'
 import { targetViews } from './targetCafe.js'
@@ -35,6 +36,8 @@ const branchLabels = {
   [monarch]: '퍼시픽 모나크 · 프린스 에드워드 쪽',
   [grove]: '울루니우 151 · 2025년 테라스',
   ...Object.fromEntries(Object.entries(units).map(([name, unit]) => [name, '카이울라니 159 · ' + unit[3]])),
+  Dior: '칼라카우아 2181 · 1층',
+  'Bottega Veneta': '로열 하와이안 센터 B동 · 1층',
   Carludovica: '루어스 227 · 모자 매장',
   'Lemuria Crystal Shop': '비치워크 · 원석 매장',
   'Pull-In': '비치워크 · 의류 매장',
@@ -141,7 +144,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -164,6 +167,10 @@ export function retailControls(rooms) {
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (name === 'Dior' || name === 'Bottega Veneta') {
+        const p = point.clone().addScaledVector(n, name === 'Dior' ? 6.64 : 4.96)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (name === uplift || name === nene) {
