@@ -1,3 +1,4 @@
+import { ohana } from './ohana.js'
 import { eggs, arnold, saratogaViews } from './saratoga.js'
 import { inn, bills, gallery, gem, walkViews as walk280Views } from './walk280.js'
 import { rock, tommy, northViews } from './beachWalkNorth.js'
@@ -36,6 +37,7 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { [nene]: neneViews, ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [ohana]: '사라토가 339 · 타투와 피어싱',
   [eggs]: '사라토가 343 · 기념품과 주문대',
   [arnold]: '사라토가 339 · 골목 안쪽 바',
   [inn]: '비치워크 280 · 1층 안내대',
@@ -412,7 +414,7 @@ export function retailControls(rooms) {
         enter.click()
     })
     const original = slug(query.get('shop') || '')
-    const requested = original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
+    const requested = original === 'sacred-art-tattoo' ? slug(ohana) : original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
     let initial = options.get(requested === 'abc' ? 'abc-stores-35' : requested)
     nav.tick = (dt) => {
       if (initial) {

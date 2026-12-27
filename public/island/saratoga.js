@@ -1,3 +1,4 @@
+import { ohana, studioFront, studioPlan, studioViews, studioAtlas } from './ohana.js'
 // Saratoga Rd 343 and 339. Map pins lie inside the block. Keep the
 // mapped street axes and model the walk in from the pavement. Dimensions
 // behind the frontages are estimates from the entrance and counter views.
@@ -10,6 +11,7 @@ const green = 0x19615b,
   cane = 0xc68a50,
   iron = 0x242022
 export const saratogaViews = {
+  [ohana]: studioViews,
   [eggs]: {
     entry: ['343 입구', 0, -0.57, 0, -0.118],
     case: ['기념품 진열대', 0.94, -2.31, -1.26, -0.21],
@@ -24,17 +26,19 @@ export const saratogaViews = {
   },
 }
 export const saratogaFinishes = {
+  [ohana]: [0xeeeae3, cream, 0x9a603e, 0.155, 0],
   [eggs]: [0xffebc6, cream, 0x965b3b, 0.146, 0],
   [arnold]: [0x95603b, 0xc48c50, 0x67362b, 0.219, 0],
 }
 export function saratogaFront(f, name) {
+  if (name === ohana) return studioFront(f)
   const cafe = name === eggs,
     w = cafe ? 5.46 : 7.98,
     h = 3.12,
     g = f.sub(0, 0.42),
     door = cafe ? 2.02 : 1.31,
     panes = []
-  const span = cafe ? 12.19 : 8.34
+  const span = 8.34
   g.solid('koa', 0, 5.93, 0.09, span, 1.15, 0.43, cafe ? green : wood)
   for (const s of [-1, 1]) {
     const u = (span / 2 + door) / 2,
@@ -53,8 +57,8 @@ export function saratogaFront(f, name) {
       )
     g.box(s * door, 3.808, 0.193, 0.15, 3.18, 0.26, cafe ? green : wood)
     if (cafe) {
-      g.box(s * 4.17, 3.98, 0.19, 2.44, 1.61, 0.128, iron)
-      for (let j = -1; j <= 1; j++) g.pane(s * 4.17 + j * 0.796, 3.98, 0.264, 0.72, 1.49)
+      g.box(s * 3.18, 3.98, 0.19, 1.434, 1.61, 0.128, iron)
+      for (let j = -1; j <= 1; j++) g.pane(s * 3.18 + j * 0.46, 3.98, 0.264, 0.41, 1.49)
       g.sign(
         s * 2.56,
         5.92,
@@ -78,7 +82,7 @@ export function saratogaFront(f, name) {
   }
   if (cafe) {
     g.box(0, 6.39, 0.63, span, 0.18, 1.42, cream)
-    for (let i = -36; i <= 36; i++) g.box(i * 0.166, 6.98, 1.21, 0.053, 1.16, 0.072, green)
+    for (let i = -24; i <= 24; i++) g.box(i * 0.166, 6.98, 1.21, 0.053, 1.16, 0.072, green)
     g.box(0, 7.54, 1.21, span, 0.109, 0.119, green)
     g.solid('koa', 0, 6.274, 1.32, 2.67, 1.36, 0.09, wood)
     for (let i = -10; i <= 10; i++)
@@ -90,6 +94,7 @@ export function saratogaFront(f, name) {
   g.room(0, 2.235 + h / 2, 0, w, h, name, cafe ? 2 : 7, panes, [0, cafe ? 1.39 : door, 0.038, 0])
 }
 export function saratogaAtlas(c, name) {
+  if (name === ohana) return studioAtlas(c)
   const cafe = name === eggs
   const words = cafe
     ? [eggs, 'PANCAKE MIX', 'SARATOGA', 'ORDER HERE']
@@ -285,4 +290,4 @@ function tiki({ frame, h, plant, bounce }) {
   }
   bounce(0, 2.18, -10.67, 3.42)
 }
-export const saratogaPlans = { [eggs]: shop, [arnold]: tiki }
+export const saratogaPlans = { [ohana]: studioPlan, [eggs]: shop, [arnold]: tiki }

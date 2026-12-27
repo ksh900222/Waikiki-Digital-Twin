@@ -1,3 +1,5 @@
+import { eggs } from './saratoga.js'
+import { studioRows } from './ohana.js'
 import { walkRows, walkTree } from './walk280.js'
 import { beachRowsNorth } from './beachWalkNorth.js'
 import { plaza102 } from './bigIsland.js'
@@ -105,7 +107,7 @@ export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
   map.streets.fronts = laneRows(hallRows(courtRows(beachRows(reserve151(lunchFronts(map.streets.fronts))))))
   map.streets.fronts = beachRowsNorth(plaza102(seasideRows(map.streets.fronts)))
-  map.streets.fronts = walkRows(map.streets.fronts)
+  map.streets.fronts = studioRows(walkRows(map.streets.fronts), eggs)
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores

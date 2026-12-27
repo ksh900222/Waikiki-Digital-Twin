@@ -12,6 +12,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Ohana Tattoo Company': 5.7,
   "Eggs 'n Things": 5.46, "Arnold's Beach Bar & Grill": 7.98,
   'Side Street Inn': 5.532,
   Bills: 5.532,
@@ -504,4 +505,27 @@ test('Saratoga keeps glass on the shop leaves and the alley open through to the 
   }, { get: (obj, key) => obj[key] ?? (() => {}) })
   for (const name of [eggs, arnold]) saratogaFront(facade, name)
   assert.deepEqual(rooms, [eggs, arnold])
+})
+
+test('339 Saratoga places the studio before the green storefront and keeps the left doorway open', async () => {
+  const { studioRows, studioFront, ohana, studioViews } = await import('../public/island/ohana.js')
+  const { eggs } = await import('../public/island/saratoga.js')
+  const other = [12, 24, 0, 6, eggs]
+  const rows = studioRows([[-432.3, -489.7, -2.2404, 12.24, eggs], [-438.03, -481.17, -2.0478, 8.39, 'Sacred Art Tattoo'], other], eggs)
+  assert.deepEqual(rows.map(r => r[4]), [ohana, eggs, eggs])
+  assert.equal(rows[2], other)
+  let opening
+  const facade = new Proxy({
+    sub: () => facade,
+    room(...args) { opening = args },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  studioFront(facade)
+  const [, , , w, h, name, , panels, [center, radius]] = opening
+  assert.equal(name, ohana)
+  assert.ok(Math.abs(studioViews.entry[1] - center) < radius)
+  assert.equal(panels.length, 2)
+  for (const [x, y, , dx, dy] of panels) {
+    assert.ok(x - dx/2 > center + radius)
+    assert.ok(x + dx/2 <= w/2 && Math.abs(y) + dy/2 <= h/2)
+  }
 })
