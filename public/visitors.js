@@ -1,3 +1,4 @@
+import { sandContacts, pace } from './sand.js'
 import { pedestrians } from './pedestrians.js'
 import { avenue, center, angle } from './avenue.js'
 // Small groups along the wet sand and in the surf. Each loft joins elliptical
@@ -20,7 +21,7 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
     if (detailedBeach && !town) {
       const id = strand.length
       const stride = floating || id % 3 === 0 ? 0 : id % 2 === 0 ? 1 : -1
-      const body = detailed(id, stride !== 0)
+      const body = detailed(id, stride !== 0, true)
       body.clear() // the contact plane is horizontal, the beach is pitched
       const height = body.geometry.boundingBox.max.y
       body.scale.setScalar((1.692 + 0.073 * sin(id * 7.62)) / height)
@@ -266,16 +267,17 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
         offsets.map((v, i) => ((offsets[i - 1] ?? v) + 2 * v + (offsets[i + 1] ?? v)) / 4),
       )
     }
+  const contacts = detailedBeach && sandContacts(scene, map, profile.surfStep, strand.length)
   const updateBeach = !detailedBeach
     ? lowDetail()
     : (camera) => {
         for (const { body, floating, stride, start, inset } of strand) {
           let edge = 1
           if (stride) {
-            const u = ((((start + 185 + stride * env.clock.value * 1.22) % 412) + 412) % 412) - 185
+            const u = ((((start + 185 + stride * env.clock.value * pace) % 412) + 412) % 412) - 185
             edge = smooth(Math.min(u + 185, 227 - u), 0, 9)
             const [x, z] = toWorld(u, map.beach(u) - inset)
-            body.position.set(x, map.floor(x, z) - 0.067, z)
+            body.position.set(x, inset * 0.122, z)
             body.rotation.y =
               Math.atan2(0.8, 0.6) -
               Math.atan((map.beach(u + 1) - map.beach(u - 1)) * 0.5) +
@@ -284,7 +286,7 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
           const d = body.position.distanceTo(camera.position)
           if (stable) body.show(d, 0.96, floating ? 125 : 93, edge * smooth(env.light.value, 0.21, 0.43))
           else body.visible = env.light.value > 0.32 && d < (floating ? 125 : 93) && d > 0.74
-          body.castShadow = !floating && d < 39 && profile.name === 'desktop'
+          if (!floating && body.visible) contacts.place(body, stride, d)
           if (floating && body.visible) {
             const p = body.position
             p.y =
@@ -294,6 +296,7 @@ export function visitors(scene, map, profile, people, texture, detailedBeach = f
             body.rotation.z = 0.079 * sin(env.clock.value + p.z)
           }
         }
+        contacts.flush()
       }
   return (camera) => {
     for (const group of crowds) group.visible = camera.position.y < 38 && env.light.value > 0.16

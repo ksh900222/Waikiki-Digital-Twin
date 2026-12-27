@@ -5,7 +5,12 @@ import { oceanRange } from './oceanRange.js'
 import { toWorld } from '../map.js'
 import { shore as baseShore } from '../shore.js'
 import { texture } from '../geometry.js'
-const caustics = texture(await new T.TextureLoader().loadAsync('island/ripple.jpg'), true)
+const loader = new T.TextureLoader()
+const [caustics, relief] = await Promise.all(
+  ['ripple', 'sand-relief'].map(async (name) =>
+    texture(await loader.loadAsync('island/' + name + '.jpg'), true),
+  ),
+)
 
 export function sections(beach, desktop) {
   const u = [-18000, -4300, -2000, -1200, -900],
@@ -219,15 +224,24 @@ export function shore(scene, map, assets, profile) {
   mat.onBeforeCompile = (s) => {
     compile.call(mat, s)
     s.uniforms.tide = shader.uniforms.clock
+    s.uniforms.sandRelief = { value: relief }
+    s.uniforms.sandSun = shader.uniforms.sunDir
     s.vertexShader =
       'varying vec3 strand;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nstrand=position;')
     s.fragmentShader =
-      'varying vec3 strand;uniform float tide;\n' +
+      'varying vec3 strand;uniform float tide;uniform sampler2D sandRelief;uniform vec3 sandSun;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
    float h=strand.y;
+   // Compressed dry sand has stronger relief than the wave-smoothed swash.
+   vec3 grain=texture2D(sandRelief,strand.xz*.125).rgb;
+   vec2 tilt=grain.rg*2.-1.;
+   float day=smoothstep(.01,.34,sandSun.y);
+   float reliefLight=dot(tilt,sandSun.xz)*.94-.53*dot(tilt,tilt);
+   float dry=smoothstep(.14,.58,h)*(1.-smoothstep(1.73,2.,h));
+   outgoingLight*=1.+dry*clamp(day*reliefLight+.74*(.39-grain.b),-.65,.39);
    float wet=(1.-smoothstep(.11,.53,h+.036*sin(strand.x*2.+strand.z+tide*.46)))*smoothstep(-.08,.018,h);
    float sheen=pow(1.-abs(dot(normal,normalize(vViewPosition))),5.);
    outgoingLight*=mix(vec3(1.),vec3(.72,.64,.55),wet);

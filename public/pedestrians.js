@@ -1,3 +1,4 @@
+import { sandGait } from './sand.js'
 import * as T from './three.module.min.js'
 import { unpack } from './closeups.js'
 import { env } from './environment.js'
@@ -31,9 +32,9 @@ export function pedestrians(bytes, texture) {
     g.setAttribute('joints', new T.BufferAttribute(weights, 4))
     g.name = 'Pedestrian'
   }
-  const materials = [false, true].map((moving) => {
+  const materials = [false, true, 'sand'].map((moving) => {
     const mat = new T.MeshLambertMaterial({ map: texture })
-    mat.customProgramCacheKey = () => (moving ? 'stride' : 'idle')
+    mat.customProgramCacheKey = () => (moving === 'sand' ? 'sand' : moving ? 'stride' : 'idle')
     mat.onBeforeCompile = (s) => {
       s.vertexShader =
         'varying vec2 outfit;\n' +
@@ -58,6 +59,7 @@ export function pedestrians(bytes, texture) {
       s.uniforms.elapsed = env.clock
       s.vertexShader =
         'uniform float elapsed;attribute vec4 joints;\n' +
+        (moving === 'sand' ? sandGait : '') +
         s.vertexShader.replace(
           '#include <begin_vertex>',
           `
@@ -67,8 +69,18 @@ export function pedestrians(bytes, texture) {
         float phase=modelMatrix[3].x*.08+modelMatrix[3].z*.22;
         transformed.x+=.004*H*sin(phase+elapsed*1.66)*smoothstep(.32,.97,h);
         ${
-          moving
+          moving === 'sand'
             ? `
+        float gait=elapsed*.9+length(modelMatrix[1].xyz)*18.;
+        vec2 foot=stepPose(gait+(joints.y<0.?.5:0.));
+        float knee=1.-smoothstep(.07,.30,abs(h-.26));
+        transformed.y+=joints.z*foot.x*(1.-smoothstep(.11,.48,h));
+        transformed.z+=joints.z*(foot.y*(1.-smoothstep(.065,.49,h))+knee*foot.x);
+        transformed.z-=joints.w*.61*foot.y;
+        transformed.x+=.018*cos(gait*6.283185)*smoothstep(.18,.55,h);
+        transformed.y+=.019*abs(sin(gait*6.283185))*smoothstep(.13,.47,h);`
+            : moving
+              ? `
         float cycle=elapsed*5.6;
         float swing=joints.y*sin(cycle);
         float lift=max(0.,joints.y*cos(cycle));
@@ -82,7 +94,7 @@ export function pedestrians(bytes, texture) {
         transformed.y-=H*(.021*swing*swing-.003);
         transformed.z-=H*joints.w*.102*swing;
         transformed.x+=.016*H*cos(cycle)*smoothstep(.18,.55,h);`
-            : ''
+              : ''
         }
       `,
         )
@@ -91,7 +103,7 @@ export function pedestrians(bytes, texture) {
   })
   const depths = materials.map((mat, i) => {
     const depth = new T.MeshDepthMaterial({ depthPacking: T.RGBADepthPacking })
-    depth.customProgramCacheKey = () => (i ? 'walk-depth' : 'idle-depth')
+    depth.customProgramCacheKey = () => (i === 2 ? 'sand-depth' : i ? 'walk-depth' : 'idle-depth')
     depth.onBeforeCompile = mat.onBeforeCompile
     return depth
   })
@@ -107,10 +119,11 @@ export function pedestrians(bytes, texture) {
     depthWrite: false,
   })
   const plane = new T.PlaneGeometry(0.82, 1.16)
-  return (index, walking) => {
-    const o = new T.Mesh(bodies[index % 4], materials[+walking])
+  return (index, walking, beach = false) => {
+    const mode = beach && walking ? 2 : +walking
+    const o = new T.Mesh(bodies[index % 4], materials[mode])
     o.receiveShadow = true
-    o.customDepthMaterial = depths[+walking]
+    o.customDepthMaterial = depths[mode]
     o.userData.bodyIndex = index % 4
     o.name = walking ? 'Walker' : 'Shopper'
     o.userData.skipMirror = true
