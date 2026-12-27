@@ -1,3 +1,4 @@
+import { saratogaFront, saratogaViews } from './saratoga.js'
 import { walkFront as walk280Front, walkViews } from './walk280.js'
 import { northFront, northViews } from './beachWalkNorth.js'
 import { islandBurger, islandFront } from './bigIsland.js'
@@ -386,6 +387,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(saratogaViews, args[1])) return saratogaFront(f, args[1])
         if (Object.hasOwn(walkViews, args[1])) return walk280Front(f, args[1])
         if (Object.hasOwn(northViews, args[1])) return northFront(f, args[1])
         if (args[1] === islandBurger) return islandFront(f)

@@ -12,6 +12,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  "Eggs 'n Things": 5.46, "Arnold's Beach Bar & Grill": 7.98,
   'Side Street Inn': 5.532,
   Bills: 5.532,
   'Le Blank Art': 6.371,
@@ -487,4 +488,20 @@ test('280 Beach Walk keeps the two eras of 107 behind one entrance and separates
     rooms[0].change(i)
     assert.equal(active.toLowerCase(), rooms[0].variants[i].toLowerCase())
   }
+})
+
+test('Saratoga keeps glass on the shop leaves and the alley open through to the bar', async () => {
+  const { eggs, arnold, saratogaFront } = await import('../public/island/saratoga.js')
+  const rooms = []
+  const facade = new Proxy({
+    sub: () => facade,
+    room(x, y, z, w, h, name, tile, panes, [, gap]) {
+      rooms.push(name)
+      assert.equal(w, widths[name])
+      assert.equal(panes.length, name === eggs ? 2 : 0)
+      for (const [u, , , dx] of panes) assert.ok(Math.abs(u) - dx / 2 >= gap)
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  for (const name of [eggs, arnold]) saratogaFront(facade, name)
+  assert.deepEqual(rooms, [eggs, arnold])
 })

@@ -1,3 +1,4 @@
+import { saratogaAtlas, saratogaViews } from './saratoga.js'
 import { walkAtlas, walkViews as walk280Views } from './walk280.js'
 import { northCanvas, northViews } from './beachWalkNorth.js'
 import { islandBurger, islandBoard } from './bigIsland.js'
@@ -318,6 +319,7 @@ export function components(room, assets, dining) {
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
+  if (Object.hasOwn(saratogaViews, name)) saratogaAtlas(ctx, name)
   if (Object.hasOwn(walk280Views, name)) walkAtlas(ctx, name)
   if (Object.hasOwn(northViews, name)) northCanvas(ctx, name)
   if (name === islandBurger) islandBoard(ctx)
