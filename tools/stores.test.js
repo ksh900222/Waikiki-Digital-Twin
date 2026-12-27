@@ -6,6 +6,17 @@ import { fit } from '../public/island/tenants.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Mānoa Chocolate': 7.74,
+  'Island Slippery': 8.94,
+  Kahala: 7.920000000000001,
+  ROXY: 8.193333333333333,
+  'Sand People': 8.693333333333333,
+  'SoHa Living': 8.193333333333333,
+  'Reyn Spooner': 8.526666666666666,
+  Noanoa: 8.24,
+  'Sunshine Swimwear': 9.049999999999999,
+  '123 Waikiki Mart': 9.44,
+  '123 Store': 7.550000000000001,
   'CHAPEL HATS': 4.72,
   'O’NEILL': 6.22,
   'AKELA JEWELRY': 3.72,
@@ -54,6 +65,15 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
     const model = furnish(room, { showrooms: { controls: { glass } } })
     try {
       const { width, depth } = spec
+      if (name === 'Mānoa Chocolate') {
+        // Both long racks must flank a continuous central aisle.
+        const racks = room.obstacles.filter(([, , a, b]) => b > 3 && a < 0.3)
+        assert.equal(racks.length, 2)
+        assert.ok(racks[0][0] < 0 && racks[1][0] > 0)
+        for (const [x, z, a, b] of room.obstacles) {
+          if (z + b > -6.8) assert.ok(Math.abs(x) - a >= 1.25)
+        }
+      }
       if (name === 'SEIKO') {
         assert.ok(room.obstacles.length >= 24)
         for (const [x, z, a, b] of room.obstacles)

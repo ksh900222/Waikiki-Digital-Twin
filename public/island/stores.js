@@ -1,3 +1,5 @@
+import { boutiqueFinishes, boutique } from './boutiques.js'
+
 // Surveyed sightlines from the street. Preserve each existing shop aperture.
 // Finishes match the room shader order: lining, ceiling, floor, warmth, boards.
 const ivory = 0xfff1d9,
@@ -6,6 +8,7 @@ const ivory = 0xfff1d9,
   black = 0x242123,
   blue = 0x183e70
 export const storeFinishes = {
+  ...boutiqueFinishes,
   'CHAPEL HATS': [0x94705c, black, 0x815741, 0.75, 1],
   'O’NEILL': [0xd6c3a9, 0x43362e, 0xb89367, 0.68, 1],
   'AKELA JEWELRY': [0xf2dcad, ivory, 0xd6bb94, 0.74, 0],
@@ -68,6 +71,10 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
         a - R,
       )
     }
+  }
+  if (Object.hasOwn(boutiqueFinishes, name)) {
+    boutique(name, { ...f, W, B, h, slab, desk, lights, drum, plant, wall })
+    return
   }
   const logo = Math.min(2.86, w * 0.52)
   put('logo', 0, 2.34, B + 0.072, logo, 0.42, 0.09, white)

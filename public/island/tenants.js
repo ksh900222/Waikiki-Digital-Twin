@@ -1,6 +1,17 @@
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Mānoa Chocolate': ['market', 8.6, 0x875326, 0x504f4d, 'back'],
+  'Island Slippery': ['shoe', 8.3, 0x993325, 0xd8c9b4, 'back'],
+  Kahala: ['surf', 9.58, 0x15394e, 0xbd9469, 'back'],
+  ROXY: ['surf', 9.37, 0x191b22, 0x888888, 'back'],
+  'Sand People': ['gift', 7.82, 0x897659, 0x896347, 'back'],
+  'SoHa Living': ['gift', 10.6, 0x467676, 0x736461, 'back'],
+  'Reyn Spooner': ['surf', 9.67, 0x253954, 0xb0693c, 'back'],
+  Noanoa: ['dress', 8.76, 0x633826, 0xb9a989, 'back'],
+  'Sunshine Swimwear': ['surf', 8.52, 0x986f43, 0xa58168, 'back'],
+  '123 Waikiki Mart': ['surf', 8.85, 0xa42133, 0x846358, 'back'],
+  '123 Store': ['dress', 9.89, 0x164954, 0xbcac96, 'back'],
   'The Capital Grille': ['dining', 25.72, 0x812220, 0x553325, 'left'],
   'The Cheesecake Factory': ['dining', 9.33, 0x8e3424, 0xd78d5d, 'front'],
   'Momosan Waikiki': ['sushi', 10.48, 0xc43632, 0x464949, 'left'],

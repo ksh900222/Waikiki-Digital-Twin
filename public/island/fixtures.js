@@ -40,7 +40,12 @@ export function components(room, assets, dining) {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#fff5de'
   ctx.font = 'bold 48px system-ui'
-  ctx.fillText(name === 'SEIKO' ? 'Grand Seiko' : name || 'W A I K Ī K Ī', 256, 45, 470)
+  ctx.fillText(
+    name === 'SEIKO' ? 'Grand Seiko' : name === 'Island Slippery' ? 'ISLAND SLIPPER' : name || 'W A I K Ī K Ī',
+    256,
+    45,
+    470,
+  )
   const menu =
     name === 'Banán'
       ? ['BANANA', 'AÇAÍ', 'TOPPINGS']
@@ -93,6 +98,7 @@ export function components(room, assets, dining) {
     cone,
     spot: tube,
     stock: box,
+    aloha: box,
     light: box,
     logo: box,
     menu: box,
@@ -234,6 +240,19 @@ export function components(room, assets, dining) {
         a*=mix(.81+.65*stucco,(.62+1.52*grain)*(1.-.31*board),smoothstep(.94,.99,1.-p.y*.045));
         a*=.77+.23*smoothstep(.0,.34,min(dims.z+p.z+abs(norm.z),W-abs(p.x)+abs(norm.x)));
         gloss=.017;
+       #endif
+       #ifdef PART_aloha
+        // Stagger the repeat and vary the rotation of the five-petal print.
+        vec2 uv=tex*vec2(4.,5.);
+        uv.x+=.5*mod(floor(uv.y),2.);
+        vec2 q=fract(uv)-.5;
+        float angle=atan(q.y,q.x+.0001)+dot(floor(uv),vec2(1.85,.74));
+        float petal=.22+.14*cos(angle*5.);
+        float flower=1.-smoothstep(petal-.04,petal+.04,length(q));
+        vec3 dye=mix(vec3(.9,.81,.61),vec3(.055,.19,.23),step(.55,tint.r));
+        a=mix(a,dye,.8*flower);
+        a*=.89+.085*cos(tex.x*36.)+.024*sin(tex.x*121.);
+        gloss=.014;
        #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);
