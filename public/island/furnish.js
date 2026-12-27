@@ -1,3 +1,4 @@
+import { kioskRooms } from './arcadeShops.js'
 import { ice, branchRooms } from './kuhio2229.js'
 import { courtRoof, zigu } from './cooper.js'
 import { lauRoom, lauKeys } from './lauulaDrive.js'
@@ -108,6 +109,10 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
+  }
+  if (Object.hasOwn(kioskRooms, name)) {
+    kioskRooms[name]({ frame, put, box, bounce, till })
+    return finish()
   }
   if (Object.hasOwn(branchRooms, name)) {
     branchRooms[name]({ frame, put, box, bounce })

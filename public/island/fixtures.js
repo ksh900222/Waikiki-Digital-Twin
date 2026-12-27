@@ -1,3 +1,4 @@
+import { arcadePrint, coffeeShop, lewersShop } from './arcadeShops.js'
 import { mac } from './kuhio2229.js'
 import { aloh } from './cooper.js'
 import { lauLabels, lauKeys, ramp } from './lauulaDrive.js'
@@ -361,6 +362,7 @@ export function components(room, assets, dining) {
   if (name === gyu) yakinikuMenus(ctx)
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
+  if (name === coffeeShop || name === lewersShop) arcadePrint(ctx, name)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4

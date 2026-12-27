@@ -1,3 +1,4 @@
+import { kioskFronts, cafeBlocked } from './arcadeShops.js'
 import { nail, sole, ice, macFront, kuhioFront } from './kuhio2229.js'
 import { cooperFront, cafeFront, shuttered, cooperBay, nature, tapas, zigu } from './cooper.js'
 import { marineFront, marineBay, terraceBlocked } from './marineSurf.js'
@@ -387,7 +388,7 @@ function avenues({ strip }) {
 export function landmarks(work, map) {
   const { strip } = work
   const blocked = map.blocked
-  map.blocked = (x, z) => blocked(x, z) || terraceBlocked(x, z)
+  map.blocked = (x, z) => blocked(x, z) || terraceBlocked(x, z) || cafeBlocked(x, z)
   const districtWork = { ...work, clear: map.clearOfRoad }
   // Keep the base walking routes, replacing only the two retail wings.
   base(
@@ -414,6 +415,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(kioskFronts, args[1])) return kioskFronts[args[1]](f)
         if (args[1] === nail) return macFront(f)
         if (args[1] === sole) return kuhioFront(f)
         if (args[1] === ice || args[1] === 'Skin Factory Tattoo') return

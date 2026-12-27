@@ -1,3 +1,4 @@
+import { coffeeShop, villageShop, lewersShop } from './arcadeShops.js'
 import { nail, sole, ice, inkShop, mac, studioStairs, grillStairs } from './kuhio2229.js'
 import { aloh, tapas } from './cooper.js'
 import { butcher, aloha } from './marineSurf.js'
@@ -39,6 +40,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [coffeeShop]: ['coffee', 9.02, 0x075b63, 0xb6a38a, 'pair'],
+  [villageShop]: ['market', 8.82, 0x7a553e, 0xe6daca, 'pair'],
+  [lewersShop]: ['grill', 10.12, 0x7f4635, 0x7b5d4e, 'pair'],
   [nail]: ['salon', 7.94, 0xb14484, 0xbdb5a4, 'pair'],
   [sole]: ['shoe', 9, 0x879432, 0xc5ad8c, 'pair'],
   [inkShop]: ['salon', 13, 0x293743, 0x848283, 'pair'],
