@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { coffeeFront, royalCoffee, beachCoffee, lobbyCoffee } from "../public/island/coffeeFront.js"
 import { finishes, furnishDining } from '../public/island/dining.js'
 import { fit } from '../public/island/tenants.js'
 import { diningViews } from '../public/island/diningViews.js'
@@ -37,6 +38,9 @@ const widths = {
   'Donut King': 10.11,
   'Surf N Turf Tacos': 10.11,
   'Starbucks Reserve': 8.38,
+  'Starbucks Royal Hawaiian': 5.16,
+  'Starbucks A102': 8.64,
+  'Starbucks Marriott Lobby': 7.68,
   'Nori Bar': 8.11,
   'Bikini Burger': 7.38,
   ShoreFyre: 12.469999999999999,
@@ -313,5 +317,25 @@ test('Kuhio grill opens toward the beach with an unobstructed door and a perpend
   const { bounds } = sample(beachGrill, widths[beachGrill])
   for (let z = -0.35; z > -11.9; z -= 0.1) {
     assert.ok(bounds.every(([a, b, w, d]) => Math.abs(1.35 - a) > w + 0.2 || Math.abs(z - b) > d + 0.2))
+  }
+})
+
+test('coffee shop apertures match the interiors and glazing clears each entrance', () => {
+  for (const name of [royalCoffee, beachCoffee, lobbyCoffee]) {
+    const rooms = []
+    const frame = {
+      sub() { return this },
+      solid() {}, box() {}, sign() {}, pane() {}, pole() {}, block() {}, beam() {}, plant() {},
+      room(...args) { rooms.push(args) },
+    }
+    coffeeFront(frame, name, {})
+    assert.equal(rooms.length, 1)
+    const [, , , width, , title, , panes, [door, radius]] = rooms[0]
+    assert.equal(title, name)
+    assert.equal(width, widths[name])
+    assert.equal(panes.length, name === lobbyCoffee ? 0 : name === royalCoffee ? 3 : 5)
+    for (const [x, y, , w, h] of panes) {
+      assert.ok(y - h / 2 > 0 || Math.abs(x - door) - w / 2 >= radius)
+    }
   }
 })

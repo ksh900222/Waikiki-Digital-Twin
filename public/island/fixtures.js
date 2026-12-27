@@ -1,3 +1,4 @@
+import { coffeeMenu, coffeePlans } from './islandCoffee.js'
 import { kingsAtlas } from './kings.js'
 import { beachGrill, grillSigns } from './kuhioGrill.js'
 import { freshSigns } from './kaiFresh.js'
@@ -176,6 +177,7 @@ export function components(room, assets, dining) {
       ctx.fillText(['SNACKS', 'GIFTS', 'DRINKS'][i], x, 203, 140)
     }
   }
+  if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (name === beachGrill) grillSigns(ctx)
   if (name === 'Kai Fresh') freshSigns(ctx)
   if (board) {

@@ -12,6 +12,10 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  Starbucks: '기존 지도 표기 · 층 미확인',
+  'Starbucks Royal Hawaiian': '로열 하와이안 센터 1층 A-104',
+  'Starbucks A102': '메리어트 해변 쪽',
+  'Starbucks Marriott Lobby': '메리어트 로비',
   'ABC Stores 17': '하얏트 136호',
   'ABC Stores 35': '레몬 로드',
   'ABC Stores 52': '코아 애비뉴',
@@ -129,6 +133,12 @@ export function retailControls(rooms) {
         : spec.featured
           ? [2.59, 2.28, 3.68, 4.31, 5.17, 1.85, 5.71, 6.4, 1.35]
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
+      if (name === 'Starbucks Royal Hawaiian' || name === 'Starbucks A102' || name === 'Starbucks Marriott Lobby') {
+        for (const d of [6.67, 5.4, 4.31, 3.1]) {
+          const p = point.clone().addScaledVector(n, d)
+          if (!map.blocked(p.x, p.z)) return p
+        }
+      }
       if (name === 'Kings & Queens') {
         const p = point.clone().addScaledVector(n, 5.1).addScaledVector(side, 1.75)
         if (!map.blocked(p.x, p.z)) return p

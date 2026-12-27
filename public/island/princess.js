@@ -1,3 +1,4 @@
+import { coffeeFront, beachCoffee, royalCoffee, lobbyCoffee, courtFrame } from './coffeeFront.js'
 import { beachGrill, kuhioBeachShop } from './kuhioGrill.js'
 import { streetscape, borders } from './kalakaua.js'
 import { veranda } from './veranda.js'
@@ -354,6 +355,14 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === 'Starbucks') {
+          const [x, z] = f.at(0, 0)
+          if (Math.hypot(x + 327.98, z + 290.71) < 1) return coffeeFront(f, royalCoffee, parasol)
+          if (Math.hypot(x - 473.13, z - 431.84) < 1) {
+            coffeeFront(courtFrame(work), beachCoffee, parasol)
+            return coffeeFront(f, lobbyCoffee, parasol)
+          }
+        }
         if (args[1] === beachGrill) return kuhioBeachShop(work)
         const [u, v] = local(...f.at(0, 0))
         if (u > 24 && u < 118 && Math.abs(v + 16.93) < 0.05) return

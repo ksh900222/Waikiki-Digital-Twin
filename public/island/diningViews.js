@@ -1,3 +1,4 @@
+import { coffeeViews } from './islandCoffee.js'
 import { beachGrill, grillViews } from './kuhioGrill.js'
 import { cookieViews } from './cookies.js'
 // Positions in metres on the customer side of the counters. Keep the
@@ -8,6 +9,7 @@ export const diningViews = {
   SWIM: deckViews,
   SHOR: { shor: deckViews.shor, lanai: deckViews.lanai, ...deckViews },
   ...cookieViews,
+  ...coffeeViews,
   'Kai Fresh': {
     entry: ['주문 창구', 0, -0.34, 0, -0.135],
     till: ['계산대와 메뉴', -1.39, -0.57, -0.312, -0.111],

@@ -1,3 +1,4 @@
+import { coffeePlans, coffeeFinishes } from './islandCoffee.js'
 import { beachGrill, grillInterior } from './kuhioGrill.js'
 import { hyattDeck } from './hyattDeck.js'
 import { kaiFresh } from './kaiFresh.js'
@@ -27,6 +28,7 @@ export const finishes = {
   [beachGrill]: [0xf2eadf, 0xdcd9d2, 0xcfc6bb, 0.18, -1],
   ...strandFinishes,
   ...kuhioFinishes,
+  ...coffeeFinishes,
   ...courtyardFinishes,
   ...junctionFinishes,
   ...treatFinishes,
@@ -383,6 +385,7 @@ const plans = {
   [beachGrill]: grillInterior,
   ...strandPlans,
   ...kuhioPlans,
+  ...coffeePlans,
   ...courtyardPlans,
   ...junctionPlans,
   ...treatPlans,
