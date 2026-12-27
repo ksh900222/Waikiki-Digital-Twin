@@ -12,6 +12,9 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 // Actual shop openings along the walkable route.
 const widths = {
   'Tori Richard': 6.54,
+  'Kai Aloha Supply': 5.46,
+  'Florence Marine X': 5.48,
+  'Hawaii Swim Collective': 4.46,
   'Hawaii’s Gold & Gems': 6.72,
   TUDOR: 8.985,
   '123 Body & Feet Relaxation': 3.87,
@@ -26,7 +29,7 @@ const widths = {
   Kahala: 7.920000000000001,
   ROXY: 8.193333333333333,
   'Sand People': 8.693333333333333,
-  'SoHa Living': 8.193333333333333,
+  'SoHa Living': 6.26,
   'Reyn Spooner': 8.526666666666666,
   Noanoa: 8.24,
   'Sunshine Swimwear': 9.049999999999999,
@@ -38,7 +41,7 @@ const widths = {
   'HI PARADISE': 3.72,
   'ABC STORES': 11.86,
   SEIKO: 4.86,
-  'Nā Hōkū': 9.66,
+  'Nā Hōkū': 6.46,
   'Rip Curl': 9.86,
   'Best Hawaiian Ukulele': 7.96,
   'Under the Koa Tree': 8.2,
@@ -46,7 +49,7 @@ const widths = {
   'Kuhio Gift Outlet': 8.9,
   'Kira x miffy': 8.44,
 }
-function interiorReach(obstacles, w, d, views = {}) {
+function interiorReach(obstacles, w, d, views = {}, entry = 0) {
   const pending = new Set(Object.values(views))
   const free = (x, z) =>
     !obstacles.some(([a, b, dx, dz]) => Math.abs(a - x) < dx + 0.2 && Math.abs(b - z) < dz + 0.2)
@@ -56,7 +59,7 @@ function interiorReach(obstacles, w, d, views = {}) {
   for (let i = 0; i < todo.length; i++) {
     const [u, v] = todo[i],
       key = u + ',' + v,
-      x = u * 0.12,
+      x = entry + u * 0.12,
       z = -0.37 - v * 0.12
     if (visited.has(key) || Math.abs(x) > w / 2 - 0.23 || v < 0 || -z > d - 0.29) continue
     visited.add(key)
@@ -122,6 +125,7 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
           width,
           depth,
           wellnessViews[name] ?? chronoViews[name] ?? gemsViews[name] ?? boutiqueViews[name],
+          spec.entry,
         ) >
           depth * 0.62,
         name,

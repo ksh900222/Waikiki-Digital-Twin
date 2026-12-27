@@ -3,6 +3,11 @@ import { cookieFronts, cookieTrim } from './cookies.js'
 // The aperture is centred on the room, the customer entrance may be offset.
 export const fronts = {
   ...cookieFronts,
+  'Nā Hōkū': [6.46, 0, 1.069, 'NĀ HŌKŪ', '#123550', '#ffebbf'],
+  'Kai Aloha Supply': [5.46, 0, 1.654, 'Kai Aloha Supply', '#22365e', '#fff6de'],
+  'Florence Marine X': [5.48, 0, 1.393, 'F L O R E N C E', '#dcd9d4', '#18191c'],
+  'SoHa Living': [6.26, 0, 1.142, 'SoHa LIVING', '#faf5ed', '#a1312c'],
+  'Hawaii Swim Collective': [4.46, 0, 0.915, 'HAWAI‘I SWIM COLLECTIVE', '#d4e6ec', '#244452'],
   'Tori Richard': [6.54, 0, 1.052, 'T O R I   R I C H A R D', '#183245', '#96dcff'],
   'Holoholo Café & Market': [7.92, 0, 1.367, 'HOLOHOLO', '#303231', '#f6dd42'],
   Mikawon: [2.17, 0, 0.86, 'Korean Restaurant', '#fff2d5', '#a23828'],
@@ -36,16 +41,7 @@ export function shopFront(f, name, w, y, h, top) {
       len = Math.abs(end - edge)
     if (len > 0.041) glass.push([(edge + end) / 2, 0, 0.085, len, h])
     const pier = (w - span) / 2
-    f.solid(
-      'plaster',
-      (s * (w - pier)) / 2,
-      y,
-      0.325,
-      pier,
-      h,
-      0.449,
-      korean ? 0xf3e6cd : juice ? 0x797f77 : 0xd8b896,
-    )
+    f.solid('plaster', (s * (w - pier)) / 2, y, 0.325, pier, h, 0.449, korean ? 0xf3e6cd : juice ? 0x797f77 : 0xd8b896)
     for (const x of [edge, end]) f.box(x, y, 0.433, 0.082, h, 0.102, frame)
   }
   glass.push([door, height / 2, 0.085, 2 * half, h - height])
@@ -53,6 +49,39 @@ export function shopFront(f, name, w, y, h, top) {
   f.box(0, b + height, 0.447, span, 0.075, 0.094, frame)
   f.box(0, top - 0.389, 0.423, w, 0.811, 0.467, korean ? white : frame)
   if (Object.hasOwn(cookieFronts, name)) return cookieTrim(f, name, span, half, b, top)
+  if (name === 'Florence Marine X' || name === 'Kai Aloha Supply' || name === 'SoHa Living' || name === 'Nā Hōkū') {
+    const flag = name === 'Florence Marine X'
+    const color = parseInt(bg.slice(1), 16)
+    f.box(0, top - 0.409, 0.619, w, 0.836, 0.152, color)
+    f.sign(
+      0,
+      top - 0.402,
+      0.708,
+      flag ? 2.31 : 3.87,
+      0.597,
+      text,
+      bg,
+      fg,
+      flag ? 'bold SIZE Arial' : name === 'Kai Aloha Supply' ? 'italic SIZE Georgia' : 'SIZE Georgia',
+    )
+    for (const s of [-1, 1]) {
+      f.box(s * half, b + 1.228, 0.499, 0.081, 2.453, 0.139, flag ? dark : color)
+      if (flag) {
+        f.box(s * 1.942, top - 0.421, 0.847, 0.031, 0.053, 0.49, dark)
+        for (let i = 0; i < 9; i++)
+          f.box(s * 1.942, top - 0.444 - i * 0.031, 0.99, 0.035, 0.034, 0.222 - i * 0.023, 0xd41523)
+      }
+      if (name === 'Nā Hōkū') {
+        f.solid('brass', s * 1.329, b + 2.156, 0.637, 0.079, 0.399, 0.067, 0xa28a5b)
+        f.solid('glow', s * 1.329, b + 2.389, 0.636, 0.153, 0.235, 0.146, 0xff8026)
+      }
+    }
+    return
+  }
+  if (name === 'Hawaii Swim Collective') {
+    f.sign(0, top - 0.391, 0.671, 3.17, 0.416, text, bg, fg, 'SIZE Arial')
+    return
+  }
   if (tori) {
     f.box(0, top - 0.426, 0.68, span, 0.828, 0.17, 0x183245)
     f.sign(0, top - 0.43, 0.772, 5.684, 0.756, text, bg, fg, 'SIZE Arial')
@@ -151,8 +180,7 @@ function shelf(f, x, z, a, len, count, seed, paired = false) {
     const y = 0.134 + 0.339 * j,
       n = Math.floor(len / 0.197)
     g.box(0, y, 0, len, 0.032, paired ? 0.767 : 0.44, dark)
-    for (const side of [-1, 1])
-      g.put('metal', 0, y + 0.044, side * (paired ? 0.38 : 0.213), len, 0.01, 0.012, metal)
+    for (const side of [-1, 1]) g.put('metal', 0, y + 0.044, side * (paired ? 0.38 : 0.213), len, 0.01, 0.012, metal)
     for (const s of paired ? [-1, 1] : [1]) {
       for (let i = 0; i < n; i++) {
         const u = ((i + 0.5) / n - 0.5) * len,
@@ -342,16 +370,7 @@ function jamba(f) {
   const sideBar = frame(W - 0.325, -4.211, -R)
   sideBar.put('metal', 0, 1.286, 0, 2.118, 0.483, 0.471, metal)
   for (let j = 0; j < 12; j++)
-    sideBar.put(
-      'tube',
-      (j % 6) * 0.176 - 0.45,
-      1.608 + 0.158 * Math.floor(j / 6),
-      0,
-      0.154,
-      0.156,
-      0.157,
-      white,
-    )
+    sideBar.put('tube', (j % 6) * 0.176 - 0.45, 1.608 + 0.158 * Math.floor(j / 6), 0, 0.154, 0.156, 0.157, white)
   f.kitchen(0, B + 0.32, 4.938)
   const g = frame(-0.887, -2.761)
   g.foot(1.215, 0.671)

@@ -322,6 +322,15 @@ export function furnishStore({ name, returnView, h, spec: { width: w, depth: d }
         }
         showcase(wall(s, -4.82, 0.83), 4.14)
       }
+      if (W < 4) {
+        // The L101 jewellery bay has a narrower central aisle.
+        for (let j = -2; j <= 2; j++) {
+          const a = j * 0.524
+          showcase(frame(0.666 + 1.1 * Math.sin(a), -3.931 + 1.1 * Math.cos(a), a), 0.542)
+        }
+        showcase(frame(-0.82, B + 1.44), 3.44)
+        return
+      }
       for (let j = -3; j <= 3; j++) {
         const a = j * 0.429
         showcase(frame(1.86 + 1.33 * Math.sin(a), -3.63 + 1.33 * Math.cos(a), a), 0.602)

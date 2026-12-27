@@ -477,7 +477,7 @@ export function landmarks(work, map) {
     20.52,
     [
       ['ROXY', 4],
-      ['SoHa Living', 0],
+      [map.hotelU === undefined ? 'SoHa Living' : '', 0],
       ['Honolulu Coffee', 3],
     ],
     1,

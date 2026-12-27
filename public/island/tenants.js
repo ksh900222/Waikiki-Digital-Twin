@@ -3,6 +3,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Kai Aloha Supply': ['surf', 27.4, 0x283b58, 0x704a32, 'pair'],
+  'Florence Marine X': ['surf', 16.94, 0x232728, 0xac9883, 'right'],
+  'Hawaii Swim Collective': ['dress', 7.91, 0x568090, 0xd2a676, 'left'],
   [beach]: ['sweet', 8.6, 0x346348, 0xc59365, 'pair'],
   [marriott]: ['sweet', 7.26, 0x305c4d, 0x956844, 'right'],
   [outrigger]: ['sweet', 7.95, 0x346348, 0xb6885d, 'back'],
@@ -234,8 +237,8 @@ export function fit(title, tile, w, seed = 0) {
     id,
     dark,
     pale,
-    width: title === 'Mikawon' ? 9.59 : width,
-    entry: title === 'Mikawon' ? 1.051 : entry,
+    width: title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
+    entry: title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
     stairs: entries[title],
     split: title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),

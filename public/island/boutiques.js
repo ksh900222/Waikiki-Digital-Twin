@@ -1,5 +1,7 @@
+import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  ...resortViews,
   'Tori Richard': {
     entry: ['쇼윈도와 통로', 0, -0.42, 0, -0.13],
     shirts: ['셔츠 진열대', -0.602, -4.25, -0.19, -0.151],
@@ -8,6 +10,7 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  ...resortFinishes,
   'Tori Richard': [0xffefd9, 0xfff6e8, 0xe1c7a3, 0.37, 1],
   'Mānoa Chocolate': [0x1e573e, 0xefeee2, 0x504f4d, 0.53, 0],
   'Island Slippery': [0xc6ac88, 0xfbefe0, 0xd8c9b4, 0.53, 0],
@@ -28,6 +31,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (Object.hasOwn(resortPlans, name)) return resortPlans[name](f)
   const { frame, W, B, h, ink, white, slab, desk, lights, drum, plant, rail, wall, color, bounce, hat } = f
   const { put, box } = frame()
   const logo = (x, y, z, l) => put('logo', x, y, z, l, 0.42, 0.076, white)
@@ -162,7 +166,7 @@ export function boutique(name, f) {
     tracks(2.44)
     if (soha) {
       for (let i = 0; i < 3; i++) {
-        const x = i % 2 ? -1.44 : 1.14,
+        const x = i % 2 ? -1.23 : 1.14,
           z = -2.12 - i * 2.42
         const g = frame(x, z, 0.14)
         g.foot(2.06, 0.86)

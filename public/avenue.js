@@ -16,10 +16,10 @@ export const center = (u) =>
           : 3.88 + (u - 198) * 0.095
 
 // A covered passage continues from the curved canopy to the open courtyard.
-export function inPassage(x, z) {
+export function inPassage(x, z, hotelU = -14.5) {
   const [u, v] = local(x, z)
   // Recessed hotel vestibule. Stop before the reception desk.
-  if (Math.abs(u + 14.5) < 1.66 && v > 15 && v < 23.18) return true
+  if (Math.abs(u - hotelU) < 1.66 && v > 15 && v < 23.18) return true
   return u > -19.15 && u < -9.85 && v < -11 && v > -30
 }
 

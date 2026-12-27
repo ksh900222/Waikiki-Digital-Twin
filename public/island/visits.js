@@ -11,6 +11,10 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  'Hawaii Swim Collective': '아웃리거 1층 · 위치 추정',
+  'SoHa Living': '아웃리거 안내도 기준',
+  'Kai Aloha Supply': '아웃리거 103호',
+  'Florence Marine X': '아웃리거 104호',
   [beach]: '비치워크',
   [marriott]: '메리어트',
   [outrigger]: '아웃리거',

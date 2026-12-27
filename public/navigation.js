@@ -65,7 +65,10 @@ export function controller(map, update) {
     s.pitch = Math.atan2(y - s.y, Math.hypot(x - s.x, z - s.z))
   }
   function go(key) {
-    const [id, , x, z, y, a, b, h] = places.find((p) => p[0] === key) || places[0]
+    const destination = key === 'outrigger' && map.hotelU !== undefined
+      ? [key, '', ...onStreet(map.hotelU, 10.52, map.hotelU, 17.6, 5.26)]
+      : places.find((p) => p[0] === key) || places[0]
+    const [id, , x, z, y, a, b, h] = destination
     Object.assign(s, { x, z, y, air: y > 0, tour: false, place: id })
     surface()
     aim(a, b, h)

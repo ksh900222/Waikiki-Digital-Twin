@@ -66,7 +66,8 @@ export function makeMap(data) {
     if (z < x - 490 && contains(data.canal, x, z)) return true
     for (const [u, v, r] of obstacles.get(cell(Math.floor(x / 4), Math.floor(z / 4))) || [])
       if ((x - u) ** 2 + (z - v) ** 2 < r) return true
-    return roof(x, z) > 0 && !inPassage(x, z)
+    return roof(x, z) > 0 && !inPassage(x, z, map.hotelU)
   }
-  return { ...data, clearOfRoad: clearance(data.roads), beach, distance, floor, obstruct, blocked, roof }
+  const map = { ...data, clearOfRoad: clearance(data.roads), beach, distance, floor, obstruct, blocked, roof }
+  return map
 }

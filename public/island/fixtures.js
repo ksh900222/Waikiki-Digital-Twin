@@ -390,7 +390,17 @@ export function components(room, assets, dining) {
         float grout=smoothstep(.0,.024,min(min(planks.x,1.-planks.x),min(planks.y,1.-planks.y)*8.));
         vec3 grain=texture2D(albedo,vec2(p.z*.18+offset,p.x*.38)).rgb;
         vec3 marble=texture2D(stone,st*.25).rgb;
-        if(tile>1.5) {
+        if(tile>2.5) {
+          // Chevron oak boards in L103. Reverse the grain at each mitre.
+          float x=p.x-door.x;
+          float slope=mod(floor(x/1.4),2.)*2.-1.;
+          vec2 plank=vec2(x,p.z+x*slope)*vec2(1./1.4,4.);
+          vec2 edge=abs(fract(plank+.5)-.5);
+          float seam=smoothstep(.0,.025,min(edge.x*5.6,edge.y));
+          float shade=fract(sin(dot(floor(plank),vec2(17.3,81.2)))*1531.);
+          vec3 oak=texture2D(albedo,vec2(plank.x*.32,plank.y*.07+shade)).rgb;
+          a*=(.62+.9*oak)*(.62+.72*shade)*(.62+.38*seam);
+        } else if(tile>1.5) {
           float radius=length(vec2(max(abs(p.x)-2.06,0.),p.z+5.7));
           a*=mix(vec3(.95,.66,.46), vec3(.84+.10*offset)*(.62+.38*grout),smoothstep(2.21,2.23,radius));
         } else a*=mix((vec3(.48)+grain*1.32)*(.88+.24*offset)*(.68+.32*grout), (.58+marble)*(.76+.24*min(line.x,line.y)),tile);

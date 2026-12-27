@@ -1,3 +1,4 @@
+import { shops, podiumU, entranceU, archX, previousRow } from './island/outriggerPlan.js'
 import { shopFront } from './island/central.js'
 import { outrigger as cookieStore } from './island/cookies.js'
 import * as T from './three.module.min.js'
@@ -48,7 +49,7 @@ function tower(strip) {
   }
 }
 
-function arch(f) {
+function arch(f, restored) {
   const shape = new T.Shape()
   shape.moveTo(-2.48, 4.78)
   shape.lineTo(-2.48, 10.08)
@@ -102,6 +103,13 @@ function arch(f) {
   f.solid('koa', 0, 6.88, -3.64, 5, 0.37, 8.27, timber)
   for (let j = -10; j <= 10; j++) f.solid('koa', j * 0.23, 6.66, -3.91, 0.11, 0.15, 7.74, bronze)
   f.solid('koa', 0, 4.57, -7.6, 5.56, 5.09, 0.36, bronze)
+  if (restored) {
+    // Ground level confirmed; exact interior unit not marked on the plan.
+    const lobby = f.sub(0,-7.35)
+    shopFront(lobby, 'Hawaii Swim Collective', 4.72, 3.78, 3.11, 5.89)
+    f.shade(0, -2, 9, 0.86)
+    return
+  }
   f.display(0, 4.22, -7.37, 4.74, 3.94, 3)
   f.solid('koa', 0, 2.76, -6.43, 3.04, 1.1, 0.79, timber)
   f.solid('shell', 0, 3.33, -6.43, 3.22, 0.086, 0.9, white)
@@ -112,20 +120,23 @@ function arch(f) {
 
 export function outrigger({ strip }, map) {
   tower(strip)
-  const f = strip(-14.5, 17.56, true)
-  arch(f)
-  for (const [x, w, title, tile] of [
+  const f = strip(podiumU, 17.56, true)
+  const restored = f.projected && !previousRow(new URLSearchParams(globalThis.location?.search))
+  if (restored) map.hotelU = entranceU
+  arch(restored ? f.sub(archX, 0) : f, restored)
+  const row = restored ? shops : [
     [-17.3, 10, 'Tori Richard', 2],
     [-7.39, 9.82, 'Nā Hōkū', 1],
     [6.53, 8.1, 'Honolulu Cookie Company', 5],
     [14.56, 7.96, 'QUIKSILVER', 4],
     [23.05, 9.02, 'Beach Café', 3],
-  ]) {
+  ]
+  for (const [x, w, title, tile] of row) {
     const b = f.sub(x, 0)
     const edge = tile === 1 ? 0x103651 : 0x543727
     b.box(0, 4, -2.06, w, 3.82, 0.14, edge)
     const cookie = b.projected && title === 'Honolulu Cookie Company'
-    const tailored = cookie || (b.projected && title === 'Tori Richard')
+    const tailored = restored || cookie || (b.projected && title === 'Tori Richard')
     if (tailored) {
       b.box(0, 3.78, 0.066, w, 3.11, 0.125, edge)
       shopFront(b, cookie ? cookieStore : title, w - 0.16, 3.78, 3.11, 5.89)
@@ -184,13 +195,13 @@ export function outrigger({ strip }, map) {
   f.solid('plaster', 2.62, 10.28, -0.23, 50.24, 0.91, 5.96, white)
   for (const y of [9.89, 10.63]) f.box(2.62, y, 2.78, 50.3, 0.085, 0.1, stone)
   for (let j = -10; j <= 13; j++) f.solid('glow', 2 * j, 9.806, 1.85, 0.24, 0.05, 0.23, 0xfff1ca)
-  for (const x of [-21.7, -12.4, 10.66, 19.55, 27]) {
+  for (const x of restored ? [-22.05, -15.32, -8.72, -2.86, 3.21, 9.86, 14.92, 27.2] : [-21.7, -12.4, 10.66, 19.55, 27]) {
     f.pole(x, 6.03, 1.62, 0.5, 7.78, white)
     for (const y of [2.43, 5.98, 9.66]) f.box(x, y, 1.62, 0.68, 0.36, 0.68, stone)
     f.block(x, 1.62, 0.48)
     f.shade(x, 1.62, 1.24, 0.76)
   }
-  for (const x of [-17.6, -7.3, 7, 14, 24]) {
+  for (const x of restored ? [-15.32, -8.72, 3.21, 9.91, 25.86] : [-17.6, -7.3, 7, 14, 24]) {
     map.streetTrees.push([...f.at(x, 4.56), true, 12.4 + 2 * sin(x)])
     f.block(x, 4.56, 0.37)
     f.solid('shell', x, 2.23, 4.56, 1.32, 0.043, 1.28, 0x514734)
