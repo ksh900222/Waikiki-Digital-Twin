@@ -8,6 +8,12 @@ const ink = 0x202329,
   light = 0x2855ab,
   steel = 0x979997,
   white = 0xfff5df
+const specials = [
+  'PINEAPPLE SHRIMP & STEAK',
+  'LOCO MOCO WITH BACON',
+  'LOBSTER & LAMB SHANK',
+  'CHICKEN & WAFFLES',
+]
 const windows = [-2.51, -0.58, 1.35, 3.28]
 export const oceanViews = {
   entry: ['주문 창구 안쪽', -2.7, -1.41, 2.94, -0.142],
@@ -135,12 +141,42 @@ export function oceanFront(work, shade) {
       f.sign(-2.046 + i * 2.587, 2.734 + j * 0.215, 0.155, 2.579, 0.213, dishes, '#fffbeb')
   f.box(-2.335, 2.974, 0.17, 1.327, 0.713, 0.025, white)
   f.sign(-2.335, 3.235, 0.187, 1.293, 0.144, 'SEAFOOD & STEAK', '#fff6eb', '#172e60', 'bold SIZE Arial')
-  for (let j = 0; j < 7; j++)
-    for (const s of [-1, 1])
-      f.box(-2.335 + s * 0.314, 3.101 - j * 0.065, 0.189, 0.493 + (j % 3) * 0.041, 0.013, 0.009, ink)
+  for (const [i, line] of specials.entries())
+    f.sign(-2.335, 3.118 - i * 0.132, 0.19, 1.25, 0.124, line, '#fff6eb', '#233958', 'bold SIZE Arial')
   const end = f.sub(-4.883, -1.68, -Math.PI / 2)
-  end.sign(0, 4.149, 0.014, 2.983, 0.431, 'Blue Ocean', '#fff9e7', '#152f66', 'italic bold SIZE Georgia')
-  for (let j = 0; j < 3; j++) end.sign(0, 2.873 + j * 0.294, 0.017, 2.984, 0.286, dishes, '#fffbeb')
+  // The curb end has a tall directory above the illustrated plates.
+  end.box(0, 3.697, 0.02, 3.098, 2.49, 0.052, ink)
+  end.box(0, 4.024, 0.052, 3.013, 1.749, 0.018, white)
+  end.sign(0, 4.742, 0.069, 2.985, 0.29, 'Blue Ocean', '#fff9e7', '#152f66', 'italic bold SIZE Georgia')
+  end.sign(0, 4.479, 0.069, 2.935, 0.206, 'ORDER INSIDE     →', '#fff9e7', '#1c2c55', 'bold SIZE Arial')
+  end.sign(
+    0,
+    4.225,
+    0.069,
+    2.374,
+    0.187,
+    'BREAKFAST   •   LAST WINDOW',
+    '#fff9e7',
+    '#243f6c',
+    'bold SIZE Arial',
+  )
+  for (const [i, line] of specials.entries())
+    end.sign(0, 4.002 - i * 0.23, 0.071, 2.96, 0.224, line, '#fff9e7', '#173665', 'bold SIZE Arial')
+  for (let j = 0; j < 3; j++) end.sign(0, 2.644 + j * 0.205, 0.067, 2.984, 0.201, dishes, '#fffbeb')
+  for (const s of [-1, 1]) {
+    end.box(s * 1.432, 4.992, 0.154, 0.078, 0.043, 0.356, steel)
+    end.solid('glow', s * 1.432, 4.958, 0.317, 0.193, 0.042, 0.111, white)
+    end.lamp(s * 1.432, 4.888, 0.327, 1.76)
+    f.box(-4.558, 3.725 + s * 0.533, 0.236, 0.043, 0.11, 0.044, steel)
+  }
+  for (let j = 0; j < 4; j++) {
+    const u = windows[j]
+    f.solid('glow', u, 3.281, 0.342, 1.673, 0.029, 0.021, 0xfff3dc)
+    f.box(u, 3.299, 0.344, 1.716, 0.025, 0.039, steel)
+  }
+  f.sign(-4.085, 3.35, 0.23, 0.565, 0.152, 'SEAFOOD & STEAK', '#163f91', '#ffffff', 'bold SIZE Arial')
+  f.box(-3.703, 3.081, 0.232, 0.157, 0.261, 0.011, white)
+  for (let i = 0; i < 5; i++) f.box(-3.703, 3.166 - i * 0.029, 0.241, 0.114, 0.009, 0.007, ink)
   f.box(0, 5.051, 0.903, 9.91, 0.082, 2.016, 0x403e3c, 0.092)
   for (let j = -2; j <= 2; j++) {
     const x = j * 1.97
@@ -178,6 +214,12 @@ export function oceanRoom({ frame, box, put, bounce }) {
   box(0, 2.487, -0.044, 9.56, 0.654, 0.043, blue)
   for (const x of [-4.067, -1.551, 0.382, 2.319, 4.483])
     box(x, 1.641, -0.038, x < -4 ? 1.434 : x > 4 ? 0.613 : 0.335, 1.111, 0.069, blue)
+  // Paper towels and utensil cups visible from the queue.
+  put('tube', -3.124, 1.257, -0.337, 0.137, 0.236, 0.137, steel)
+  for (let i = -5; i <= 5; i++)
+    box(-3.124 + i * 0.012, 1.409, -0.337 + 0.029 * Math.cos(i), 0.011, 0.199, 0.012, 0xd9bd8a, -i * 0.055)
+  put('tube', 0.934, 1.279, -0.284, 0.143, 0.283, 0.143, white)
+  put('tube', 0.934, 1.428, -0.284, 0.04, 0.012, 0.04, ink)
   const register = frame(-2.416, -0.37, Math.PI)
   register.box(0, 1.267, 0, 0.065, 0.252, 0.091, ink)
   register.box(0, 1.41, 0, 0.38, 0.264, 0.056, ink, 0, -0.18)
