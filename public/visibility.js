@@ -14,6 +14,7 @@ export function visibility(scene, close, compact = false) {
   function add(g, material, items, detailed = false) {
     const object = new T.InstancedMesh(g, material, items.length)
     object.name = g.name || g.type
+    if (g.customDepthMaterial) object.customDepthMaterial = g.customDepthMaterial
     object.frustumCulled = false
     object.castShadow = object.receiveShadow = !g.userData.noShadow
     object.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -24,7 +25,7 @@ export function visibility(scene, close, compact = false) {
     // Small, dense meshes can share a 48 m tile with a visible object
     // while lying entirely behind the eye. Keep the original range and
     // broad phase, then test only those expensive instances individually.
-    const refine = detailed && (bed || ['Basalt', 'Lounger cushion', 'Headrest', 'Pool parasol'].includes(g.name))
+    const refine = detailed && (bed || g.userData.fronds || ['Basalt', 'Lounger cushion', 'Headrest', 'Pool parasol'].includes(g.name))
     const bounds = refine ? [] : null
     if (refine && !g.boundingSphere) g.computeBoundingSphere()
     const tile = bed || g.userData.palmLOD ? 10 : compact ? 14 : 48

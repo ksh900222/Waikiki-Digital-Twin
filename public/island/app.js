@@ -33,7 +33,7 @@ import * as coast from '../beach.js'
 import * as ui from '../ui.js'
 import { visitors as populate } from '../visitors.js'
 import { contactPass as contact } from '../contact.js'
-import { coconut } from '../coconut.js'
+import { palm } from './palm.js'
 import { texture } from '../geometry.js'
 import { gore, pillow, pad, ceramic, board, basalt, carving } from './models.js'
 import { indirect, stream } from './tiles.js'
@@ -151,13 +151,14 @@ export function buildings(scene, map, kit, assets, profile) {
   })
 }
 export function vegetation(map, kit, assets, profile) {
-  const near = coconut()
-  let far, bark, crown, sprays
+  const crown = palm(profile.name === 'phone')
+  let bark, sprays
   map.treeZ = walkTree
   coast.vegetation(
     map,
     {
       ...kit,
+      palmCrown: crown,
       beam(start, end, r, c, g) {
         if (g?.material?.map === assets.bark && start[1] < 2.4) {
           bark = g
@@ -167,7 +168,6 @@ export function vegetation(map, kit, assets, profile) {
       },
       put(g, ...p) {
         if (g.name === 'Leaf sprays') sprays = g
-        if (g.name === 'Coconut leaflets') return
         if (g.name === 'Leaf sprays' || g === 'orb') {
           const [u, v] = local(p[0], p[2])
           // Keep the hanging sprays above the retail arcade.
@@ -178,18 +178,6 @@ export function vegetation(map, kit, assets, profile) {
             p[3] *= 0.72
             p[5] *= 0.72
           }
-        }
-        if (g.name === 'Coconut palms' && !g.userData.palmLOD) crown = g
-        if (g.name === 'Coconut palms' && profile.name === 'desktop') {
-          if (!far) {
-            far = g.clone()
-            far.material = g.material
-            far.distance = g.distance
-            far.userData = { palmLOD: 'far' }
-          }
-          kit.put(near, ...p)
-          kit.put(far, ...p)
-          return
         }
         if (g === 'orb' && p[3] > 2 && p[3] < 9) {
           p[3] *= 0.73
@@ -231,15 +219,14 @@ export function vegetation(map, kit, assets, profile) {
   }
   // The curved palms share the existing foliage batches.
   // Keep the procedural vegetation sequence untouched.
-  if (bark && crown) {
+  if (bark) {
     for (const [x, z] of [[243.48, -36.65], [-86.78, -251.15]]) {
       const mid = [x - 0.37, 6.14, z + 0.06]
       const tip = [x - 0.51, 11.62, z - 0.52]
       kit.beam([x, 2.09, z], mid, 1.04, 0xd8c7a8, bark)
       kit.beam([mid[0], mid[1] - 0.13, mid[2]], tip, 0.92, 0xeed4ac, bark)
       const args = [...tip, 0.92, 0.92, 0.92, 0xffffff, 1.15, 0.06]
-      if (far) kit.put(near, ...args)
-      kit.put(far || crown, ...args)
+      kit.put(crown, ...args)
       map.obstruct(x, z, 0.32)
       map.lighting.shade(x, z, 1.53, 0.61)
     }

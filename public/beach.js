@@ -87,7 +87,7 @@ export function vegetation(map, kit, assets, profile) {
   const { put, beam } = kit
   const crown = palmCrown(profile),
     bough = foliage(profile)
-  const near = profile.name === 'desktop' ? coconut() : null
+  const near = !kit.palmCrown && profile.name === 'desktop' ? coconut() : null
   const distant = crown.clone()
   distant.material = crown.material
   // BufferGeometry.clone shares userData. Only paired crowns should disappear up close.
@@ -133,6 +133,9 @@ export function vegetation(map, kit, assets, profile) {
       const size = 0.78 + rand() * 0.45
       const detail = near && u > -69 && u < 50 && Math.abs(v) < 24
       const args = [x + dx, g + h, z + dz, size, size, size, 0xffffff, rand() * 6, 0.15 * rand()]
+      // Island crowns include a complete spine at every distance. The
+      // comparison scene retains its separate near, far and hub meshes.
+      if (kit.palmCrown) return put(kit.palmCrown, ...args)
       if (detail) put(near, ...args)
       put(detail ? distant : crown, ...args)
       put('orb', x + dx, g + h - 0.2, z + dz, 0.79, 1.07, 0.79, 0x574525)
