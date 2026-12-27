@@ -131,6 +131,13 @@ export function courtyardFinish(m) {
         float glow=max(0.,1.-min(min(roomDist.x,roomDist.y),roomDist.z)*.238);
         outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.91,1.19,.645)*glow*glow;
       }
+      // Warm pools under the joists and thatch on the Outrigger lanai.
+      if(courtPower>.001 && courtP.y<6.14 && courtP.z>94.8 && courtP.z<115. && courtP.x> -32. && courtP.x< -4.){
+        vec2 d=mod(courtP.xz-vec2(-29.65,96.39)+vec2(2.45,1.195),vec2(4.9,2.39))-vec2(2.45,1.195);
+        float pool=1.-smoothstep(.05,2.92,length(d));
+        float edge=1.-smoothstep(111.8,115.,courtP.z);
+        outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.14,.634,.29)*(.31+pool*.54)*edge;
+      }
       // Lanterns on the six posts of the Moana Beach Bar.
       if(courtPower>.001 && courtP.y<5.48 && abs(courtP.z-82.714)<5. && abs(courtP.x-82.53)<5.){
         vec2 d=courtP.xz-vec2(82.53,82.714);

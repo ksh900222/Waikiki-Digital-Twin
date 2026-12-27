@@ -118,7 +118,9 @@ export function buildings(scene, map, kit, assets, profile) {
           angle = -Math.atan2(v - c, u - a)
         const columns = Math.max(1, Math.round(w / (classic ? 3.25 : 4.1)))
         const bottom = Math.min(6.1, top)
-        walls[2].quad([a, 1.91, c], [u, 1.91, v], [u, bottom, v], [a, bottom, c], col, columns / 8, 0.125)
+        const open = map.openGround && id === 49427773 && ring === p && h > 40 && i === 0
+        if (!open)
+          walls[2].quad([a, 1.91, c], [u, 1.91, v], [u, bottom, v], [a, bottom, c], col, columns / 8, 0.125)
         if (top > bottom)
           walls[+classic].quad(
             [a, bottom, c],
@@ -129,7 +131,7 @@ export function buildings(scene, map, kit, assets, profile) {
             columns / 8,
             Math.max(1, n - 1) / 8,
           )
-        if (h > 35 && w > 6 && Math.hypot(midX, midZ) < 750) {
+        if (!open && h > 35 && w > 6 && Math.hypot(midX, midZ) < 750) {
           // Vertical piers and recessed window bays break up the skyline.
           const spacing = hyatt ? 1 : 2 + (id % 3)
           for (let k = 0; k < columns; k += spacing) {
@@ -167,7 +169,7 @@ export function buildings(scene, map, kit, assets, profile) {
               )
             }
           }
-          if (w > 6 && hypot(midX, midZ) < 360) {
+          if (!open && w > 6 && hypot(midX, midZ) < 360) {
             for (let j = 0; j < columns; j++) {
               const f = j / columns
               put('box', a + (u - a) * f, 3.99, c + (v - c) * f, 0.48, 4.04, 0.78, trim, angle)

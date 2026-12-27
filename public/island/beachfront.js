@@ -1,3 +1,4 @@
+import { dukes } from './dukes.js'
 import { moanaBar } from './moanaBar.js'
 import { concessionFront, bistroWalk } from './beachsideBistro.js'
 import { parasol, board, pad, pillow, basalt } from './models.js'
@@ -280,7 +281,7 @@ function hotelFronts(f) {
     [41, 92],
     [54.8, 76.5],
   ]
-  for (const i of [1, 2, 3, 5]) {
+  for (const i of [1, 3, 5]) {
     const a = fronts[i - 1],
       b = fronts[i],
       w = length(a, b),
@@ -296,8 +297,7 @@ function hotelFronts(f) {
       g.block(-w / count / 2, 3.238, 0.34)
       g.shade(0, 2.41, 3.714, 0.516)
       for (const k of [-1, 0, 1]) g.box(((k * w) / count) * 0.318, 3.959, 0.522, 0.089, 3.443, 0.092, teak)
-      if (i === 2 || i === 5) counter(g.sub(0, 1.588), w / count - 0.13)
-      if (i === 2 && j === 2) g.sign(0, 5.671, 3.678, 4.991, 0.756, 'Duke’s Waikiki', '#5a3421')
+      if (i === 5) counter(g.sub(0, 1.588), w / count - 0.13)
       g.plant(-w / count / 2, 2.175, 3.79, 1.384, j, true)
     }
   }
@@ -307,15 +307,6 @@ function hotelFronts(f) {
     hedge.solid('shell', x, 2.364, 0, 0.858, 0.551, 1.026, 0xe2c59d)
     hedge.plant(x, 2.582, 0, 0.939 + 0.214 * sin(i), i * 3, true)
     hedge.block(x, 0, 0.508)
-  }
-  for (let i = 0; i < 10; i++) {
-    const g = f.sub(-35.22 + 4.285 * i, 113.369 + sin(4 * i) * 0.713)
-    canopy(g, 2.12, i % 3 ? 0x455d49 : 0xa1593e)
-    g.pole(0, 2.819, 0, 1.24, 0.108, teak)
-    for (const s of [-1, 1]) {
-      g.pole(0.916 * s, 2.518, 0, 0.46, 0.116, oak)
-      g.pole(0.916 * s, 2.289, 0, 0.172, 0.448, teak)
-    }
   }
 }
 export function beachfront(work, map) {
@@ -336,8 +327,8 @@ export function beachfront(work, map) {
     [180.36, 55.26, 2.75],
     [187.3, 35.77, 1.44],
     [72.68, 86.46, 0.47],
-    [-15.64, 111.165, -2.46],
-    [-16.38, 110.79, 1.61],
+    [-18.21, 114.37, -2.46],
+    [-19.01, 114.73, 1.61],
   ]) {
     const p = f.at(x, z)
     if (!map.blocked(...p)) map.streetPeople.push([...p, heading])
@@ -345,6 +336,7 @@ export function beachfront(work, map) {
   for (const [x, z, h] of palms) map.streetTrees.push([...f.at(x, z), true, h])
   beachBar(f)
   hotelFronts(f)
+  dukes(f, map)
   fence(
     f,
     [

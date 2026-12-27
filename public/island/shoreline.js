@@ -1,3 +1,4 @@
+import { diningFloor, diningRoom, patio, upper, veranda } from './dukesPlan.js'
 import * as T from '../three.module.min.js'
 import { avenue, local } from '../avenue.js'
 import { Batch } from '../geometry.js'
@@ -98,6 +99,29 @@ export function shoreline(scene, map, assets) {
     stone = new Batch(),
     grass = new Batch(),
     water = new Batch()
+  pavers.flat(
+    world([
+      [-31.58, 95.05],
+      [-4.32, 95.05],
+      [-4.32, veranda],
+      [-31.58, veranda],
+    ]),
+    upper + 0.005,
+    0xc2a378,
+    [],
+    3.3,
+  )
+  const deck = world(patio)
+  pavers.flat(deck, 2.2, 0xe3d2b5, [], 2.25)
+  skirt(stone, patio, 0.1, 2.2, 0xa69881)
+  map.openGround = diningRoom
+  const floor = map.floor
+  map.floor = (x, z) => {
+    const [u, v] = local(x, z)
+    if (u < -32 || u > 13 || v < 94 || v > 130) return floor(x, z)
+    const y = diningFloor(u, v)
+    return y ? y - 0.17 : contains(deck, x, z) ? 2 : floor(x, z)
+  }
   const shorelinePool = world(moanaPool)
   const curb = enlarge(moanaPool, 0.415)
   pavers.flat(world(terrace), 2.205, 0xe5dfcb, [world(curb)], 3.2)
@@ -176,6 +200,7 @@ export function shoreline(scene, map, assets) {
   const sand = map.distance
   map.beachFurniture = (x, z) => {
     const [u, v] = local(x, z)
+    if (u > -32 && u < 13 && v > 106 && contains(deck, x, z)) return false
     return !(u > 34 && u < 311 && v > 27 && (sand(x, z) < -14 || (u > 109 && u < 278)))
   }
 }

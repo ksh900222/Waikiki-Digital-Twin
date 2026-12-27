@@ -140,6 +140,8 @@ test('District stops have clear ground and usable original tour destinations', a
   const { comparison, destinations } = await import('../public/island/stops.js')
   const { places } = await import('../public/navigation.js')
   const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  // shoreline() opens the ground-floor dining room on the island route.
+  map.openGround = (await import('../public/island/dukesPlan.js')).diningRoom
   assert.equal(new Set(places.map(([id]) => id)).size, places.length)
   for (const [id, , x, z, y, u, v] of destinations) {
     assert.equal(y, 0)

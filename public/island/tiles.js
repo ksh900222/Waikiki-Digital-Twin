@@ -1,3 +1,4 @@
+import { diningRoom } from './dukesPlan.js'
 import { occluders, hidden } from './culling.js'
 import * as T from '../three.module.min.js'
 import { buildTile } from './details.js'
@@ -17,7 +18,9 @@ function field(bytes, side) {
   t.needsUpdate = true
   return t
 }
-const [light, { keys, barriers }] = await read('base', 512)
+const [light, { keys, barriers: shells }] = await read('base', 512)
+// The baked tower outline predates the walk-through beach entrance.
+const barriers = shells.filter(([x, z, u, v]) => !diningRoom((x + u) / 2, (z + v) / 2))
 const available = new Set(keys)
 const page = field(new Uint8Array(640 * 640), 640)
 export const indirect = {
