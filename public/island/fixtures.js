@@ -1,3 +1,4 @@
+import { harumi, scrolls } from './royalDining.js'
 import { avenueViews, avenueAtlas } from './royal345.js'
 import { royalViews, royalSigns } from './royal353.js'
 import { honolua, courtAtlas } from './banyanCourt.js'
@@ -215,6 +216,7 @@ export function components(room, assets, dining) {
   }
   if (Object.hasOwn(coffeePlans, name)) coffeeMenu(ctx)
   if (Object.hasOwn(lunchSites, name)) plateMenu(ctx, name)
+  if (name === harumi) scrolls(ctx)
   if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)

@@ -1,3 +1,4 @@
+import { italy, harumi, sushiRoom, trattoria } from './royalDining.js'
 import { sam, skewer, royalCourt } from './royal353.js'
 import { islandBurger, islandDining } from './bigIsland.js'
 import { topped, cuckoo, lanePlan } from './royalLane.js'
@@ -43,6 +44,8 @@ const oak = 0xd0a468,
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
   [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
+  [italy]: [0xe0bc93, 0xf4e1c7, 0x917966, 0.32, -1],
+  [harumi]: [0xe9caa2, 0xf9e7cc, 0x866141, 0.41, -1],
   [islandBurger]: [0x5f5342, 0x292626, 0x938b80, 0.123, -1],
   [topped]: [0x7cc8aa, 0xfff5dd, 0x98582f, 0.29, -1],
   [cuckoo]: [0x7cc8aa, 0xfff5dd, 0x98582f, 0.29, -1],
@@ -423,6 +426,8 @@ function teppan(f, x, z) {
 
 const plans = {
   [chang]: changRoom,
+  [italy]: trattoria,
+  [harumi]: sushiRoom,
   [islandBurger]: islandDining,
   [topped]: lanePlan,
   [cuckoo]: lanePlan,

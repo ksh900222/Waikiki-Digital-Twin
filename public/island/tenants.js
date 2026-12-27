@@ -1,3 +1,4 @@
+import { italy, harumi } from './royalDining.js'
 import { noa, collective, noaDepth, galleryDepth } from './royal345.js'
 import { sam, skewer } from './royal353.js'
 import { honolua, courtRoute } from './banyanCourt.js'
@@ -40,6 +41,8 @@ const bays = {
   [gem]: ['watch', 15.46, 0xbc9b66, 0xc6c2b8, 'pair'],
   [rock]: ['surf', 15.526, 0xb5783b, 0x837468, 'pair'],
   [tommy]: ['surf', 16.46, 0x704731, 0xbb8e67, 'pair'],
+  [italy]: ['dining', 10.63, 0x843129, 0x655851, 'back'],
+  [harumi]: ['sushi', 9.51, 0x715232, 0x6a5040, 'back'],
   [islandBurger]: ['grill', 9.48, 0x483128, 0x978d80, 'back'],
   [ross]: ['dress',27.78,0x195d98,0xc7c3b9,'pair'],
   [golf]: ['gift',12.07,0x983735,0xc8b99f,'pair'],

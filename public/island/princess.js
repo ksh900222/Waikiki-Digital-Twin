@@ -1,3 +1,4 @@
+import { gableBay, italy, harumi, gable, izakaya } from './royalDining.js'
 import { noa, collective, avenueFront, avenueBay } from './royal345.js'
 import { sam, skewer, royalFront } from './royal353.js'
 import { honolua, courtPortal } from './banyanCourt.js'
@@ -384,7 +385,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
-        if (avenueBay(x, z)) return { box() {} }
+        if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
         // The two empty bays bordering Dior get procedural awnings upstream.
@@ -432,6 +433,11 @@ export function landmarks(work, map) {
         if (args[1] === cuckoo) return laneFront(f, parasol)
         if (args[1] === hys) return hysFront(f)
         if (args[1] === ululani) return iceFront(f)
+        if (args[1] === italy) {
+          work.shop(f, args[0], '', -1, args[3])
+          return gable(work)
+        }
+        if (args[1] === harumi) return izakaya(f)
         if (args[1] === noa) return avenueFront(work)
         if (args[1] === collective) return
         if (args[1] === sam) return work.shop(f, args[0], '', -1, args[3])
