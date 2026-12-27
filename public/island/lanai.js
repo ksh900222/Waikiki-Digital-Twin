@@ -1,3 +1,4 @@
+import { balconyShade } from './balconyShade.js'
 import { slidingDoors } from './lanaiGlass.js'
 import { avenue } from '../avenue.js'
 import { Batch } from '../geometry.js'
@@ -5,8 +6,8 @@ import { courtyardFinish } from './courtyard.js'
 import { tower, princess, rooms } from './balconies.js'
 import { pad } from './models.js'
 
-const chalk = 0xfffbef,
-  mint = 0x8abaaf,
+const chalk = 0xf8faf8,
+  mint = 0x97c6be,
   metal = 0x564f44
 const up = ([x, z], h) => [x, h, z]
 function face(b, a, c, y, h, col) {
@@ -28,7 +29,7 @@ function facade(scene, wing) {
     for (let j = wing.first; j <= wing.levels; j++) {
       const y = wing.floor(j)
       b.flat(slab, y, 0xe1d7c9)
-      b.flat(slab, y - 0.195, 0xf4ecd9)
+      b.flat(slab, y - 0.195, 0xf1f4f3)
       for (let k = 1; k < slab.length; k++) face(b, slab[k - 1], slab[k], y - 0.195, 0.195, chalk)
       if (j === wing.levels) continue
       const visit = rooms.some((r) => r.wing === wing && r.i === i && r.j === j)
@@ -43,11 +44,22 @@ function facade(scene, wing) {
         const x = -half + (wing.width * (k + 0.5)) / 22
         face(b, front(x - 0.017), front(x + 0.017), y + 0.114, 0.941, mint)
       }
-      // A dark return and chair backs between the sliding doors and the rail.
+      // Folded sling, seat and paired supports in the existing elevation batch.
       const dx = 0.53 * Math.cos(i * 17 + j * 49)
       for (const side of [-1, 1]) {
         const x = side * 0.92 + dx
-        face(b, pt(x - 0.256, 0.68), pt(x + 0.256, 0.68), y + 0.376, 0.396, (i + j) % 4 ? 0x70665b : 0xc2b5a2)
+        const atSeat = (w, d, h) => up(pt(x + w - side * (d - 0.78) * 0.26, d), y + h)
+        const canvas = (i + j) % 4 ? 0x83796c : 0xc2b5a2
+        for (const [back, low, front, high] of [[0.41, 0.86, 0.52, 0.402], [0.52, 0.402, 1.03, 0.435]]) {
+          b.quad(atSeat(-0.25, back, low), atSeat(0.25, back, low), atSeat(0.25, front, high), atSeat(-0.25, front, high), canvas)
+        }
+        for (const leg of [-0.229, 0.229]) {
+          for (const foot of [0.52, 0.99]) {
+            const h = foot < 0.6 ? 0.402 : 0.435
+            const ground = foot < 0.6 ? 0.45 : 1.08
+            b.quad(atSeat(leg-.018, ground, 0), atSeat(leg+.018, ground, 0), atSeat(leg+.018, foot, h), atSeat(leg-.018, foot, h), metal)
+          }
+        }
       }
     }
     for (const side of [-1, 1]) {
@@ -65,6 +77,7 @@ function facade(scene, wing) {
   }
   const mesh = b.add(scene)
   mesh.userData.poolMirror = true
+  balconyShade(mesh.material, wing)
   courtyardFinish(mesh.material)
 }
 export function hotel(scene) {

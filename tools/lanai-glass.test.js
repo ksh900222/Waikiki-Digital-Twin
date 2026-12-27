@@ -10,10 +10,11 @@ test('Kaiulani sliding doors face the balcony and preserve each bay across light
   const wings = [princess, tower]
   const build = () => slidingDoors(new Scene(), wings)
   const doors = build()
-  const { position, bay, normal } = doors.geometry.attributes
+  const { position, bay, normal, opening } = doors.geometry.attributes
   assert.ok(doors.userData.poolMirror)
   assert.equal(doors.material.uniforms.lights, env.lamps)
   assert.equal(doors.material.uniforms.day, env.light)
+  assert.equal(doors.material.uniforms.daylight, env.sunDir)
   assert.deepEqual(bay.array, build().geometry.attributes.bay.array)
   let n = 0
   const variations = new Set()
@@ -29,6 +30,9 @@ test('Kaiulani sliding doors face the balcony and preserve each bay across light
           assert.ok(Math.abs(depth - 0.046) < 0.0001)
           assert.ok(wing.offset(i, ...local(x + normal.getX(k), z + normal.getZ(k)))[1] > 1)
           assert.ok(position.getY(k) >= wing.floor(j) - 0.0001 && position.getY(k) < wing.floor(j + 1))
+          assert.ok(Math.abs(opening.getX(k) - Math.abs(along)) < 0.0001)
+          assert.ok(Math.abs(opening.getY(k) + 0.195 - (wing.floor(j + 1) - wing.floor(j))) < 0.0001)
+          assert.ok(Math.abs(opening.getZ(k) + wing.edge(wing.width / 2) - wing.edge(0)) < 0.0001)
           assert.equal(bay.getW(k), bay.getW(n))
         }
         n += 4
