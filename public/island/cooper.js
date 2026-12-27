@@ -1,3 +1,4 @@
+import { upstairsWalk } from './beachArc.js'
 import { upper408 } from './lew408.js'
 import { Batch } from '../geometry.js'
 // Cooper Commercial Property, 413 Seaside. The lower-level existing plan
@@ -8,7 +9,7 @@ export const aloh = 'ALOH Health Bar & Cafe',
   zigu = 'Zigu',
   nature = 'natuRe waikiki',
   tapas = 'Tapas Restaurant & Lanai Bar'
-export const upperTenant = (name) => name === nature || name === tapas || upper408(name)
+export const upperTenant = (name) => name === nature || name === tapas || upper408(name) || upstairsWalk(name)
 export const cooperViews = {
   [aloh]: {
     entry: ['알로하 카페 주문대', -0.28, -0.46, 0.03, 0.024],

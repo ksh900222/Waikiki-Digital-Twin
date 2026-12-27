@@ -1,3 +1,4 @@
+import { arcPrint, poke, art as tabora } from './beachArc.js'
 import { mahina, subway, letteringInside } from './kaiolu.js'
 import { arcadePrint, coffeeShop, lewersShop } from './arcadeShops.js'
 import { mac } from './kuhio2229.js'
@@ -364,6 +365,7 @@ export function components(room, assets, dining) {
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
   if (name === coffeeShop || name === lewersShop) arcadePrint(ctx, name)
+  arcPrint(ctx, name)
   letteringInside(ctx, name)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
@@ -411,6 +413,7 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    islandCanvas: box,
     landscape: box,
     damask: box,
     stallSign: box,
@@ -497,7 +500,7 @@ export function components(room, assets, dining) {
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
     tile: {
-      value: dining
+      value: name === poke || name === tabora ? -1 : dining
         ? dining[4]
         : name === mahina || name === subway ? -1 : name === 'KITH'
           ? 2
@@ -687,6 +690,10 @@ export function components(room, assets, dining) {
         float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
         a*=.966+.032*weave;
         gloss=.013;
+       #endif
+       #ifdef PART_islandCanvas
+        vec2 panel = vec2(tint.r+2.*tint.g, tint.b);
+        a=texture2D(labels,vec2(.004,.808)+vec2(.25,-.15625)*panel+vec2(.242*tex.x,-.148*(1.-tex.y))).rgb;
        #endif
        #ifdef PART_landscape
         float phase=5.*a.r+floor(p.z)*.9;

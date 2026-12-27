@@ -1,3 +1,4 @@
+import { poke, hoku, art, lovely, koa, kaiwa, arcFront } from './beachArc.js'
 import { mahina, alle, whalers, subway, replacedBay, streetFront } from './kaiolu.js'
 import { outlet, pantry, siam, bac, outletFront, pantryFront, lewersCorner } from './lew408.js'
 import { kioskFronts, cafeBlocked } from './arcadeShops.js'
@@ -462,9 +463,13 @@ export function landmarks(work, map) {
         if (args[1] === burger) return hallFront(f, parasol)
         if (Object.hasOwn(courtSites, args[1])) return courtFront(f, args[1])
         if (Object.hasOwn(westPlans, args[1])) return westFront(f, args[1])
+        if (args[1] === lovely) return promenade(f, tees, 8.34)
+        if (args[1] === koa) return arcFront(f, hoku)
+        if (args[1] === kaiwa) return arcFront(f.sub(4.17, 0), art)
+        if (args[1] === 'Royal Hawaiian' && Math.hypot(f.at(0, 0)[0] + 397.14, f.at(0, 0)[1] + 284.8) < 0.15) return
         if (args[1] === tees) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === 'ABC' && Math.hypot(f.at(0, 0)[0] + 377.8, f.at(0, 0)[1] + 301.98) < 0.15) {
-          promenade(f, tees)
+          arcFront(f, poke)
           return promenade(work.frame(-370, -308.32, 0.6833).sub(0, 0.58), abc)
         }
         if (args[1] === chang) return changFront(f.sub(-2.43, 0.484), parasol)

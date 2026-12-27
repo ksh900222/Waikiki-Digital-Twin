@@ -1,3 +1,4 @@
+import { art, hoku, poke } from './beachArc.js'
 import { mahina, alle, whalers, subway } from './kaiolu.js'
 import { outlet, pantry, siam, bac, corner72, outletEntry, pantryEntry } from './lew408.js'
 import { coffeeShop, villageShop, lewersShop } from './arcadeShops.js'
@@ -42,6 +43,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [poke]: ['juice', 10.46, 0x97bdb7, 0xd4cbbb, 'pair'],
+  [hoku]: ['jewel', 10.21, 0x172745, 0x8c8987, 'pair'],
+  [art]: ['gift', 11.4, 0x342f2e, 0xe7d6ba, 'pair'],
   [mahina]: ['dining', 33.4, 0x265c57, 0xb29981, 'pair'],
   [alle]: ['market', 10.7, 0x465633, 0x928b80, 'pair'],
   [whalers]: ['market', 8.6, 0x718851, 0xcbaf92, 'pair'],

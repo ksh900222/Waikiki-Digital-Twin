@@ -1,3 +1,4 @@
+import { arcRooms } from './beachArc.js'
 import { mahina, kaioluRooms, swimClub } from './kaiolu.js'
 import { districtRooms } from './lew408.js'
 import { kioskRooms } from './arcadeShops.js'
@@ -115,6 +116,10 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
+  }
+  if (Object.hasOwn(arcRooms, name)) {
+    arcRooms[name]({ frame, put, box, till, bounce })
+    return finish()
   }
   if (Object.hasOwn(kaioluRooms, name)) {
     kaioluRooms[name]({ frame, put, box, till, bounce })

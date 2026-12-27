@@ -32,7 +32,7 @@ export const changViews = {
   booth: ['붉은 벤치 좌석', 3.624, -5.644, 1.024, -0.293],
   glass: ['유리 너머 파라솔', 0.08, -3.812, 2.732, -0.086],
 }
-export function promenade(f, name) {
+export function promenade(f, name, frontage = 10.06) {
   const clothing = name === tees
   const w = clothing ? 7.452 : 8.69,
     r = clothing ? 1.21 : 2.644,
@@ -43,21 +43,21 @@ export function promenade(f, name) {
   ]
   f.room(0, 3.79, 0.147, w, h, name, clothing ? 2 : 5, panes)
   const trim = clothing ? 0x9c592e : 0x76513a
-  f.box(0, 2.215, 2.018, 10.062, 0.057, 4.12, 0x8c8071)
+  f.box(0, 2.215, 2.018, frontage + 0.002, 0.057, 4.12, 0x8c8071)
   for (let j = 0; j < 8; j++)
     for (let i = 0; i < 12; i++)
       f.box(
-        (i - 5.5) * 0.838,
+        ((i - 5.5) * frontage) / 12,
         2.247,
         0.251 + j * 0.502,
-        0.83,
+        frontage / 12 - 0.008,
         0.013,
         0.491,
         [0xc5b49c, 0xb3a795, 0xcdbca6][(i * 7 + j + i * j) % 3],
       )
   for (const s of [-1, 1]) {
-    const span = 5.03 - w / 2,
-      x = s * (5.03 - span / 2)
+    const span = frontage / 2 - w / 2,
+      x = s * (frontage / 2 - span / 2)
     f.box(x, 3.907, 0.101, span, 3.52, 0.408, 0xb9a989)
     for (let j = 0; j < 6; j++)
       f.box(x, 2.541 + j * 0.566, 0.328, span - 0.014, 0.556, 0.094, j % 2 ? 0xeee0c6 : 0xe5d7bd)
@@ -67,9 +67,10 @@ export function promenade(f, name) {
   }
   f.box(0, 4.662, 0.26, w, 0.111, 0.14, trim)
   f.box(0, 5.427, 0.206, w, 0.227, 0.243, trim)
-  f.box(0, 5.64, 0.886, 10.06, 0.269, 2.238, wood)
+  f.box(0, 5.64, 0.886, frontage, 0.269, 2.238, wood)
   // Faceted curved balcony and metal rails over the shop entrances.
-  for (let j = -6; j <= 6; j++) {
+  const lastRail = frontage > 9 ? 6 : 5
+  for (let j = -lastRail; j <= lastRail; j++) {
     const a = j * 0.074
     const g = f.sub(Math.sin(a) * 9.77, Math.cos(a) * 9.77 - 7.506, a)
     g.box(0, 5.733, 0, 0.745, 0.349, 0.337, 0xe7d5ad)
