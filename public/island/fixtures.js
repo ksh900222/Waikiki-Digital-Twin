@@ -1,3 +1,4 @@
+import { honolua, courtAtlas } from './banyanCourt.js'
 import { aroma, aromaAtlas } from './beachcomber.js'
 import { saratogaAtlas, saratogaViews } from './saratoga.js'
 import { walkAtlas, walkViews as walk280Views } from './walk280.js'
@@ -320,6 +321,7 @@ export function components(room, assets, dining) {
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
   if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
+  if (name === honolua) courtAtlas(ctx)
   if (name === aroma) aromaAtlas(ctx)
   if (Object.hasOwn(saratogaViews, name)) saratogaAtlas(ctx, name)
   if (Object.hasOwn(walk280Views, name)) walkAtlas(ctx, name)

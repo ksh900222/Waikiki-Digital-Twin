@@ -92,7 +92,7 @@ function showroom(f, w, car) {
   f.lamp(0, 4.9, 0.78, 6)
   for (let x = -4.5; x <= 4.5; x += 0.5) f.block(x, 0.31, 0.32)
 }
-function market({ strip, shop, sedan }, map) {
+function market({ strip, shop, sedan, courtPortal }, map) {
   const front = strip(-14.5, -13.24)
   // Segmented wood fascia and continuous lettering share the same arc.
   const n = 24,
@@ -254,7 +254,11 @@ function market({ strip, shop, sedan }, map) {
     [-22, -63, 0],
   ]) {
     const f = strip(u, v).sub(0, 0, a)
-    for (let j = -1; j <= 1; j++) shop(f.sub(j * 6, 0), 6, '', j === 0 ? 3 : 2)
+    for (let j = -1; j <= 1; j++) {
+      const bay = f.sub(j * 6, 0)
+      if (courtPortal && u === -4 && j === 1) courtPortal(bay)
+      else shop(bay, 6, '', j === 0 ? 3 : 2)
+    }
     planter(f.sub(0, 1.7), 4, 2.25, true)
   }
 }

@@ -1,3 +1,4 @@
+import { honolua, courtPortal } from './banyanCourt.js'
 import { beachPortal } from './beachcomber.js'
 import { earlFront, earls } from './earls.js'
 import { saratogaFront, saratogaViews } from './saratoga.js'
@@ -375,6 +376,7 @@ export function landmarks(work, map) {
   base(
     {
       ...work,
+      courtPortal,
       strip(u, v, reverse) {
         if (v === -17 && (u === 52 || u === 103)) return { box() {} }
         return strip(u, v, reverse)
@@ -389,6 +391,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === honolua) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === 'Beachcomber') return beachPortal(f)
         if (args[1] === 'Hawaiian Asian Cafe') return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === earls) return earlFront(f)

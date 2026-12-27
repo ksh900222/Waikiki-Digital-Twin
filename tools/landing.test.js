@@ -93,3 +93,22 @@ test('Beachcomber keeps the lobby landing level and a second short climb to the 
     assert.ok(Math.abs(lens.position.z + z + 2 * cafeRoute.door) < 1e-6)
   }
 })
+
+test('Banyan Court keeps the ground floor clear and the historical store above the bridge', async () => {
+  const { courtViews, courtPortal, courtRoute, honolua } = await import('../public/island/banyanCourt.js')
+  const { fit } = await import('../public/island/tenants.js')
+  let opening
+  courtPortal({ solid() {}, box() {}, lamp() {}, sign() {}, room(...args) { opening = args } })
+  const [, , , width, , name, tile, panels] = opening
+  assert.equal(name, honolua)
+  assert.equal(fit(name, tile, width).stairs, courtRoute)
+  assert.deepEqual(panels, [])
+  const at = key => floorAt(courtRoute, courtViews[key][2])
+  assert.equal(at('entry'), 0)
+  assert.ok(at('case') > 0 && at('case') < at('bridge'))
+  for (const key of ['bridge', 'glass', 'salon', 'shirts', 'deck']) assert.equal(at(key), courtRoute.rise)
+  const [, x, z, yaw] = courtViews.glass
+  const hit = x + Math.tan(yaw) * (z + courtRoute.door)
+  assert.ok(hit > courtRoute.gap && hit < courtRoute.width / 2)
+  assert.ok(courtViews.deck[2] < -courtRoute.door)
+})

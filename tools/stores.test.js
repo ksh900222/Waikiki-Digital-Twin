@@ -12,6 +12,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  "Honolua Surf & Co": 4.48,
   "Hawaiian Aroma Caffe Beachcomber": 7.32,
   "Earl’s": 4.22,
   'Ohana Tattoo Company': 5.7,
