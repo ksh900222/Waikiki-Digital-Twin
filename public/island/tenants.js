@@ -2,6 +2,11 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Slice of Waikiki': ['grill', 6.95, 0x295978, 0xbab5a8, 'back'],
+  'Slice of Waikiki Pizza': ['grill', 5.28, 0x343135, 0x917961, 'back'],
+  'Il Gelato Hawaii': ['cafe', 5.83, 0xea748b, 0xbb8261, 'back'],
+  'Il Gelato': ['cafe', 7.82, 0xa56066, 0xd8d4c2, 'left'],
+  'Waffle and Berry': ['cafe', 14.24, 0x8d5124, 0xc68c58, 'back'],
   'Seoul Tofu House': ['dining', 17.84, 0x90232b, 0xb5a797, 'right'],
   "Luigi's Pizza": ['grill', 10.46, 0xa03b28, 0xaa8c6f, 'back'],
   'Secret Spot': ['bar', 8.32, 0x214066, 0x805741, 'back'],

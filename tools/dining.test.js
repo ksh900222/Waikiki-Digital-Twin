@@ -9,6 +9,11 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Slice of Waikiki': 8.75,
+  'Slice of Waikiki Pizza': 4.28,
+  'Il Gelato Hawaii': 10.62,
+  'Il Gelato': 9.05,
+  'Waffle and Berry': 8.29,
   'Seoul Tofu House': 4.28,
   "Luigi's Pizza": 3.96,
   'Secret Spot': 7.5,
@@ -213,4 +218,16 @@ test('Market Place service fronts fit the counter openings and published indoor 
     assert.ok(parts.some((p) => p.kind === 'menu'))
     assert.equal(parts.filter((p) => p.kind === 'upholstery').length, 0)
   }
+})
+
+test('Kūhiō has a walk-up pizza hatch and a transverse case, Lewers has a return and pastry shelves', () => {
+  const get = (name) => sample(name, widths[name])
+  const hatch = get('Slice of Waikiki Pizza')
+  assert.ok(hatch.bounds.some(([, , dx]) => dx === hatch.spec.width / 2))
+  assert.ok(hatch.parts.some((p) => p.kind === 'glass' && p.y < 0.8 && p.dx > 1.6))
+  const gelato = get('Il Gelato Hawaii')
+  const lewers = get('Il Gelato')
+  assert.ok(gelato.parts.some((p) => p.kind === 'glass' && p.a === 0 && p.dx > 3.8))
+  assert.ok(lewers.parts.some((p) => p.kind === 'glass' && p.a === Math.PI / 2 && p.dx > 4.5))
+  assert.equal(lewers.parts.filter((p) => p.kind === 'glass' && p.a === 0 && p.dx === 1.66).length, 3)
 })

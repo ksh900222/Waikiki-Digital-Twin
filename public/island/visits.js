@@ -6,6 +6,14 @@ import { gemsViews } from './gemsViews.js'
 import { MathUtils } from '../three.module.min.js'
 
 const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
+// Preserve the original slugs, including the former walk-up window.
+const branchLabels = {
+  'Slice of Waikiki': '씨사이드',
+  'Slice of Waikiki Pizza': '옛 쿠히오 창구 · 이전 전',
+  'Il Gelato Hawaii': '쿠히오 · 로열 하와이안',
+  'Il Gelato': '루워스',
+  'Waffle and Berry': '쇼핑 플라자 지하',
+}
 const slug = (name) =>
   name
     .normalize('NFD')
@@ -62,7 +70,7 @@ export function retailControls(rooms) {
     viewpoints.hidden = !spots
     viewpoints.replaceChildren()
     if (spots) {
-      viewpoints.add(new Option(room.name + ' · 실내 위치 이동…', ''))
+      viewpoints.add(new Option((branchLabels[room.name] || room.name) + ' · 실내 위치 이동…', ''))
       for (const [key, [label]] of Object.entries(spots)) viewpoints.add(new Option(label, key))
     }
     const { s } = nav
@@ -118,7 +126,9 @@ export function retailControls(rooms) {
       room.start = approach(room)
       if (!room.start) continue
       options.set(key, room)
-      select.add(new Option(room.name, key))
+      const option = new Option(room.name, key)
+      if (branchLabels[room.name]) option.label = room.name + ' · ' + branchLabels[room.name]
+      select.add(option)
     }
     const sorted = [...select.options]
       .slice(1)

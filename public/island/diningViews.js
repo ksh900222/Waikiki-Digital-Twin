@@ -1,6 +1,30 @@
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
 export const diningViews = {
+  'Slice of Waikiki': {
+    entry: ['씨사이드 · 타일 카운터', -2.11, -1.26, 0.58, -0.116],
+    trays: ['피자 진열대', 0.13, -2.26, 0.39, -0.19],
+    mural: ['벽면 장식', 1.53, -2.77, 1.33, 0],
+  },
+  'Slice of Waikiki Pizza': {
+    entry: ['이전 전 쿠히오 판매 창구', 0, -0.39, 0.015, 0.016],
+    trays: ['창구 아래 진열장', -0.858, -1.12, 0.28, -0.59],
+  },
+  'Il Gelato Hawaii': {
+    entry: ['쿠히오 · 분홍색 벽과 카운터', 1.374, -0.37, -0.598, -0.081],
+    flavors: ['젤라토 용기', -1.27, -1.973, 0.54, -0.53],
+    side: ['야자수 벽 장식', -2.295, -1.73, -1.21, -0.05],
+  },
+  'Il Gelato': {
+    entry: ['루워스 · 꺾인 진열대', 1.63, -0.81, -0.32, -0.19],
+    flavors: ['왼쪽 젤라토 진열대', 0.46, -2.91, -1.34, -0.45],
+    pastries: ['디저트 진열장', 1.58, -3.36, 0.33, -0.11],
+  },
+  'Waffle and Berry': {
+    entry: ['쇼핑 플라자 지하 홀', 1.25, -0.46, -0.09, -0.081],
+    dining: ['창가 테이블과 바', 1.12, -6.384, -1.11, -0.12],
+    order: ['와플 주문대', 1.07, -9.326, -0.21, -0.09],
+  },
   'Seoul Tofu House': {
     entry: ['계단과 유리문', 0, -0.46, 0, 0.062],
     door: ['중간참에서 본 입구', 0, -2.74, -0.18, 0.018],

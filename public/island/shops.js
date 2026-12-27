@@ -65,6 +65,10 @@ function lanterns(f, w, y) {
 }
 // Explicit trim, lettering, and glazing where reference views were available.
 const shops = {
+  'Slice of Waikiki': ['#262729', '#fff8ee', 0, 'SLICE OF WAIKIKI'],
+  'Slice of Waikiki Pizza': ['#fffaec', '#ad2723', 0, 'Slice of Waikiki  PIZZA'],
+  'Il Gelato Hawaii': ['#f9dce3', '#933846', 0, 'IL GELATO HAWAII'],
+  'Il Gelato': ['#fff5ec', '#963f4d', 0, 'IL GELATO CAFÉ'],
   'KONA Coffee Purveyors': ['#ed992f', '#35261a', 0, 'KONA   COFFEE  PURVEYORS'],
   'Honolulu Cookie Company': ['#164839', '#ffdfa1', 1],
   Zigu: ['#efe4cf', '#201e1d', 2, 'Z I G U'],
@@ -228,6 +232,21 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
+  // The historic pizza window is recessed behind the street aperture.
+  // Keep the central bay clear so its own glass and display remain visible.
+  if (title === 'Slice of Waikiki Pizza') {
+    const bay = 4.28
+    const pier = (w - bay) / 2
+    f.room(0, y, 0.31, bay, opening, title, 3, 0, [0, bay / 2, 0.04, 0])
+    for (const s of [-1, 1]) {
+      f.solid('plaster', s * (w - pier) / 2, y, 0.424, pier, opening, 0.36, 0xe6ddc8)
+      f.box(s * bay / 2, y, 0.51, 0.065, opening, 0.17, milk)
+    }
+    f.box(0, top - 0.39, 0.381, w, 0.82, 0.476, milk)
+    f.box(0, top - 0.83, 0.961, bay + 0.24, 0.084, 1.63, 0x25386b)
+    f.sign(0, top - 0.378, 0.64, 2.562, 0.492, name, bg, fg, 'bold SIZE Arial')
+    return
+  }
   const stairs = entries[title]
   if (stairs) {
     const span = (w - stairs.width) / 2

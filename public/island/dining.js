@@ -1,3 +1,4 @@
+import { treatPlans, treatFinishes } from './treats.js'
 import { junctionPlans, junctionFinishes } from './junction.js'
 import { landing } from './laylow.js'
 import { courtyardFinishes, courtyardPlans } from './marketDining.js'
@@ -22,6 +23,7 @@ export const finishes = {
   ...kuhioFinishes,
   ...courtyardFinishes,
   ...junctionFinishes,
+  ...treatFinishes,
   'Tanaka of Tokyo': [0x432726, 0x291b17, 0x852825, 0.93, 1],
   'Kirin Restaurant': [0xc58b4f, 0xffce87, 0x683b2e, 0.75, 1],
   'Sushi Sho': [0x584036, 0x271917, 0x50362c, 0.82, 0],
@@ -372,6 +374,7 @@ const plans = {
   ...kuhioPlans,
   ...courtyardPlans,
   ...junctionPlans,
+  ...treatPlans,
   'Tanaka of Tokyo': (f) => {
     for (const s of sides) {
       teppan(f, s * 2.13, -3.03)

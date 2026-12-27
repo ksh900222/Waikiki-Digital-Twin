@@ -77,6 +77,11 @@ export function components(room, assets, dining) {
     }
   }
   const branchMenu = {
+    'Slice of Waikiki': ['PIZZA', 'WINGS', 'DRINKS'],
+    'Slice of Waikiki Pizza': ['BY THE SLICE', 'WHOLE PIES', 'SODA'],
+    'Il Gelato Hawaii': ['GELATO', 'SORBETTO', 'ACAI'],
+    'Il Gelato': ['GELATO', 'AFFOGATO', 'COFFEE'],
+    'Waffle and Berry': ['WAFFLES', 'BOWLS', 'TOPPINGS'],
     'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
     "Luigi's Pizza": ['PIZZA', 'SLICES', 'DRINKS'],
     EbiNomi: ['SHRIMP', 'CURRY', 'PLATES'],
@@ -107,6 +112,25 @@ export function components(room, assets, dining) {
       ctx.fillRect(x - 66, 145 + j * 20, 72 + 23 * Math.sin(j * 2 + i), 4)
       ctx.fillRect(x + 48, 145 + j * 20, 17, 4)
     }
+  }
+  // Descriptive sample menus, painted into the existing sign atlas.
+  const board = {
+    'Slice of Waikiki': ['Cheese / Pepperoni', 'Chicken / Buffalo', 'Soda / Water'],
+    'Slice of Waikiki Pizza': ['Cheese / Sausage', 'Classic / Veggie', 'Cola / Water'],
+    'Il Gelato Hawaii': ['Chocolate / Vanilla', 'Mango / Lemon', 'Berry / Banana'],
+    'Il Gelato': ['Pistachio / Vanilla', 'Espresso / Gelato', 'Latte / Mocha'],
+    'Waffle and Berry': ['Classic / Banana', 'Acai / Berry', 'Coconut / Honey'],
+  }[name]
+  if (board) {
+    ctx.fillStyle = '#282425'
+    ctx.fillRect(0, 134, 512, 122)
+    ctx.font = '18px system-ui'
+    board.forEach((line, i) => {
+      ctx.fillStyle = '#fff5de'
+      line.split(' / ').forEach((word, row) => ctx.fillText(word, 90 + i * 166, 166 + row * 37, 142))
+      ctx.fillStyle = '#c5a075'
+      ctx.fillRect(41 + i * 166, 233, 98, 2)
+    })
   }
   if (name === 'Donut King' || name === 'KONO’S NORTHSHORE') {
     const chalk = name === 'KONO’S NORTHSHORE'
