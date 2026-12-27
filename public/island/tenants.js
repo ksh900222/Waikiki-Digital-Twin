@@ -33,7 +33,7 @@ const bays = {
   'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0xe2cfa9, 'right'],
   'Honolulu Cookie Company': ['sweet', 7.7, 0x346348, 0xc59365, 'pair'],
   'H&M': ['dress', 13.5, 0xba2b28, 0xe4dfd6, 'pair'],
-  SEIKO: ['watch', 7.4, 0x171f2a, 0xd9c9ab, 'right'],
+  SEIKO: ['watch', 11.18, 0x171f2a, 0xd9c9ab, 'right'],
   TUDOR: ['watch', 8.4, 0x891923, 0x8a7362, 'left'],
   FENDI: ['bag', 9.4, 0xb79a66, 0xeee0cb, 'island'],
   MONCLER: ['dress', 10.4, 0x2c2b2b, 0xa89081, 'pair'],
@@ -159,7 +159,11 @@ export function fit(title, tile, w, seed = 0) {
           ? 9.68
           : title === 'JUST FUN SOCKS'
             ? 5.1
-            : title === 'KITH' ? 12.6 : w
+            : title === 'KITH'
+              ? 12.6
+              : title === 'SEIKO'
+                ? Math.max(w, 6.48)
+                : w
   const entry = type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,

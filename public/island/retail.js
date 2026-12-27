@@ -26,7 +26,14 @@ function bay(work, f, name, tile, width, color, type) {
   const offset = crocs ? 0.87 : 0
   const g = f.sub(offset, 0)
   f.box(0, 3.992, 0.153, width, 3.56, 0.31, 0x38322a)
-  g.room(0, 3.721, 0.415, aperture, 2.967, name, tile, open ? 0 : 0.075)
+  const span = type === 'jewels' ? aperture * 0.22 : aperture * 0.134
+  const sides = [-1, 1].map((s) => [s * (aperture - span) * 0.5, -0.013, 0.085, span, 2.89])
+  g.room(0, 3.721, 0.415, aperture, 2.967, name, tile, open ? sides : 0.075, [
+    0,
+    open ? aperture * 0.5 - span : Math.min(aperture * 0.236, 1.2),
+    open ? 0.02 : 0.023,
+    0,
+  ])
   const trim = type === 'surf' ? 0x312f2e : crocs ? 0x817e74 : 0xc6a476
   for (const s of [-1, 1]) {
     const edge = (s * aperture) / 2
@@ -42,9 +49,7 @@ function bay(work, f, name, tile, width, color, type) {
   g.box(0, 5.142, 0.51, aperture, 0.083, 0.142, trim)
   if (open)
     for (const s of [-1, 1]) {
-      const span = type === 'jewels' ? aperture * 0.22 : aperture * 0.134
       const x = s * (aperture - span) * 0.5
-      g.pane(x, 3.708, 0.5, span, 2.89)
       g.box(x - s * span * 0.5, 3.708, 0.51, 0.04, 2.89, 0.051, trim)
       if (name === 'AKELA JEWELRY') {
         g.box(x, 2.595, 0.625, span - 0.056, 0.711, 0.4, wood)
@@ -147,12 +152,15 @@ export function retail(work, map) {
   // The directory places ABC (41) west of HI Paradise. Unit 25
   // continues around the corner, past the ATM at the garden entrance.
   const front = strip(103, -16.92)
-  front.room(0, 3.76, 0.415, 27.82, 3.04, 'Hawaiian Casuals', 5, 0)
+  const windows = []
+  for (let i = -2; i <= 2; i++)
+    for (let j = -2; j <= 2; j++)
+      if (i !== 0 || Math.abs(j) >= 2) windows.push([i * 5.56 + j * 1.04, -0.025, 0.098, 1.04, 3.02])
+  front.room(0, 3.76, 0.415, 27.82, 3.04, 'Hawaiian Casuals', 5, windows, [0, 2.38, 0.0255, 0])
   for (let i = -2; i <= 2; i++) {
     const g = front.sub(i * 5.56, 0)
     for (let j = -2; j <= 2; j++) {
       if (i !== 0 || Math.abs(j) >= 2) g.box(j * 1.19, 3.764, 0.534, 0.051, 3.04, 0.087, 0xd4c4a2)
-      if (i !== 0 || Math.abs(j) >= 2) g.pane(j * 1.04, 3.735, 0.513, 1.04, 3.02)
     }
     g.box(0, 4.802, 0.549, 5.5, 0.065, 0.113, 0xc2ae8a)
     g.solid('koa', 0, 5.572, 0.521, 5.57, 0.587, 0.318, wood)

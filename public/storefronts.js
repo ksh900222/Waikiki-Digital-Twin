@@ -95,8 +95,8 @@ export function workshop(scene, map, kit, assets, profile) {
       reflections.add(pos(u, y, v), a, w)
       clear.quad(...rect(u, y, v, w, h), 0xffffff)
     }
-    function room(u, y, v, w, h, name, tile, glass = 0.024) {
-      profile.showrooms.open({ pos, box, pane }, u, y, v, w, h, name, tile, glass)
+    function room(u, y, v, w, h, name, tile, glass = 0.024, trim) {
+      profile.showrooms.open({ pos, box, pane }, u, y, v, w, h, name, tile, glass, trim)
     }
     function display(u, y, v, w, h, tile, name = '', gap = 0.024) {
       if (profile.showrooms && w > 1.8 && h > 1.8) return room(u, y, v, w, h, name, tile, gap)

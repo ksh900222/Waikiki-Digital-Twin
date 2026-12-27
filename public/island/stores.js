@@ -11,7 +11,7 @@ export const storeFinishes = {
   'AKELA JEWELRY': [0xf2dcad, ivory, 0xd6bb94, 0.74, 0],
   'HI PARADISE': [0xf9e8ce, ivory, oak, 0.55, 1],
   'ABC STORES': [0xb98665, ivory, 0xd8c5aa, 0.54, 0],
-  SEIKO: [0xefe6d6, 0xfff8ef, 0xdabc98, 0.41, 1],
+  SEIKO: [0xefe6d6, 0xfff8ef, 0xdabc98, 0.41, 0],
   'Nā Hōkū': [0xe5bc7f, ivory, 0x473a34, 0.8, 0],
   'Rip Curl': [0x1e7984, black, 0xbfb7ae, 0.29, 0],
   'Best Hawaiian Ukulele': [0xe6dfcd, 0xb7b9bf, 0xd4b990, 0.41, 0],
@@ -109,21 +109,21 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
       const a = (i * Math.PI) / 24
       put(
         'light',
-        3.43 * Math.sin(a),
+        2.22 * Math.sin(a),
         h - 0.051,
-        -3.64 + 2.83 * Math.cos(a),
-        0.474,
+        -6.46 + 3.81 * Math.cos(a),
+        0.541,
         0.074,
         0.14,
         white,
         0,
         0,
-        a,
+        Math.atan2(3.81 * Math.sin(a), 2.22 * Math.cos(a)),
       )
     }
     box(0, 1.62, B + 0.009, 2.99, 2.45, 0.03, blue)
     for (const s of S) {
-      const g = wall(s, -3.71, 0.31)
+      const g = wall(s, -6.81, 0.31)
       slab(g, 5.93, 0.58, 0.8, 0xd6b88c)
       for (let j = -2; j <= 2; j++) {
         const u = j * 1.12
@@ -171,7 +171,7 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
       }
     }
     for (const [x, z, a, y] of [
-      [-2.44, -3.25, R, 1.12],
+      [-1.99, -6.55, R, 1.12],
       [0, B + 1.36, 0, 0.83],
     ]) {
       const g = frame(x, z, a)
@@ -188,11 +188,11 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
       }
       g.put('glass', 0.26, y + 0.14, 0, 1.53, 0.28, 0.62, white)
     }
-    plant(-2.44, 1.12, -2.5)
+    plant(-1.99, 1.12, -5.47)
     for (const s of S) {
-      box(-2.44 + s * 0.084, 1.745, -2.5, 0.012, 0.788, 0.012, 0x3e5132, -s * 0.212)
+      box(-1.99 + s * 0.084, 1.745, -5.47, 0.012, 0.788, 0.012, 0x3e5132, -s * 0.212)
       for (let j = 0; j < 5; j++) {
-        const x = -2.44 + s * (0.162 + 0.071 * j),
+        const x = -1.99 + s * (0.162 + 0.071 * j),
           y = 2.115 - 0.013 * j * j
         for (let i = 0; i < 5; i++) {
           const a = i * 1.257
@@ -200,7 +200,7 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
             'oval',
             x + 0.045 * Math.sin(a),
             y + 0.045 * Math.cos(a),
-            -2.497,
+            -5.467,
             0.074,
             0.101,
             0.028,
@@ -214,12 +214,66 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
     box(-1.906, 1.03, B + 0.114, 0.049, 0.276, 0.063, gold)
     put('light', 0, 2.917, B + 0.215, 3.201, 0.018, 0.11, ivory)
 
-    put('tube', 2.12, 0.009, -3.46, 3.27, 0.017, 3.63, 0x686059)
-    frame(2.12, -3.46).foot(0.93, 0.93)
-    put('tube', 2.12, 0.5, -3.46, 1.02, 0.053, 1.02, ivory)
-    for (let j = 0; j < 4; j++) put('metal', 2.12, 0.249, -3.46, 0.024, 0.629, 0.024, 0xab9b83, 0.711, 0, j * R)
-    for (const s of S) chair(2.12 + s * 0.22, -3.46 + s * 1.17, s === 1 ? 3.48 : 0.24, false, true)
+    put('tube', 1.381, 0.009, -6.71, 2.78, 0.017, 3.54, 0x686059)
+    frame(1.381, -6.71).foot(0.93, 0.93)
+    put('tube', 1.381, 0.5, -6.71, 1.02, 0.053, 1.02, ivory)
+    for (let j = 0; j < 4; j++)
+      put('metal', 1.381, 0.249, -6.71, 0.024, 0.629, 0.024, 0xab9b83, 0.711, 0, j * R)
+    for (const s of S) chair(1.381 + s * 0.22, -6.71 + s * 1.17, s === 1 ? 3.48 : 0.24, false, true)
     bounce(0, 2, B + 1, 1.09)
+    // The first sales island is an elliptical band of curved vitrines.
+    // Keep an open aisle left of the case, as viewed from the entrance.
+    const cx = 1.29,
+      cz = -2.27
+    put('tube', cx, 0.009, cz, 2.981, 0.018, 2.763, 0xb3aea5)
+    for (let j = 0; j < 24; j++) {
+      const t = (j * Math.PI) / 12
+      const g = frame(
+        cx + 0.817 * Math.sin(t),
+        cz + 0.686 * Math.cos(t),
+        Math.atan2(0.686 * Math.sin(t), 0.817 * Math.cos(t)),
+      )
+      const l = 0.211 + 0.035 * Math.cos(t) ** 2
+      g.foot(l, 0.427)
+      g.put('metal', 0, 0.051, 0, l, 0.041, 0.133, 0x998f7d)
+      if (j % 3 === 0) g.put('metal', 0, 0.336, 0, 0.039, 0.61, 0.069, 0x998f7d)
+      g.put('board', 0, 0.682, 0, l, 0.298, 0.404, 0xe3c899)
+      g.put('light', 0, 0.844, 0, l, 0.018, 0.356, ivory)
+      g.put('glass', 0, 1.007, 0.195, l, 0.325, 0.016, white)
+      g.put('glass', 0, 1.173, 0, l, 0.018, 0.412, white)
+      g.put('metal', 0, 1.176, 0.198, l, 0.012, 0.018, 0x86afa6)
+      g.box(0, 0.944, -0.179, l, 0.217, 0.021, ivory)
+      if (j % 2 === 0) {
+        g.box(0, 0.905, 0, 0.16, 0.091, 0.19, ivory)
+        g.put('metal', 0, 0.968, 0, 0.043, 0.023, 0.147, j % 4 ? ink : gold)
+        g.put('tube', 0, 0.985, 0, 0.076, 0.021, 0.076, blue)
+      }
+    }
+    for (const s of S) {
+      const g = wall(s, -2.114, 0.349)
+      slab(g, 2.32, 0.569, 0.754, 0xdabe95)
+      g.put('glass', 0, 0.939, 0, 2.29, 0.371, 0.556, white)
+      g.put('light', 0, 0.762, 0, 2.241, 0.015, 0.516, ivory)
+      for (let j = -3; j <= 3; j++) {
+        g.box(j * 0.294, 0.823, 0, 0.225, 0.106, 0.278, ivory)
+        g.put('metal', j * 0.294, 0.887, 0, 0.041, 0.026, 0.181, j % 2 ? gold : ink)
+        g.put('tube', j * 0.294, 0.906, 0, 0.068, 0.023, 0.068, blue)
+      }
+      if (s === -1) {
+        g.box(0, 1.438, -0.297, 2.483, 2.875, 0.082, blue)
+        g.put('metal', 0, 1.892, -0.229, 1.702, 1.097, 0.08, ink)
+        g.box(0, 1.892, -0.174, 1.599, 0.991, 0.036, 0x49629a)
+        g.put('tube', 0, 1.892, -0.131, 0.72, 0.051, 0.72, gold, 0, R)
+        g.put('tube', 0, 1.892, -0.086, 0.68, 0.047, 0.68, blue, 0, R)
+        for (let j = 0; j < 12; j++) {
+          const t = (j * Math.PI) / 6
+          g.box(0.29 * Math.sin(t), 1.892 + 0.29 * Math.cos(t), -0.05, 0.014, 0.058, 0.012, white, -t)
+        }
+        g.box(0.084, 1.979, -0.029, 0.013, 0.254, 0.012, white, -0.77)
+        g.box(-0.058, 1.945, -0.029, 0.018, 0.162, 0.012, white, 0.84)
+      }
+    }
+    bounce(cx, 1.81, cz, 1.04)
   } else if (name === 'AKELA JEWELRY' || name === 'Nā Hōkū') {
     const small = name === 'AKELA JEWELRY'
     for (const s of S) {

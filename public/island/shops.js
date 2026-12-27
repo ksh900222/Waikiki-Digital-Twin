@@ -58,8 +58,7 @@ function lanterns(f, w, y) {
     const x = w * ((i + 0.5) / n - 0.5)
     f.pole(x, y - 0.23, 1.03, 0.018, 0.49, ink)
     f.solid('ball', x, y - 0.675, 1.03, 0.326, 0.533, 0.326, 0xc44829)
-    for (let k = -2; k <= 2; k++)
-      f.pole(x, y - 0.675 + 0.09 * k, 1.03, 0.337 - 0.021 * k * k, 0.014, 0x542617)
+    for (let k = -2; k <= 2; k++) f.pole(x, y - 0.675 + 0.09 * k, 1.03, 0.337 - 0.021 * k * k, 0.014, 0x542617)
     f.solid('glow', x, y - 0.9, 1.03, 0.156, 0.056, 0.156, 0xffc782)
   }
 }
@@ -91,6 +90,62 @@ const shops = {
   Hideout: ['#faf3e7', '#212220', 2, 'H I D E O U T'],
 }
 const gilded = new Set(['TUDOR', 'SEIKO', 'FENDI', 'MONCLER', 'KITH', 'H&M', 'Rip Curl', 'alo', 'Ross'])
+// 2300 Kalākaua: a recessed glass pair between two narrow display bays.
+// The adjacent facade returns absorb the difference from the street parcel.
+function grandSeiko(f, w, top) {
+  const cream = 0xf0eee6,
+    navy = 0x143368,
+    steel = 0xb3a790
+  const width = 4.86
+  const panels = [
+    [-1.897, 0, 0.56, 0.991, 3.37],
+    [1.897, 0, 0.56, 0.991, 3.37],
+    [-0.565, -0.42, 0.56, 1.115, 2.485],
+  ]
+  f.room(0, 3.926, 0.31, width, 3.38, 'SEIKO', 1, panels, [0, 1.266, 0.135, 0])
+  for (const s of [-1, 1]) {
+    const x = s * 1.897
+    f.solid('plaster', (s * (w + width)) / 4, 4.16, 0.318, (w - width) / 2, 3.86, 0.72, cream)
+    f.solid('shell', s * 1.266, 3.926, 0.574, 0.269, 3.39, 0.632, cream)
+    f.box(s * 2.408, 3.926, 0.657, 0.093, 3.45, 0.479, steel)
+    f.box(x, 3.359, 0.58, 0.945, 0.165, 0.452, cream)
+    f.solid('glow', x, 3.455, 0.59, 0.914, 0.026, 0.377, 0xffdfa3)
+    for (const edge of [-1, 1]) {
+      f.solid('brass', x + edge * 0.401, 2.82, 0.695, 0.029, 1.073, 0.028, steel)
+      f.solid('brass', x + edge * 0.49, 3.929, 0.871, 0.017, 3.361, 0.024, steel)
+    }
+    f.box(x, 3.813, 0.437, 0.498, 0.71, 0.04, navy)
+    f.box(x, 3.623, 0.649, 0.117, 0.309, 0.096, cream)
+    f.solid('brass', x, 3.634, 0.706, 0.048, 0.222, 0.035, steel)
+    f.solid('pole', x, 3.644, 0.734, 0.094, 0.023, 0.094, navy, Math.PI / 2)
+    for (let j = -3; j <= 3; j++) {
+      const u = x + j * 0.127
+      f.box(u, 3.924, 0.348, 0.012, 3.284, 0.016, steel)
+      for (let i = 0; i < 6; i++) {
+        const y = 2.544 + i * 0.545
+        for (const t of [-1, 1]) f.box(u, y + t * 0.135, 0.353, 0.009, 0.302, 0.015, steel, 0, t * 0.432)
+      }
+    }
+    for (let j = 0; j < 3; j++) f.solid('glow', x + (j - 1) * 0.278, 5.582, 0.58, 0.062, 0.026, 0.071, 0xffe4be)
+  }
+  f.box(0, 5.217, 0.545, 2.308, 0.85, 0.579, cream)
+  for (let j = -9; j <= 9; j++) f.box(j * 0.117, 5.217, 0.841, 0.009, 0.81, 0.013, steel, 0, 0.148)
+  f.sign(0, 5.139, 0.858, 1.835, 0.336, 'Grand Seiko', '#e6e2d8', '#142d55', 'bold SIZE Georgia')
+  f.box(0, 5.85, 0.45, w, 0.485, 0.67, cream)
+  f.box(0, top + 0.058, 1.159, w, 0.134, 2.27, steel)
+  blades(f, w, top - 0.045, 1.27, 2.128, 0x846648, 0.346)
+  f.box(-0.566, 2.369, 0.88, 1.119, 0.236, 0.045, steel)
+  f.box(-0.566, 4.644, 0.874, 1.119, 0.137, 0.047, steel)
+  f.solid('brass', -0.096, 3.368, 0.904, 0.028, 0.76, 0.029, steel)
+  // Right leaf is seen edge-on in the entrance photograph.
+  const leaf = f.sub(1.085, 0.867, -Math.PI / 2)
+  leaf.pane(0.536, 3.512, 0, 1.072, 2.455)
+  for (const y of [2.304, 4.704]) leaf.box(0.536, y, 0, 1.078, 0.056, 0.04, steel)
+  leaf.solid('brass', 0.998, 3.368, 0, 0.038, 0.76, 0.034, steel)
+  f.shade(0, 0.53, w * 0.61, 0.45)
+  f.lamp(0, 4.91, 0.92, 5)
+}
+
 export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   if (!title || width < 3.1 || h < 3) return work.shop(f, width, title, t, h, style)
   const spec = shops[title]
@@ -132,8 +187,9 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
     }
   }
 
-  const japanese =
-    /japan|ramen|udon|sushi|izakaya|soba|tonkatsu|yaki|katsu|Zigu|Tofu|Daidokoro|Furusato/i.test(title)
+  const japanese = /japan|ramen|udon|sushi|izakaya|soba|tonkatsu|yaki|katsu|Zigu|Tofu|Daidokoro|Furusato/i.test(
+    title,
+  )
   const snack = /coffee|bakery|cafe|café|Berry|tea |ice cream|boba|latte|Jamba/i.test(title)
   const lodge = t < 0 || /hotel|apartment|villa|tower|resort|condominium/i.test(title)
   const sweet = /cookie|chocolat|candy|macadamia/i.test(title)
@@ -171,7 +227,13 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
-  f.room(0, y, 0.31, w, opening, title, back >= 0 ? [3, 1, 3, 6, 6, 6, 6, 7][back] : t, 0.101)
+  if (title === 'SEIKO') return grandSeiko(f, w, top)
+  f.room(0, y, 0.31, w, opening, title, back >= 0 ? [3, 1, 3, 6, 6, 6, 6, 7][back] : t, 0.101, [
+    door,
+    Math.min(0.98, w * 0.29),
+    0.049,
+    0.055,
+  ])
   const frame = f.sub(door, 0.52)
   for (const side of [-1, 1]) {
     const end = side * w * 0.5

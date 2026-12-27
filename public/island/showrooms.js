@@ -1,5 +1,6 @@
 import * as T from '../three.module.min.js'
 import { env } from '../environment.js'
+import { panes, glazing } from './glazing.js'
 import { fit } from './tenants.js'
 import { furnish } from './furnish.js'
 import { retailControls } from './visits.js'
@@ -38,9 +39,7 @@ export function showrooms(scene, profile, assets) {
     colorSpace: T.SRGBColorSpace,
   })
   const ray = new T.Vector3()
-  const streetMaterial = new T.MeshBasicMaterial({ map: streetTarget.texture })
-  const outside = new T.Mesh(plane, streetMaterial)
-  outside.rotation.y = Math.PI
+  const { outside, capture } = glazing(streetTarget, phone, projection)
   // Reverse the off-axis projection when a visitor looks back through the
   // door. Clip the old building shell behind it and include moving traffic.
   function lookOut(renderer, camera, visit, space, update) {
@@ -84,8 +83,19 @@ export function showrooms(scene, profile, assets) {
     if (right <= left || top <= bottom) return
     const dx = right - left,
       dy = top - bottom
-    streetTarget.texture.repeat.set(w / dx, h / dy)
-    streetTarget.texture.offset.set(-left / dx, -bottom / dy)
+    capture(
+      renderer,
+      room,
+      space,
+      camera.position,
+      left,
+      right,
+      bottom,
+      top,
+      controls.glass.value,
+      env.sunDir.value,
+      env.light.value,
+    )
     projection(streetLens, spec.entry - x + (w - left - right) * 0.5, y - bottom, -z, dx, dy, 16500)
     streetLens.position
       .copy(point)
@@ -107,7 +117,7 @@ export function showrooms(scene, profile, assets) {
       sky.forEach((o, i) => o.position.copy(centers[i]))
     }
   }
-  function open(f, x, y, z, w, h, name, tile, glass = 0.024) {
+  function open(f, x, y, z, w, h, name, tile, glass = 0.024, trim) {
     const point = new T.Vector3(...f.pos(x, y - h / 2, z))
     const side = new T.Vector3(...f.pos(x + 1, y - h / 2, z)).sub(point).normalize()
     const n = new T.Vector3(-side.z, 0, side.x)
@@ -118,6 +128,8 @@ export function showrooms(scene, profile, assets) {
     const spec = main?.spec || fit(name, tile, w, point.x * 27 + point.z * 19)
     const room = {
       main,
+      panels: panes(glass, w, h),
+      trim,
       name,
       w,
       h,
@@ -129,7 +141,7 @@ export function showrooms(scene, profile, assets) {
     }
     rooms.add(room)
     f.box(x, y, z - 0.015, w, h, 0.024, 0x413832)
-    if (glass) f.pane(x, y, z + glass, w, h)
+    for (const [u, v, g, width, height] of room.panels) f.pane(x + u, y + v, z + g, width, height)
     return () => {
       rooms.delete(room)
       if (active.has(room)) cleanup(room, active.get(room))
@@ -223,8 +235,7 @@ export function showrooms(scene, profile, assets) {
     const keep = new Set(visible.slice(0, phone ? 7 : 12))
     for (const [r, item] of active) {
       item.surface.visible = keep.has(r)
-      if (!item.surface.visible && (active.size > (phone ? 10 : 17) || frame - item.last > 90))
-        cleanup(r, item)
+      if (!item.surface.visible && (active.size > (phone ? 10 : 17) || frame - item.last > 90)) cleanup(r, item)
     }
     const previous = renderer.getRenderTarget()
     // Restore pending shadows; rendering an unlit subscene mustn't consume the

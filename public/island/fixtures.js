@@ -40,7 +40,7 @@ export function components(room, assets, dining) {
   ctx.textBaseline = 'middle'
   ctx.fillStyle = '#fff5de'
   ctx.font = 'bold 48px system-ui'
-  ctx.fillText(name || 'W A I K Ī K Ī', 256, 45, 470)
+  ctx.fillText(name === 'SEIKO' ? 'Grand Seiko' : name || 'W A I K Ī K Ī', 256, 45, 470)
   const menu =
     name === 'Banán'
       ? ['BANANA', 'AÇAÍ', 'TOPPINGS']
@@ -137,6 +137,9 @@ export function components(room, assets, dining) {
     stone: { value: assets.stone },
     labels: { value: atlas },
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
+    // Main jambs and meeting stiles are measured in aperture coordinates.
+    jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
+    paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h, d) },
     pools: { value: [] },
     tile: {
@@ -188,6 +191,14 @@ export function components(room, assets, dining) {
       uniform vec4 pools[4];
       #endif
       uniform vec3 dims,sun; uniform vec2 door;
+      uniform vec4 jamb;
+      uniform float paneOffset;
+      float transmission(float x){
+        float u=abs(x-jamb.x);
+        float edge=abs(u-jamb.y)-jamb.z;
+        if(jamb.w>0.)edge=min(edge,u-jamb.w);
+        return smoothstep(-.021,.034,edge);
+      }
       void main(){
        vec3 norm=normalize(N);
        vec3 V=normalize(cameraPosition-p);
@@ -242,11 +253,10 @@ export function components(room, assets, dining) {
        #ifdef PART_metal
         gloss=.55;
        #endif
-       vec3 projected=p+sun*(-p.z/max(.01,sun.z));
+       vec3 projected=p+sun*((paneOffset-p.z)/max(.01,sun.z));
        projected.x-=door.x;
        float slit=min(door.y-abs(projected.x),H-projected.y);
-       float mullion=min(abs(projected.x),abs(abs(projected.x)-.995));
-       float beam=smoothstep(-.08,.08,slit)*smoothstep(.016,.081,mullion)
+       float beam=smoothstep(-.08,.08,slit)*transmission(projected.x)
         *smoothstep(.0,.12,sun.z)*smoothstep(.0,.15,sun.y)*day;
        float opening=exp(p.z*.42);
        float edge=smoothstep(.0,.56,wall);
@@ -297,11 +307,11 @@ export function components(room, assets, dining) {
        #ifdef PART_glass
         // Reflect only rays that return through the opening. The ceiling
         // spots and reflected street light move independently across a pane.
-        vec2 q=p.xy-R.xy*(p.z/max(.001,R.z));
+        vec2 q=p.xy+R.xy*((paneOffset-p.z)/max(.001,R.z));
         q.x-=door.x;
         float gap=min(door.y-abs(q.x),min(q.y,H-q.y));
         float windowLight=step(.001,R.z)*smoothstep(.0,.09,gap)
-          *smoothstep(.025,.061,min(abs(q.x),abs(abs(q.x)-.995)));
+          *transmission(q.x);
         float fresnel=.04+.96*pow(1.-clamp(abs(dot(V,norm)),0.,1.),5.);
         float glare=pow(max(0.,dot(R,sun)),190.)*beam;
         vec3 sky=mix(vec3(.12,.105,.081),vec3(.57,.76,.97),day);

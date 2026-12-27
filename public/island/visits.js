@@ -91,6 +91,22 @@ export function retailControls(rooms) {
     select.append(...sorted)
     $('choices').before(select)
     $('hud').append(enter)
+    function indoorButton(id, title, path) {
+      const button = document.createElement('button')
+      button.id = id
+      button.className = 'indoor'
+      button.innerHTML =
+        '<i><svg viewBox="0 0 24 24"><path d="' + path + '"/></svg></i><span>' + title + '</span>'
+      $('air').before(button)
+      return button
+    }
+    const turn = indoorButton('shopTurn', '뒤돌기', 'M4 12a8 8 0 1 1 2.4 5.7M4 5v7h7')
+    turn.onclick = () => {
+      if (!visit) return
+      s.yaw += Math.PI
+      s.pitch = -0.04
+    }
+    const compare = indoorButton('compareGlass', '유리 반사', 'M3 3h18v18H3ZM12 3v18M6 11l3-3m6 8 3-3')
     const label = document.createElement('label')
     label.textContent = '쇼윈도 반사'
     const toggle = document.createElement('input')
@@ -99,13 +115,15 @@ export function retailControls(rooms) {
     toggle.checked = query.get('glass') !== '0'
     toggle.onchange = () => {
       glass.value = Number(toggle.checked)
+      compare.setAttribute('aria-pressed', String(toggle.checked))
     }
+    compare.onclick = () => toggle.click()
     toggle.onchange()
     label.append(toggle)
     $('hide').before(label)
     const help = document.createElement('p')
     help.textContent =
-      '위치 이동에서 매장을 고르거나 유리 앞에서 들어가기를 누르세요. 내부에서는 조이스틱이나 WASD로 이동합니다. 환경 설정에서 쇼윈도 반사를 켜고 끄며 비교할 수 있습니다.'
+      '위치 이동에서 매장을 고르거나 유리 앞에서 들어가기를 누르세요. 내부에서는 조이스틱이나 WASD로 이동합니다. 뒤돌기로 거리를 바라보고 유리 반사를 켜고 끄며 비교해 보세요.'
     $('controls').append(help)
     function jump(room) {
       nav.go('walk')
@@ -147,7 +165,13 @@ export function retailControls(rooms) {
     nav.tick = (dt) => {
       if (initial) {
         jump(initial)
-        if (query.get('inside') === '1') start(initial)
+        if (query.get('inside') === '1') {
+          start(initial)
+          if (query.get('look') === 'street') {
+            s.yaw = Math.PI
+            visit.setback = true
+          }
+        }
         initial = null
       }
       if (!visit) return tick(dt)
@@ -167,6 +191,13 @@ export function retailControls(rooms) {
         b > -spec.depth + 0.29 &&
         b < -0.21 &&
         !obstacles.some(([cx, cz, dx, dz]) => Math.abs(a - cx) < dx + 0.2 && Math.abs(b - cz) < dz + 0.2)
+      // Wait for the first layout pass so shared links never put a viewer
+      // inside a display. Follow only the clear run from the entrance.
+      if (visit.setback && visit.room.obstacles) {
+        while (visit.z > -2.45 && free(visit.x, visit.z - 0.1)) visit.z -= 0.1
+        visit.setback = false
+        return
+      }
       if (free(x, visit.z)) visit.x = x
       if (free(visit.x, z)) visit.z = z
     }

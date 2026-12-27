@@ -11,7 +11,7 @@ const widths = {
   'AKELA JEWELRY': 3.72,
   'HI PARADISE': 3.72,
   'ABC STORES': 11.86,
-  SEIKO: 8.985,
+  SEIKO: 4.86,
   'Nā Hōkū': 9.66,
   'Rip Curl': 9.86,
   'Best Hawaiian Ukulele': 7.96,
@@ -54,6 +54,11 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
     const model = furnish(room, { showrooms: { controls: { glass } } })
     try {
       const { width, depth } = spec
+      if (name === 'SEIKO') {
+        assert.ok(room.obstacles.length >= 24)
+        for (const [x, z, a, b] of room.obstacles)
+          assert.ok(Math.abs(x) >= a + 0.2 || z + b < -2.7, 'Keep the door axis clear of the curved display')
+      }
       assert.ok(interiorReach(room.obstacles, width, depth) > depth * 0.62, name)
       for (const [x, z, a, b] of room.obstacles)
         assert.ok(Math.abs(x) + a <= width / 2 + 0.001 && z + b <= 0.001 && z - b >= -depth - 0.001, name)
