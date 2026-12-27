@@ -1,3 +1,4 @@
+import { cooperFront, cafeFront, shuttered, cooperBay, nature, tapas, zigu } from './cooper.js'
 import { marineFront, marineBay, terraceBlocked } from './marineSurf.js'
 import { rampFront, centerFront, centerSide, wind } from './lauulaDrive.js'
 import { passageFront } from './seaside325.js'
@@ -397,7 +398,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
-        if (marineBay(x, z)) return { box() {} }
+        if (cooperBay(x, z) || marineBay(x, z)) return { box() {} }
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
@@ -412,6 +413,10 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === nature) return shuttered(f)
+        if (args[1] === 'Seaside Bar & Grill') return
+        if (args[1] === tapas) return cooperFront(f)
+        if (args[1] === zigu) return cafeFront(work.frame(25.2, -378.1, -2.2925))
         if (args[1] === "Crackin' Kitchen") return marineFront(f)
         if (args[1] === 'Honolulu Souvenirs' || args[1] === 'Lei Lei （3rd floor room 303）') return
         if (args[1] === noodle) return rampFront(f)

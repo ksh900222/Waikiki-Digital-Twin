@@ -1,3 +1,4 @@
+import { izakaya, healthBar, lounge as tapasLounge, aloh, tapas, zigu } from './cooper.js'
 import { butcher, aloha, butcherRoom, alohaRoom } from './marineSurf.js'
 import { bario, noodle, stixHall } from './stix.js'
 import { han, hanRoom } from './han.js'
@@ -107,7 +108,9 @@ export const finishes = {
   'Kaiwa teppan & sushi': [0x27262b, 0x201b1e, 0x423c35, 0.36, 1],
   Baikohken: [0xe3dacc, 0xe2b986, 0x978577, 0.57, 1],
   'Camado Ramen Tavern': [0x49362d, 0x252122, 0x524942, 0.53, 1],
-  Zigu: [0x6d4f39, 0x30241f, 0x604336, 0.94, 0],
+  [zigu]: [0xdbd5c5, 0x443525, 0x715942, 0.48, 0],
+  [aloh]: [0xede5d6, 0xfffaf0, 0x897c70, 0.23, 0],
+  [tapas]: [0x392f2e, 0x28262d, 0x3e3637, 0.48, 0],
   'natuRe waikiki': [0x685d51, 0x3d2e23, 0x796354, 0.62, 0],
   'Izakaya 855-ALOHA': [0xc5a070, 0xffe4b2, 0x96683c, 0.65, 0],
   Umi: [0xbd976e, 0x977151, 0xa2856a, 0.38, 0],
@@ -448,6 +451,9 @@ function teppan(f, x, z) {
 }
 
 const plans = {
+  [aloh]: healthBar,
+  [tapas]: tapasLounge,
+  [zigu]: izakaya,
   [chang]: changRoom,
   [ihop]: breakfast,
   [rivals]: lounge,
@@ -574,30 +580,13 @@ const plans = {
       put('tube', x, h - 0.92, -5.546, 0.621, 0.042, 0.621, ivory, 0, right)
     }
   },
-  Zigu: ({ bar, B, soffit, box, bottles, table, lamp, put, planter }) => {
-    bar(-1.657, -3.987, 0, 5.054, black, 0xa16139, 0x695447)
-    bar(1.248, -6.348, right, 3.889, black, 0xa16139, 0x695447)
-    bottles(-1.36, B + 0.237, 0, 5.06)
-    bottles(-3.948, -6.723, right, 3.151)
-    soffit(-1.397, -5.689, 5.994, 3.779, walnut)
-    for (let j = 0; j < 23; j++) {
-      const x = -4.129 + j * 0.247
-      box(x, 2.602, -3.807, 0.032, 0.519, 0.033, black)
-      if (j % 2 === 0) put('cone', x, 2.269, -3.894, 0.111, 0.164, 0.117, ivory, pi)
-    }
-    for (const z of [-2.339, -5.482, -8.549]) {
-      table(4.079, z, walnut, black)
-      lamp(4.079, z, 0.244, 2.116)
-    }
-    planter(4.924, -0.91)
-  },
   'natuRe waikiki': ({ bar, B, bottles, table, planter, box, put, lamp }) => {
     bar(-1.644, -4.41, right, 5.711, black, walnut, espresso, false)
-    bottles(-1.055, B + 0.178, 0, 4.916)
+    bottles(-0.917, B + 0.178, 0, 4.561)
     for (const z of [-2.022, -4.94, -7.636]) {
       table(2.437, z, ivory, black)
       box(2.437, 0.669, z, 0.951, 0.234, 0.937, ivory)
-      planter(3.419, z)
+      planter(2.99, z - 0.54)
       lamp(2.437, z, 0.192, 2.137)
     }
     for (let i = 0; i < 6; i++) put('tube', -1.736, 0.941, -2.221 - i * 0.886, 0.127, 0.253, 0.127, 0x496744)
@@ -953,7 +942,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (build !== butcherRoom && build !== alohaRoom && build !== stixHall && build !== hanRoom && build !== lounge && build !== breakfast && build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (build !== izakaya && build !== healthBar && build !== tapasLounge && build !== butcherRoom && build !== alohaRoom && build !== stixHall && build !== hanRoom && build !== lounge && build !== breakfast && build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 
@@ -1011,7 +1000,7 @@ function trim(f) {
         put('metal', s * (2.27 + i * 0.838), 1.52, B + 0.103, 0.028, 2.882, 0.01, 0xe4b163)
       }
   }
-  if (name === 'Piko Kitchen + Bar' || name === 'Zigu') {
+  if (name === 'Piko Kitchen + Bar') {
     const x = -1.562
     for (let i = 0; i < 17; i++) {
       const u = x + (i - 8) * 0.233

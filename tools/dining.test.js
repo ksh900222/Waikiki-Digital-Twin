@@ -97,7 +97,9 @@ const widths = {
   'The Cheesecake Factory': 5.65,
   'Kirin Restaurant': 12.86,
   'Acai Republic': 11.809999999999999,
-  Zigu: 11.18,
+  Zigu: 14.16,
+  'ALOH Health Bar & Cafe': 6.32,
+  'Tapas Restaurant & Lanai Bar': 6.32,
   'In Between': 10.85,
   Hapas: 10.27,
   'Kamakura Surf + Dine': 10.049999999999999,
@@ -129,7 +131,7 @@ const widths = {
   'Aloha Hot Dog & Banh Mi': 8.29,
   'Ribs & Broth': 8.29,
   'Camado Ramen Tavern': 8.16,
-  'natuRe waikiki': 7.5,
+  'natuRe waikiki': 6.63,
 }
 function sample(name, w, seed = 0) {
   const spec = fit(name, 3, w, seed)

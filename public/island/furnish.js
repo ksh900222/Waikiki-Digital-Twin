@@ -1,3 +1,4 @@
+import { courtRoof, zigu } from './cooper.js'
 import { lauRoom, lauKeys } from './lauulaDrive.js'
 import { passageRoom, passageViews } from './seaside325.js'
 import { bario, noodle } from './stix.js'
@@ -69,7 +70,8 @@ export function furnish(room, assets) {
   put('floor', 0, -0.04, -d / 2, w + 0.2, 0.08, d + 0.1, paletteRoom?.[2] ?? floor)
   const roof = name === 'Queensbreak Restaurant'
   const covered = name === aroma ? room.spec.stairs.door : d
-  if (roof) {
+  if (name === zigu) courtRoof({box, put})
+  else if (roof) {
     put('sky', 0, h + 0.04, -d / 2, w + 0.2, 0.08, d + 0.1, white)
     box(0, h - 0.019, -d + 1.814, w, 0.078, 3.628, white)
   } else if (name === aroma) {
@@ -89,6 +91,7 @@ export function furnish(room, assets) {
     box(s * (W - 0.132), h - 0.142, -covered / 2, 0.264, 0.284, covered, paletteRoom?.[1] ?? (socks || dark ? accent : white))
     put('light', s * (W - 0.186), h - 0.286, -covered / 2, 0.028, 0.01, covered, bright)
     for (let z = -1; z > -covered; z -= 2) {
+      if (name === zigu && s < 0 && z > -14.65) continue
       const x = s * W * 0.58
       if (store || corner) {
         put('light', x, h - 0.033, z, 0.22, 0.055, 1.47, white)

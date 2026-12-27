@@ -1,3 +1,4 @@
+import { aloh, tapas } from './cooper.js'
 import { butcher, aloha } from './marineSurf.js'
 import { ramp, lobby, desk } from './lauulaDrive.js'
 import { marketWalk, garage, passageDepth } from './seaside325.js'
@@ -230,7 +231,9 @@ const bays = {
   'Tori Richard': ['dress', 9.6, 0x8b7759, 0xcbbb9c, 'left'],
   'Nā Hōkū': ['jewel', 8.3, 0x133f52, 0xcfb794, 'pair'],
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
-  Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
+  [aloh]: ['coffee', 8.16, 0x744f43, 0x766c62, 'back'],
+  [tapas]: ['bar', 7.61, 0x602327, 0x423938, 'back'],
+  Zigu: ['sushi', 21.78, 0x312321, 0x90573b, 'left'],
   [ululani]: ['dining', 8.34, 0xb53b7a, 0x978477, 'back'],
   [mosa]: ['gelato', 8.543, 0xce4964, 0xd0bda9, 'pair'],
   [desi]: ['dining', 23.14, 0x774828, 0x988874, 'pair'],

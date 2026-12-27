@@ -1,3 +1,4 @@
+import { cooperRoofs } from './cooper.js'
 import { eggs } from './saratoga.js'
 import { studioRows } from './ohana.js'
 import { walkRows, walkTree } from './walk280.js'
@@ -111,6 +112,7 @@ export function buildings(scene, map, kit, assets, profile) {
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores
+  cooperRoofs(scene)
   shoreline(scene, map, assets)
   hotel(scene)
   stageFloor(scene)

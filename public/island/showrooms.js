@@ -1,3 +1,4 @@
+import { upperTenant } from './cooper.js'
 import { ramp, rampLevel } from './lauulaDrive.js'
 import { bario, noodle, stixFloor } from './stix.js'
 import { hys, hysLevel } from './hys.js'
@@ -313,9 +314,12 @@ export function showrooms(scene, profile, assets) {
       room.priority = cost + (room.name ? 0 : 1.7) - (active.get(room)?.surface.visible ? 2 : 0)
       if (!room.spec.deck) visible.push(room)
       const facing = -forward.dot(n)
-      if (room.name && room.spec.type !== 'lobby' && y > 0 && y < h + 0.3 && d < 8 && facing > 0.24) {
+      // Only the Seaside upper rooms have public selectable balcony windows.
+      const hitY = y + (d * forward.y) / Math.max(facing, 0.24)
+      const inLevel = upperTenant(room.name) ? hitY > 0 && hitY < h : y > 0 && y < h + 0.3
+      if (room.name && room.spec.type !== 'lobby' && inLevel && d < 8 && facing > 0.24) {
         const hit = Math.abs(x + (d * forward.dot(side)) / facing)
-        const s = d + hit * 3
+        const s = d + hit * 3 - (upperTenant(room.name) ? 1.5 : 0)
         if (hit < 0.5 * w && s < score) {
           score = s
           nearest = room

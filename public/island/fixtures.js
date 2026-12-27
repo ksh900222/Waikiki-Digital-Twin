@@ -1,3 +1,4 @@
+import { aloh } from './cooper.js'
 import { lauLabels, lauKeys, ramp } from './lauulaDrive.js'
 import { passageViews, passageLabels } from './seaside325.js'
 import { bario, noodle, stixSigns, stixFloor } from './stix.js'
@@ -229,6 +230,13 @@ export function components(room, assets, dining) {
   if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
+  if (name === aloh) {
+    ctx.fillStyle = '#543326'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.fillStyle = '#ffdfaa'
+    ctx.font = 'italic 54px Georgia'
+    ctx.fillText('So much Aloha', 256, 47, 462)
+  }
   if (Object.hasOwn(lauKeys, name)) lauLabels(ctx, name)
   if (Object.hasOwn(passageViews, name)) passageLabels(ctx)
   if (name === bario || name === noodle) stixSigns(ctx)
