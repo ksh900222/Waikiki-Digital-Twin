@@ -1,3 +1,4 @@
+import { furnishGallery, galleryFinishes } from './gallery.js'
 import { furnishStore, storeFinishes } from './stores.js'
 import { furnishDining, finishes } from './dining.js'
 import { cafeInterior, isCafePlan } from './cafes.js'
@@ -14,6 +15,7 @@ export function furnish(room, assets) {
     name,
     spec: { type, width: w, entry, depth: d, accent, floor, id, layout, dark },
   } = room
+  if (galleryFinishes[name]) return furnishGallery(room,assets)
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
   const { put, box } = frame()

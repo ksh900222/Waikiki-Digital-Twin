@@ -1,3 +1,4 @@
+import { flight } from './galleryLevels.js'
 import { wallMirror } from './wallMirror.js'
 import { terrace } from './terrace.js'
 import * as T from '../three.module.min.js'
@@ -193,11 +194,29 @@ export function showrooms(scene, profile, assets) {
       insideCamera.fov = camera.aspect < 0.86 ? 83 : 68
       insideCamera.aspect = camera.aspect
       insideCamera.updateProjectionMatrix()
-      insideCamera.position.set(x, Math.min(1.57, room.h * 0.61), z)
+      const elevation = (visit.level || 0) * (room.h + flight.slab)
+      insideCamera.position.set(x, elevation + Math.min(1.57, room.h * 0.61), z)
       insideCamera.rotation.set(pitch, -yaw, 0, 'YXZ')
       coast?.draw(renderer, insideCamera, update)
-      mirror?.draw(renderer, insideCamera, controls.glass.value)
-      lookOut(renderer, insideCamera, visit, space, update)
+      mirror?.draw(renderer, insideCamera, controls.glass.value, (lens) => {
+        // The street may only be visible in the mirror. Project it from
+        // the reflected eye first, then restore the visitor's own crop.
+        lookOut(renderer, lens, { room, x: lens.position.x, z: lens.position.z }, space, update)
+      })
+      if (space.upstairs) {
+        // The side wall blocks views across the staircase. From the front
+        // the opening is visible only through the mouth of the flight.
+        const edge = room.spec.width / 2 - flight.width
+        insideCamera.updateMatrixWorld()
+        frustum.setFromProjectionMatrix(
+          vp.multiplyMatrices(insideCamera.projectionMatrix, insideCamera.matrixWorldInverse),
+        )
+        openingBounds.min.set(edge, 0, -flight.start)
+        openingBounds.max.set(room.spec.width / 2, room.h, -flight.start)
+        space.upstairs.visible =
+          elevation > 0 || x >= edge || (z >= -flight.start && frustum.intersectsBox(openingBounds))
+      }
+      if (elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
       renderer.render(space.scene, insideCamera)
       return true
     }
@@ -336,6 +355,7 @@ export function showrooms(scene, profile, assets) {
           lens.position.set(relative.dot(r.main.side), relative.y, relative.dot(r.main.n))
           lens.rotation.y = Math.atan2(r.n.dot(r.main.side), r.n.dot(r.main.n))
         } else lens.position.x = x + spec.entry
+        if (space.upstairs) space.upstairs.visible = false
         space.lighting()
         item.mirror?.draw(renderer, lens, controls.glass.value)
         item.coast?.draw(renderer, lens, update)

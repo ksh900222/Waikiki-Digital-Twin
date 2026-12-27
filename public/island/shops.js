@@ -79,8 +79,8 @@ const shops = {
   alo: ['#eee9dc', '#211f20', 2],
   TUDOR: ['#302e30', '#fffbf1', 1],
   SEIKO: ['#171a20', '#f7e8ac', 1],
-  MONCLER: ['#c7b59e', '#201d1b', 2],
-  FENDI: ['#eddbc4', '#24201d', 0],
+  MONCLER: ['#aab6b4', '#201d1b', 2],
+  FENDI: ['#c7c6bd', '#fff4db', 0],
   'H&M': ['#d8e7e6', '#c82030', 2],
   KITH: ['#363632', '#ffffff', 2],
   'MAUI BREWING CO.': ['#515758', '#ffffff', 7],
@@ -225,7 +225,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
     base = 2.235,
     y = base + opening * 0.5
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
-  const door = lodge || width < 6 ? 0 : ((id % 3) - 1) * w * 0.147
+  const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
   if (title === 'SEIKO') return grandSeiko(f, w, top)
   f.room(0, y, 0.31, w, opening, title, back >= 0 ? [3, 1, 3, 6, 6, 6, 6, 7][back] : t, 0.101, [
@@ -234,6 +234,13 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
     0.049,
     0.055,
   ])
+  if (title === 'MONCLER') {
+    for (const [x, span] of [[door, 3.752], [-w * 0.289, 2.463]]) {
+      awning(f.sub(x, 0), span, top - 0.804, 0xf6f4ec)
+      for (const t of [-1, 1])
+        f.solid('shell', x + t * (span / 2 + 0.083), y, 0.481, 0.186, opening, 0.382, 0x9ba6a4)
+    }
+  }
   const frame = f.sub(door, 0.52)
   for (const side of [-1, 1]) {
     const end = side * w * 0.5
@@ -342,15 +349,15 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
     b.box(0, 5.14, 0, 1.25, 0.61, 0.14, ink)
     for (const dir of [0, Math.PI])
       b.sub(0, 0, dir).sign(0, 5.14, 0.08, 1.17, 0.49, 'ROSS', bg, fg, 'bold SIZE Arial')
-  } else if (title === 'Waffle and Berry' || title === 'Earl’s' || title === 'MONCLER')
+  } else if (title === 'Waffle and Berry' || title === 'Earl’s')
     awning(
       f,
       w - 0.1,
       top - 0.816,
-      title === 'Waffle and Berry' ? 0xd0a034 : title === 'Earl’s' ? 0x236488 : 0xb3a08d,
+      title === 'Waffle and Berry' ? 0xd0a034 : 0x236488,
     )
   else if (japanese && title !== 'Zigu') lanterns(f, w, top - 0.77)
-  else if (lodge || gilded.has(title) || title === 'MAUI BREWING CO.') {
+  else if (lodge || (gilded.has(title) && title !== 'MONCLER') || title === 'MAUI BREWING CO.') {
     f.box(0, top + 0.05, 1.172, w, 0.152, 2.268, metal)
     if (!lodge || id % 3 === 0) blades(f, w, top - 0.044, 1.229, 2.123, 0x855a40)
     for (let i = -1; i <= 1; i++)

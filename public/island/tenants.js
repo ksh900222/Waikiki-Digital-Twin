@@ -54,7 +54,7 @@ const bays = {
   'Kai Fresh': ['juice', 4.5, 0x246463, 0x84563f, 'back'],
   'Hawaiian Casuals': ['corner', 23.55, 0x284e44, 0xd6c4ab, 'pair'],
   ROLEX: ['watch', 9.6, 0x114b33, 0xe6d6b8, 'pair'],
-  BALENCIAGA: ['bag', 10, 0x323232, 0xb2b0ad, 'left'],
+  BALENCIAGA: ['bag', 13.8, 0x323232, 0xb2b0ad, 'left'],
   'KONA Coffee Purveyors': ['coffee', 10.5, 0x584739, 0x988274, 'left'],
   EbiNomi: ['grill', 5.8, 0x214349, 0xb8a491, 'back'],
   'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0xe2cfa9, 'right'],
@@ -62,8 +62,8 @@ const bays = {
   'H&M': ['dress', 13.5, 0xba2b28, 0xe4dfd6, 'pair'],
   SEIKO: ['watch', 11.18, 0x171f2a, 0xd9c9ab, 'right'],
   TUDOR: ['watch', 8.4, 0x891923, 0x8a7362, 'left'],
-  FENDI: ['bag', 9.4, 0xb79a66, 0xeee0cb, 'island'],
-  MONCLER: ['dress', 10.4, 0x2c2b2b, 0xa89081, 'pair'],
+  FENDI: ['bag', 13.62, 0xb79a66, 0xeee0cb, 'island'],
+  MONCLER: ['dress', 12.9, 0x2c2b2b, 0xa89081, 'pair'],
   KITH: ['shoe', 10.7, 0x505050, 0xfffaf0, 'island'],
   'Rip Curl': ['surf', 9, 0x2b4e59, 0xac875e, 'right'],
   'ABC STORES': ['market', 10.7, 0x244d7b, 0xe5dfcd, 'pair'],
@@ -207,6 +207,7 @@ export function fit(title, tile, w, seed = 0) {
     pale,
     width,
     entry,
+    split: title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }
 }

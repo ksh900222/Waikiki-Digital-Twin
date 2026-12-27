@@ -1,10 +1,11 @@
+import { galleryViews, clearFloor, levelAt } from './galleryLevels.js'
 import { diningViews } from './diningViews.js'
 import { wellnessViews } from './wellnessViews.js'
 import { chronoViews } from './chronoViews.js'
 import { gemsViews } from './gemsViews.js'
 import { MathUtils } from '../three.module.min.js'
 
-const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews }
+const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 const slug = (name) =>
   name
     .normalize('NFD')
@@ -24,8 +25,8 @@ export function retailControls(rooms) {
   function viewpoint(key) {
     const spots = roomViews[visit?.room.name]
     if (!spots || !Object.hasOwn(spots, key)) return
-    const [, x, z, yaw, pitch] = spots[key]
-    Object.assign(visit, { x, z, yaw, pitch })
+    const [, x, z, yaw, pitch, level = 0] = spots[key]
+    Object.assign(visit, { x, z, yaw, pitch, level })
     Object.assign(nav.s, { yaw, pitch })
   }
   viewpoints.onchange = () => {
@@ -65,7 +66,16 @@ export function retailControls(rooms) {
       for (const [key, [label]] of Object.entries(spots)) viewpoints.add(new Option(label, key))
     }
     const { s } = nav
-    visit = { room, x: room.spec.entry, z: -0.37, yaw: 0, pitch: -0.08, savedYaw: s.yaw, savedPitch: s.pitch }
+    visit = {
+      room,
+      level: 0,
+      x: room.spec.entry,
+      z: -0.37,
+      yaw: 0,
+      pitch: -0.08,
+      savedYaw: s.yaw,
+      savedPitch: s.pitch,
+    }
     s.yaw = 0
     s.pitch = -0.08
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
@@ -213,13 +223,13 @@ export function retailControls(rooms) {
         r = k('KeyD') - k('KeyA') + s.joy[0]
       const x = visit.x + step * (Math.sin(yaw) * f + Math.cos(yaw) * r)
       const z = visit.z + step * (Math.sin(yaw) * r - Math.cos(yaw) * f)
-      const { spec, obstacles = [] } = visit.room
+      const { spec } = visit.room
       const free = (a, b) =>
         (spec.type !== 'corner' || (a < 13.75 - (b * 6) / 23 && a > -13.73 && (b > -13.08 || a > 6.55))) &&
         Math.abs(a) < spec.width * 0.5 - 0.23 &&
         b > -spec.depth + 0.29 &&
         b < -0.21 &&
-        !obstacles.some(([cx, cz, dx, dz]) => Math.abs(a - cx) < dx + 0.2 && Math.abs(b - cz) < dz + 0.2)
+        clearFloor(visit.room, a, b, visit.level)
       // Wait for the first layout pass so shared links never put a viewer
       // inside a display. Follow only the clear run from the entrance.
       if (visit.setback && visit.room.obstacles) {
@@ -229,6 +239,7 @@ export function retailControls(rooms) {
       }
       if (free(x, visit.z)) visit.x = x
       if (free(visit.x, z)) visit.z = z
+      if (spec.split) visit.level = levelAt(visit.room, visit.x, visit.z, visit.level)
     }
   }
   return {

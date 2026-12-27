@@ -98,6 +98,13 @@ export function components(room, assets, dining) {
     ctx.font = '900 92px system-ui'
     ctx.fillText('DARE', 256, 212)
   }
+  if (room.lift) {
+    ctx.fillStyle = name === 'FENDI' ? '#976045' : '#232529'
+    ctx.fillRect(0, 96, 512, 160)
+    ctx.fillStyle = '#fffcf2'
+    ctx.font = 'bold 50px system-ui'
+    ctx.fillText('←  2F  /  ' + name, 256, 179, 476)
+  }
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -185,6 +192,7 @@ export function components(room, assets, dining) {
     sun: { value: sunlight },
     elapsed: env.clock,
     day: env.light,
+    lift: { value: room.lift || 0 },
     albedo: { value: assets.wood },
     stone: { value: assets.stone },
     labels: { value: atlas },
@@ -246,7 +254,7 @@ export function components(room, assets, dining) {
       #endif
       uniform vec3 dims,sun; uniform vec2 door;
       uniform vec4 jamb;
-      uniform float paneOffset,coast;
+      uniform float paneOffset,coast,lift;
       float transmission(float x){
         float u=abs(x-jamb.x);
         float edge=abs(u-jamb.y)-jamb.z;
@@ -255,7 +263,7 @@ export function components(room, assets, dining) {
       }
       void main(){
        vec3 norm=normalize(N);
-       vec3 V=normalize(cameraPosition-p);
+       vec3 V=normalize(cameraPosition-p-vec3(0.,lift,0.));
        float W=dims.x*.5, H=dims.y;
        float wall=min(W-abs(p.x),dims.z+p.z);
        vec3 a=tint;
