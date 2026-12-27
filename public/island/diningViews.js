@@ -1,6 +1,26 @@
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
 export const diningViews = {
+  EbiNomi: {
+    order: ['주문대와 원형 조명', 0, -0.54, -0.18, -0.06],
+    case: ['유리 진열장', 0, -3.63, 2.41, -0.29],
+  },
+  'SATO SEAFOOD': {
+    counter: ['메뉴와 냉장고', 0.14, -0.39, -0.04, -0.12],
+    mural: ['벽화와 주방', -0.86, -1.36, 1.38, -0.09],
+  },
+  'KONO’S NORTHSHORE': {
+    register: ['주문 창구', 0, -0.41, 0.15, -0.13],
+    drinks: ['음료와 메뉴판', 0.15, -1.96, -1.19, 0.04],
+  },
+  'Donut King': {
+    trays: ['도넛 진열장', -0.72, -0.83, -0.84, -0.42],
+    frost: ['쇼케이스와 조명', -3.94, -0.97, 0.99, -0.14],
+  },
+  'Surf N Turf Tacos': {
+    order: ['주문대', -1.42, -1.33, 0.28, 0.05],
+    grill: ['오픈 키친', 1.69, -2.43, -0.47, -0.23],
+  },
   'Starbucks Reserve': {
     brew: ['추출대와 목재 벽', -0.54, -1.07, -0.92, 0.02],
     beans: ['원두와 텀블러', 1.72, -2.04, 1.14, -0.12],

@@ -9,6 +9,11 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  EbiNomi: 5.62,
+  'SATO SEAFOOD': 4.12,
+  'KONO’S NORTHSHORE': 4.42,
+  'Donut King': 10.11,
+  'Surf N Turf Tacos': 10.11,
   'Starbucks Reserve': 8.38,
   'Nori Bar': 8.11,
   'Bikini Burger': 7.38,
@@ -186,4 +191,22 @@ test('Kūhiō branch furniture includes working surfaces and independent display
   assert.equal(nori.parts.filter((p) => p.kind === 'jade' && p.dx < 1).length, 21)
   assert.equal(nori.parts.filter((p) => p.kind === 'jade' && p.dx > 7).length, 1)
   assert.equal(nori.parts.filter((p) => p.kind === 'breaker').length, 1)
+})
+
+test('Market Place service fronts fit the counter openings and published indoor area', () => {
+  const taco = sample('Surf N Turf Tacos', 10.11)
+  assert.ok(Math.abs(taco.spec.width * taco.spec.depth - 696 * 0.3048 ** 2) < 0.001)
+  assert.equal(taco.parts.filter((p) => p.kind === 'glass' && p.dx > 4).length, 1)
+  const sweets = sample('Donut King', 10.11)
+  assert.ok(sweets.parts.filter((p) => p.kind === 'pastry').length > 300)
+  assert.ok(sweets.parts.some((p) => p.kind === 'glass' && p.dx > 4 && p.dy > 1))
+  for (const [name, w] of [
+    ['SATO SEAFOOD', 4.12],
+    ['KONO’S NORTHSHORE', 4.42],
+    ['EbiNomi', 5.62],
+  ]) {
+    const { parts } = sample(name, w)
+    assert.ok(parts.some((p) => p.kind === 'menu'))
+    assert.equal(parts.filter((p) => p.kind === 'upholstery').length, 0)
+  }
 })

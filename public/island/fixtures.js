@@ -20,6 +20,7 @@ for (let i = 0; i < upholstery.attributes.position.count; i++) {
 }
 const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
 const ring = new T.TorusGeometry(0.46, 0.04, 3, 12)
+const pastry = new T.TorusGeometry(0.329, 0.171, 6, 12)
 const gem = new T.IcosahedronGeometry(0.5)
 const colors = new Map()
 const sides = [-1, 1]
@@ -62,8 +63,16 @@ export function components(room, assets, dining) {
     45,
     470,
   )
+  const branchMenu = {
+    EbiNomi: ['SHRIMP', 'CURRY', 'PLATES'],
+    'SATO SEAFOOD': ['POKE', 'DONBURI', 'SEAFOOD'],
+    'Donut King': ['GLAZED', 'FILLED', 'COFFEE'],
+    'KONO’S NORTHSHORE': ['BOMBERS', 'PORK', 'SHAKES'],
+    'Surf N Turf Tacos': ['TACOS', 'BURRITOS', 'BOWLS'],
+  }[name]
   const menu =
-    name === 'Banán'
+    branchMenu ??
+    (name === 'Banán'
       ? ['BANANA', 'AÇAÍ', 'TOPPINGS']
       : {
           juice: ['AÇAÍ BOWL', 'SMOOTHIES', 'KONA COFFEE'],
@@ -72,7 +81,7 @@ export function components(room, assets, dining) {
           sushi: ['SUSHI', 'TEMPURA', 'SAKE'],
           bar: ['ON TAP', 'COCKTAILS', 'WINE'],
           grill: ['SPECIALS', 'SIDES', 'DRINKS'],
-        }[type] || ['HOUSE', 'FAVORITES', 'SPECIALS']
+        }[type] || ['HOUSE', 'FAVORITES', 'SPECIALS'])
   for (let i = 0; i < 3; i++) {
     const x = 90 + i * 166
     ctx.fillStyle = '#ffc877'
@@ -83,6 +92,41 @@ export function components(room, assets, dining) {
       ctx.fillRect(x - 66, 145 + j * 20, 72 + 23 * Math.sin(j * 2 + i), 4)
       ctx.fillRect(x + 48, 145 + j * 20, 17, 4)
     }
+  }
+  if (name === 'Donut King' || name === 'KONO’S NORTHSHORE') {
+    const chalk = name === 'KONO’S NORTHSHORE'
+    ctx.fillStyle = chalk ? '#232222' : '#d4edff'
+    ctx.fillRect(0, 96, 512, 160)
+    const columns = chalk
+      ? [
+          ['BOMBERS', 'Breakfast', 'Eggs', 'Bacon'],
+          ['KALUA PORK', 'Plates', 'Sandwiches', 'Bowls'],
+          ['SHAKES', 'Chocolate', 'Vanilla', 'Strawberry'],
+        ]
+      : [
+          ['DONUTS', 'Glazed', 'Chocolate', 'Maple'],
+          ['FILLED', 'Cream', 'Custard', 'Jelly'],
+          ['DRINKS', 'Coffee', 'Tea', 'Milk'],
+        ]
+    for (const [i, column] of columns.entries())
+      for (const [j, line] of column.entries()) {
+        ctx.fillStyle = chalk
+          ? j
+            ? '#fff4e5'
+            : ['#ffd575', '#85eee3', '#ff9c97'][i]
+          : j
+            ? '#24212f'
+            : '#8a2546'
+        ctx.font = j ? '19px system-ui' : 'bold 22px system-ui'
+        ctx.fillText(line, 88 + 168 * i, 124 + j * 33, 149)
+      }
+  }
+  if (name === 'Surf N Turf Tacos') {
+    ctx.fillStyle = '#322922'
+    ctx.fillRect(0, 0, 512, 96)
+    ctx.fillStyle = '#fff7df'
+    ctx.font = 'bold 64px Georgia'
+    ctx.fillText('ORDER HERE', 256, 49, 453)
   }
   if (name === 'TUDOR') {
     ctx.fillStyle = '#e3e1df'
@@ -148,6 +192,7 @@ export function components(room, assets, dining) {
     upholstery,
     loop,
     ring,
+    pastry,
     gem,
     fabric: box,
     rock: oval,

@@ -56,6 +56,11 @@ const bays = {
   ROLEX: ['watch', 9.6, 0x114b33, 0xe6d6b8, 'pair'],
   BALENCIAGA: ['bag', 13.8, 0x323232, 0xb2b0ad, 'left'],
   'KONA Coffee Purveyors': ['coffee', 10.5, 0x584739, 0x988274, 'left'],
+  'SATO SEAFOOD': ['grill', 6.34, 0x206982, 0xbfafa1, 'back'],
+  'KONO’S NORTHSHORE': ['grill', 5.14, 0x242121, 0x8a765c, 'left'],
+  'Donut King': ['sweet', 5.62, 0xce4674, 0xbeaa94, 'back'],
+  // Colliers lists 696 ft² indoors, excluding the outdoor seating.
+  'Surf N Turf Tacos': ['grill', (696 * 0.3048 ** 2) / 10.11, 0x42352a, 0x977560, 'back'],
   EbiNomi: ['grill', 5.8, 0x214349, 0xb8a491, 'back'],
   'Honolulu Coffee': ['coffee', 8.6, 0x47614c, 0xe2cfa9, 'right'],
   'Honolulu Cookie Company': ['sweet', 7.7, 0x346348, 0xc59365, 'pair'],

@@ -54,6 +54,69 @@ export function noodleHouse(work, map) {
     [-8.24, 'SATO SEAFOOD', 3, '#173c45'],
     [8.24, 'KONO’S NORTHSHORE', 3, '#762c26'],
   ]) {
+    if (f.projected) {
+      // The recessed sales windows only occupy the centre of each bay.
+      const seafood = u < 0,
+        width = seafood ? 4.12 : 4.42
+      const wing = (8.21 - width) / 2,
+        jamb = seafood ? 0.96 : 1.11
+      const glass = [-1, 1].map((side) => [(side * (width / 2 + jamb)) / 2, 0, 0.08, width / 2 - jamb, 2.42])
+      f.room(u, 3.45, 0.68, width, 2.42, title, tile, glass, [0, jamb, 0.037, 0])
+      for (const s of [-1, 1]) {
+        box(u + (s * (width + wing)) / 2, 3.45, 0.654, wing, 2.42, 0.222, seafood ? 0xccc4ad : 0xe7dfcd)
+        box(u + s * jamb, 3.45, 0.769, 0.074, 2.42, 0.093, dark)
+        box(u + (s * width) / 2, 3.45, 0.769, 0.089, 2.42, 0.109, dark)
+        // Folded doors stand perpendicular to the fixed glazed sidelights.
+        // Leave the clear opening free for pedestrians and reflected light.
+        if (!seafood) {
+          for (const y of [2.283, 4.616]) box(u + s * jamb, y, 1.208, 0.056, 0.077, 0.925, dark)
+          box(u + s * jamb, 3.45, 1.663, 0.059, 2.42, 0.067, dark)
+          box(u + s * jamb, 3.166, 1.21, 0.058, 0.051, 0.908, dark)
+          f.sub(u + s * jamb, 1.209, (s * PI) / 2).pane(0, 3.45, 0, 0.841, 2.258)
+        }
+      }
+      if (seafood) {
+        sign(u, 4.507, 0.826, 2.19, 0.298, title, '#f8f5ea', '#16364c', 'bold SIZE Arial')
+      } else {
+        // Clad the projecting gable above the folded entrance.
+        for (let j = 0; j < 14; j++) box(u, 4.644 + j * 0.108, 2.86, 4.89 - j * 0.347, 0.106, 0.122, 0xd8c9ac)
+        for (const side of [-1, 1]) {
+          box(u + side * 1.238, 5.368, 2.92, 2.989, 0.129, 0.247, 0x423a34, 0, -side * 0.554)
+          box(u + side * 1.203, 5.304, 3.046, 2.813, 0.067, 0.028, cream, 0, -side * 0.554)
+        }
+        box(u, 5.106, 2.947, 2.094, 0.545, 0.111, 0x242328)
+        sign(u, 5.106, 3.012, 2.014, 0.474, 'KONO’S', '#28252a', '#f6f6f3', 'bold SIZE Arial')
+        for (let j = -8; j <= 8; j++)
+          f.solid('orb', u + j * 0.255, 4.316 - 0.074 * cos(j * 0.38), 1.5, 0.074, 0.095, 0.074, 0x47bffd)
+        const board = f.sub(u - jamb - 0.024, 1.206, PI / 2)
+        board.box(0, 3.75, 0, 0.83, 0.902, 0.034, cream)
+        for (let i = 0; i < 3; i++) {
+          board.sign(
+            0,
+            4.113 - i * 0.278,
+            0.02,
+            0.76,
+            0.068,
+            ['BREAKFAST', 'KALUA PORK', 'MILKSHAKES'][i],
+            '#fff8da',
+            '#362522',
+            'bold SIZE Arial',
+          )
+          for (let j = 0; j < 4; j++) {
+            board.box(
+              j * 0.19 - 0.285,
+              3.998 - i * 0.278,
+              0.025,
+              0.144,
+              0.098,
+              0.012,
+              [0xaa6631, 0x826041, 0xb58f60, 0xc37829][j],
+            )
+          }
+        }
+      }
+      continue
+    }
     f.display(u, 3.45, 0.68, 8.21, 2.42, tile, title)
     sign(u, 4.248, 0.76, 3.9, 0.47, title, col, '#fff0d0')
     for (let j = -2; j <= 2; j++) box(u + 1.99 * j, 3.42, 0.768, 0.149, 2.44, 0.194, cedar)
