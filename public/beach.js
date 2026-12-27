@@ -108,7 +108,7 @@ export function vegetation(map, kit, assets, profile) {
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)
     if (!custom && map.beachFurniture && u > 16 && u < 310 && v > 32) return
-    if (!custom && map.openGround && u > -32 && u < 12 && v > 95 && v < 130) return
+    if (!custom && map.openGround && u > -32 && u <= 16 && v > 95 && v < 134) return
     if (!custom && !map.clearOfRoad(x, z)) return
     if (!custom && u > -290 && u < 305 && Math.abs(v - center(u)) < 17) return
     if (x > 7 && x < 24 && z < -33 && z > -49) return

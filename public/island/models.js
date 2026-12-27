@@ -20,11 +20,18 @@ async function meshes(path, names) {
   if (pos !== data.byteLength) throw Error('Blender mesh layout')
   return result
 }
-export const [[gore, pad, pillow, ceramic], [hull, board, basalt], [parasol], [carving]] = await Promise.all([
+export const [
+  [gore, pad, pillow, ceramic],
+  [hull, board, basalt],
+  [parasol],
+  [carving],
+  [waa, gunwale, ama],
+] = await Promise.all([
   meshes('furniture', ['Beach canopy', 'Lounger cushion', 'Headrest', 'Stoneware']),
   meshes('marine', ['Twin hull', 'Longboard', 'Basalt']),
   meshes('parasol', ['Pool parasol']),
   meshes('carving', ['Courtyard figure']),
+  meshes('canoe', ['Outrigger canoe', 'Gunwale', 'Ama']),
 ])
 const cloth = new T.MeshLambertMaterial({ side: T.DoubleSide })
 cloth.onBeforeCompile = (s) => {

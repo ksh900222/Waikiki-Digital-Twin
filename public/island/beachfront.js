@@ -1,3 +1,5 @@
+import { beachRentals } from './rentals.js'
+import { rescue } from './rentalPlan.js'
 import { dukes } from './dukes.js'
 import { moanaBar } from './moanaBar.js'
 import { concessionFront, bistroWalk } from './beachsideBistro.js'
@@ -197,7 +199,7 @@ function publicBuildings(f) {
     lamp(f, ...p)
 }
 // Lifeguard tower on crossed trestles with a fabric shade and seaward lookout.
-function watch(g, y) {
+function watch(g, y, shade = blue) {
   for (const s of [-1, 1]) {
     const leg = g.sub(s * 1.203, 0)
     for (const d of [-1, 1]) {
@@ -213,12 +215,12 @@ function watch(g, y) {
   g.solid('koa', 0, y + 2.245, 0, 3.894, 0.222, 3.242, white)
   g.box(0, y + 2.933, -0.365, 2.524, 1.32, 2.179, 0xf8ecd0)
   g.box(0, y + 3.907, -0.365, 2.515, 0.784, 2.124, 0x2a4a5d)
-  g.box(0, y + 4.582, -0.178, 3.793, 0.125, 3.167, blue)
+  g.box(0, y + 4.582, -0.178, 3.793, 0.125, 3.167, shade)
   for (let j = 0; j < 4; j++) {
     const edge = g.sub(0, 0, j * PI * 0.5)
     const w = j % 2 ? 3.242 : 3.894,
       d = j % 2 ? 1.875 : 1.55
-    edge.box(0, y + 4.417, d - 0.171, w, 0.37, 0.101, blue)
+    edge.box(0, y + 4.417, d - 0.171, w, 0.37, 0.101, shade)
     edge.box(0, y + 3.244, d, w, 0.067, 0.076, white)
     for (let k = -2; k <= 2; k++) edge.pole(w * k * 0.235, y + 2.802, d, 0.06, 0.922, white)
     if (j !== 2) edge.sign(0, y + 2.893, d + 0.051, 1.755, 0.451, 'LIFEGUARD', '#fffde9', '#bd312d')
@@ -337,6 +339,14 @@ export function beachfront(work, map) {
   beachBar(f)
   hotelFronts(f)
   dukes(f, map)
+  beachRentals(f, map)
+  watch(f.sub(...rescue), 2, white)
+  // Short row along the Tower Wing, clear of the rescue steps.
+  for (let i = 0; i < 3; i++) {
+    const row = f.sub(30.54 + i * 3.287, 111.212 - i * 0.265, 0.082)
+    canopy(row, 2, 0x428eb1, 0.74)
+    for (const s of [-1, 1]) lounger(row.sub(s * 0.68, 0.55), 2, 0xdbebea)
+  }
   fence(
     f,
     [
