@@ -278,7 +278,7 @@ function minerals({ frame, desk, wall, W, lights }) {
   desk(-0.24, -7.043, 2.552, pale)
   for (const s of [-1, 1]) lights(s * (W - 0.662), -3.714, 6.76)
 }
-function mannequin(g, shirt, denim) {
+export function mannequin(g, shirt, denim) {
   g.foot(0.689, 0.53)
   g.box(0, 0.037, 0, 0.63, 0.064, 0.478, iron)
   g.put('oval', 0, 1.706, 0, 0.198, 0.266, 0.211, iron)

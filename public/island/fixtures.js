@@ -1,3 +1,4 @@
+import { seasideLabels, seasideViews } from './seaside333.js'
 import { laneLabels, laneViews } from './royalLane.js'
 import { hys } from './hys.js'
 import { ululani, iceAtlas } from './ululani.js'
@@ -313,6 +314,7 @@ export function components(room, assets, dining) {
   }
   if (name === 'Kings & Queens') kingsAtlas(ctx)
   if (Object.hasOwn(laneViews, name)) laneLabels(ctx)
+  if (Object.hasOwn(seasideViews, name)) seasideLabels(ctx,name)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   const atlas = new T.CanvasTexture(canvas)

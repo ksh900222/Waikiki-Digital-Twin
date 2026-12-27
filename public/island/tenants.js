@@ -1,3 +1,4 @@
+import { ross, golf } from './seaside333.js'
 import { topped, cuckoo } from './royalLane.js'
 import { ululani } from './ululani.js'
 import { burger, pina } from './foodHall.js'
@@ -15,6 +16,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [ross]: ['dress',27.78,0x195d98,0xc7c3b9,'pair'],
+  [golf]: ['gift',12.07,0x983735,0xc8b99f,'pair'],
   [cuckoo]: ['bar', 17.04, 0xa26347, 0xaf755e, 'pair'],
   [topped]: ['grill', 17.04, 0xa26347, 0xaf755e, 'pair'],
   "P.F. Chang's": ['dining', 12.88, 0x752322, 0x8a6252, 'left'],
@@ -259,6 +262,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === ross ? 26.36 : title === golf ? 7.18 :
     title === 'Nalu Health Bar' ? 8.31 :
     title === 'Coco Mango' ? 6.68 :
     title === 'Breakout Waikiki' ? 8.226 :
@@ -307,7 +311,7 @@ export function fit(title, tile, w, seed = 0) {
                         ? Math.max(w, 6.48)
                         : w
   const entry =
-    title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
+    title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,
     depth,

@@ -1,3 +1,4 @@
+import { seasideFront, seasideViews } from './seaside333.js'
 import { cuckoo, laneFront } from './royalLane.js'
 import { hys, hysFront } from './hys.js'
 import { ululani, iceFront } from './ululani.js'
@@ -408,6 +409,7 @@ export function landmarks(work, map) {
           work.shop(f, args[0], '', -1, args[3])
           return oceanFront(work, parasol)
         }
+        if (Object.hasOwn(seasideViews, args[1])) return seasideFront(f, args[1])
         if (args[1] === cuckoo) return laneFront(f, parasol)
         if (args[1] === hys) return hysFront(f)
         if (args[1] === ululani) return iceFront(f)

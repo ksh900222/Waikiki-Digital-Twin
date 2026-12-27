@@ -12,6 +12,8 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  Ross: 15.48,
+  Golf: 6.38,
   'Coco Mango': 6.372,
   'Breakout Waikiki': 2.144,
   'Crazy Shirts': 7.452, 'ABC Stores 78': 8.69,
@@ -390,5 +392,31 @@ test('Lewers court faces the public paths with a clear boutique doorway and two 
     assert.ok(Math.hypot(q[0] - p[0], q[1] - p[1]) > 1.5)
     assert.equal(q[2], p[2])
     assert.equal(courtVisitor(p, { blocked: () => true }), p)
+  }
+})
+
+test('Seaside 333 keeps both shop entrances clear and merges the vacant bay into Ross', async () => {
+  const { seasideFront, seasideRows, ross, golf } = await import('../public/island/seaside333.js')
+  const rows = seasideRows([[-66, -281.8], [-72, -275.24, 0, 8.89, ross], [-78, -268.68, 0, 8.89, golf]])
+  assert.equal(rows.length, 2)
+  assert.equal(rows[0][3], 17.78)
+  for (const name of [ross, golf]) {
+    let rooms = 0
+    const facade = new Proxy({
+      sub: () => facade,
+      room(x, y, z, w, h, title, tile, panes, [center, gap]) {
+        rooms++
+        assert.equal(title, name)
+        assert.equal(w, widths[name])
+        assert.equal(center, fit(name, tile, w).entry)
+        assert.equal(panes.length, name === ross ? 23 : 9)
+        for (const [u, v, , dx, dy] of panes) {
+          assert.ok(Math.abs(u) + dx / 2 <= w / 2)
+          if (v - dy / 2 < 0) assert.ok(Math.abs(u - center) - dx / 2 >= gap - .001)
+        }
+      },
+    }, { get: (o, k) => o[k] ?? (() => {}) })
+    seasideFront(facade, name)
+    assert.equal(rooms, 1)
   }
 })
