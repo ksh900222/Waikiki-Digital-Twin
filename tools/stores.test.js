@@ -43,6 +43,7 @@ const widths = {
   'AKELA JEWELRY': 3.72,
   'HI PARADISE': 3.72,
   'ABC STORES': 11.86,
+  'Dean & Deluca': 8.44,
   'ABC Stores 17': 8.85,
   'ABC Stores 35': 13.01,
   'ABC Stores 52': 13.94,
@@ -150,7 +151,10 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
       for (const [x, z, a, b] of room.obstacles)
         assert.ok(Math.abs(x) + a <= width / 2 + 0.001 && z + b <= 0.001 && z - b >= -depth - 0.001, name)
       for (const batch of model.scene.children) {
-        assert.ok(batch.instanceMatrix.array.every(Number.isFinite), name)
+        // Catch a missing dimension that shifts the colour into a scale slot.
+        const matrix = batch.instanceMatrix.array
+        assert.ok(matrix.every(Number.isFinite), name)
+        assert.ok(matrix.every(v => Math.abs(v) <= Math.max(width, depth, 6) + 1), name)
         assert.ok(batch.instanceColor.array.every(Number.isFinite), name)
         assert.equal(batch.material.uniforms.reflections, glass)
       }
@@ -200,4 +204,18 @@ test('ABC markets keep branch-specific glazing and orient the Koa entrance to th
     assert.ok(glass.some(([u,,,len]) => Math.abs(u - marketViews[name].glass[1]) < len/2))
     for (const [u,,,len] of glass) assert.ok(Math.abs(u - centre) >= radius + len/2)
   }
+})
+
+test('Royal Hawaiian deli keeps the entry left of its pier and the tote display behind glass', async () => {
+  const { deli, deliFront, deliViews } = await import('../public/island/delicatessen.js')
+  const calls = []
+  const cart = { pole() {}, box() {}, block() {}, plant() {} }
+  deliFront({ room: (...args) => calls.push(args), solid() {}, box() {}, sign() {}, sub: () => cart },
+    widths[deli], 3.79, 3.11, 6.1)
+  const [, , , width, , name, , [[x, , , span]], [centre, radius]] = calls[0]
+  assert.equal(name, deli)
+  assert.equal(fit(name, 3, width).entry, 0)
+  assert.ok(centre + radius < x - span / 2)
+  assert.ok(Math.abs(deliViews.entry[1] - centre) < radius)
+  assert.ok(Math.abs(deliViews.glass[1] - x) < span / 2)
 })

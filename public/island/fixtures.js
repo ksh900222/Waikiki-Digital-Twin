@@ -116,6 +116,7 @@ export function components(room, assets, dining) {
     'Waffle and Berry': ['WAFFLES', 'BOWLS', 'TOPPINGS'],
     'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
     "Luigi's Pizza": ['PIZZA', 'SLICES', 'DRINKS'],
+    'Dean & Deluca': ['BAKERY', 'DELI', 'COFFEE'],
     EbiNomi: ['SHRIMP', 'CURRY', 'PLATES'],
     'SATO SEAFOOD': ['POKE', 'DONBURI', 'SEAFOOD'],
     'Donut King': ['GLAZED', 'FILLED', 'COFFEE'],

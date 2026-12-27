@@ -1,3 +1,4 @@
+import { deli, deliViews, furnishDeli } from './delicatessen.js'
 import { marketViews, marketFinishes, furnishMarket } from './abcMarkets.js'
 import { kingsViews, furnishKings } from './kings.js'
 import { aloViews } from './alo.js'
@@ -6,6 +7,7 @@ import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 export const boutiqueViews = {
   ...resortViews,
   ...marketViews,
+  [deli]: deliViews,
   'Kings & Queens': kingsViews,
   alo: aloViews,
   'Tori Richard': {
@@ -18,6 +20,7 @@ export const boutiqueViews = {
 export const boutiqueFinishes = {
   ...resortFinishes,
   ...marketFinishes,
+  [deli]: [0xfffbf3, 0xfffdf9, 0xad9480, 0.27, 4],
   'Kings & Queens': [0xfffcf3, 0xfffcf8, 0xd9b692, 0.23, 4],
   'Tori Richard': [0xffefd9, 0xfff6e8, 0xe1c7a3, 0.37, 1],
   'Mānoa Chocolate': [0x1e573e, 0xefeee2, 0x504f4d, 0.53, 0],
@@ -39,6 +42,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (name === deli) return furnishDeli(f)
   if (Object.hasOwn(marketViews, name)) return furnishMarket(name, f)
   if (name === 'Kings & Queens') return furnishKings(f)
   if (Object.hasOwn(resortPlans, name)) return resortPlans[name](f)

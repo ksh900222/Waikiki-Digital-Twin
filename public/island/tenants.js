@@ -8,6 +8,7 @@ const bays = {
   'Starbucks Royal Hawaiian': ['coffee', 7.83, 0x155143, 0x685448, 'left'],
   'Starbucks A102': ['coffee', 9.44, 0x155143, 0x393637, 'back'],
   'Starbucks Marriott Lobby': ['coffee', 5.66, 0x155143, 0xa78d70, 'back'],
+  'Dean & Deluca': ['market', 9.45, 0x272423, 0xad9480, 'left'],
   'ABC Stores 17': ['market', 13.45, 0x684427, 0xd7caba, 'left'],
   'ABC Stores 35': ['market', 17.2, 0x173b79, 0xe1d6c1, 'pair'],
   'ABC Stores 52': ['market', 18.9, 0x192e50, 0xe1d6c1, 'right'],
