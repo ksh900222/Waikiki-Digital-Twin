@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Aloha Steak House': 18.14,
+  'The Butcher Bar': 8.98,
   "Sam's Kitchen": 10.54,
   'Honolulu Skewer House': 10.54,
   'Big Island Burgers': 9.1,

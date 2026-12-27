@@ -1,3 +1,4 @@
+import { butcher, aloha } from './marineSurf.js'
 import { ramp, lobby, desk } from './lauulaDrive.js'
 import { marketWalk, garage, passageDepth } from './seaside325.js'
 import { bario, noodle } from './stix.js'
@@ -36,6 +37,8 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [butcher]: ['bar', 9.24, 0x61321f, 0x584840, 'back'],
+  [aloha]: ['dining', 13.44, 0x392c23, 0x504c47, 'back'],
   [noa]: ['gift', noaDepth, 0x264f41, 0xd8c7a9, 'pair'],
   [collective]: ['gift', galleryDepth, 0x385633, 0xd1bfa9, 'pair'],
   [honolua]: ['surf', 31, 0x245061, 0xccc3ae, 'pair'],

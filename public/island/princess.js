@@ -1,3 +1,4 @@
+import { marineFront, marineBay, terraceBlocked } from './marineSurf.js'
 import { rampFront, centerFront, centerSide, wind } from './lauulaDrive.js'
 import { passageFront } from './seaside325.js'
 import { bario, noodle, stixFront } from './stix.js'
@@ -383,6 +384,8 @@ function avenues({ strip }) {
 }
 export function landmarks(work, map) {
   const { strip } = work
+  const blocked = map.blocked
+  map.blocked = (x, z) => blocked(x, z) || terraceBlocked(x, z)
   const districtWork = { ...work, clear: map.clearOfRoad }
   // Keep the base walking routes, replacing only the two retail wings.
   base(
@@ -394,6 +397,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
+        if (marineBay(x, z)) return { box() {} }
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
@@ -408,6 +412,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === "Crackin' Kitchen") return marineFront(f)
         if (args[1] === 'Honolulu Souvenirs' || args[1] === 'Lei Lei （3rd floor room 303）') return
         if (args[1] === noodle) return rampFront(f)
         if (args[1] === 'Affordable Tours') return centerFront(f)

@@ -1,3 +1,4 @@
+import { butcher, aloha, marineViews } from './marineSurf.js'
 import { ramp, lobby, desk, wind, lauKeys, lauViews } from './lauulaDrive.js'
 import { marketWalk, garage, passageKeys, passageViews } from './seaside325.js'
 import { bario, noodle } from './stix.js'
@@ -70,6 +71,8 @@ const branchLabels = {
   [tommy]: '비치워크 298 · 1층 의류 매장',
   [ihop]: '와이키키 말리아 · IHOP 대기실과 창가 홀',
   [rivals]: '와이키키 말리아 · 라이벌스 스포츠 라운지',
+  [butcher]: '마린 서프 · 더 부처 바',
+  [aloha]: '마린 서프 · 알로하 스테이크 하우스',
   [desk]: '라우울라 모퉁이 · 투어 안내',
   [lobby]: '공동 현관 · 레이레이 주얼리 303호',
   [ramp]: '라우울라 · 쇼핑 플라자 주차장',
@@ -228,7 +231,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(lauViews, room.name) || Object.hasOwn(passageViews, room.name) || room.name === bario || room.name === noodle || room.name === han || room.name === ihop || room.name === rivals || room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(marineViews, room.name) || Object.hasOwn(lauViews, room.name) || Object.hasOwn(passageViews, room.name) || room.name === bario || room.name === noodle || room.name === han || room.name === ihop || room.name === rivals || room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -257,7 +260,7 @@ export function retailControls(rooms) {
         const p = point.clone().addScaledVector(n, name === ihop ? 6.183 : 5.29)
         if (!map.blocked(p.x, p.z)) return p
       }
-      if (Object.hasOwn(lauViews, name)) {
+      if (Object.hasOwn(marineViews, name) || Object.hasOwn(lauViews, name)) {
         const p = point.clone().addScaledVector(n, name === ramp ? 4.96 : 4.64)
         if (!map.blocked(p.x, p.z)) return p
       }
@@ -499,7 +502,7 @@ export function retailControls(rooms) {
         enter.click()
     })
     const original = slug(query.get('shop') || '')
-    const requested = original === 'hawaiian-asian-cafe' ? slug(aroma) : original === 'sacred-art-tattoo' ? slug(ohana) : original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
+    const requested = original === 'crackin-kitchen' ? slug(butcher) : original === 'hawaiian-asian-cafe' ? slug(aroma) : original === 'sacred-art-tattoo' ? slug(ohana) : original === 'gnc' ? 'target' : original === 'mes-bar-b-que' ? 'hanul-bbq' : original
     let initial = options.get(requested === 'abc' ? 'abc-stores-35' : requested)
     nav.tick = (dt) => {
       if (initial) {

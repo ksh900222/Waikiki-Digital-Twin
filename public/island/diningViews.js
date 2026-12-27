@@ -1,3 +1,4 @@
+import { marineViews } from './marineSurf.js'
 import { stixViews } from './stix.js'
 import { hanViews } from './han.js'
 import { maliaViews } from './malia.js'
@@ -44,6 +45,7 @@ export const diningViews = {
   [ocean]: oceanViews,
   ...maliaViews,
   ...stixViews,
+  ...marineViews,
   ...hanViews,
   ...gyuViews,
   ...kuhioBarViews,
