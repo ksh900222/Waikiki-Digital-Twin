@@ -1,3 +1,4 @@
+import { burger, pina } from './foodHall.js'
 import { brunch, grind } from './kuhioBreakfast.js'
 import { uplift, nene } from './kaiulani209.js'
 import { greek, wash } from './paradise.js'
@@ -167,6 +168,8 @@ const bays = {
   'Nā Hōkū': ['jewel', 8.3, 0x133f52, 0xcfb794, 'pair'],
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
   Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
+  [burger]: ['dining', 18.91, 0x99602f, 0x95745a, 'pair'],
+  [pina]: ['dining', 18.91, 0x99602f, 0x95745a, 'pair'],
   'Ginza Bairin': ['dining', 12.48, 0x752e82, 0x665347, 'left'],
   'Lahaina Shave Ice': ['gelato', 5.98, 0x49bcca, 0xcccbc0, 'back'],
   Arancino: ['dining', 12.89, 0x8b3426, 0xb89364, 'pair'],
@@ -254,6 +257,7 @@ export function fit(title, tile, w, seed = 0) {
     title === 'Nalu Health Bar' ? 8.31 :
     title === 'Coco Mango' ? 6.68 :
     title === 'Breakout Waikiki' ? 8.226 :
+    title === burger || title === pina ? 25.28 :
     title === 'Ginza Bairin' ? 11.32 :
     title === 'Lahaina Shave Ice' ? 5.62 :
     title === 'Arancino' ? 8.64 :

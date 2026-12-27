@@ -1,3 +1,4 @@
+import { hallViews, hallAtlas } from './foodHall.js'
 import { grind, grindPrint } from './kuhioBreakfast.js'
 import { uplift, upliftAtlas } from './kaiulani209.js'
 import { greek, wash, paradiseLabels } from './paradise.js'
@@ -308,6 +309,7 @@ export function components(room, assets, dining) {
     ctx.fillText('S H O R', 256, 176)
   }
   if (name === 'Kings & Queens') kingsAtlas(ctx)
+  if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -356,6 +358,9 @@ export function components(room, assets, dining) {
     frost: box,
     landscape: box,
     damask: box,
+    stallSign: box,
+    waveArt: box,
+    brick: box,
     gingham: box,
     islandTee: upholstery,
     braid: upholstery,
@@ -607,6 +612,28 @@ export function components(room, assets, dining) {
         a*=.51+.55*smoothstep(.018,.058,leaf)*smoothstep(.045,.093,dotDetail);
         gloss=.014;
        #endif
+       #ifdef PART_stallSign
+        float band=tint.r+2.*tint.g;
+        a=texture2D(labels,vec2(tex.x,1.-.125*(band+.98-.96*tex.y))).rgb;
+       #endif
+       #ifdef PART_brick
+        vec2 masonry=tex*vec2(20.,27.);
+        masonry.x+=.5*mod(floor(masonry.y),2.);
+        vec2 brickEdge=abs(fract(masonry)-.5);
+        float mortar=smoothstep(.45,.49,max(brickEdge.x,brickEdge.y));
+        float clay=fract(sin(dot(floor(masonry),vec2(47.,127.)))*1568.);
+        a=mix(a*(.52+.78*clay),vec3(.53,.44,.39),mortar);
+       #endif
+       #ifdef PART_waveArt
+        vec2 uv=tex*vec2(1.4,1.);
+        a=mix(vec3(.92,.37,.45),vec3(.98,.81,.4),1.-uv.y);
+        if(distance(uv,vec2(.84,.624))<.194)a=vec3(1.,.87,.28);
+        for(int i=0;i<4;i++){
+          float surf=uv.y-.52+.119*float(i)-.12*sin(6.*uv.x+float(i));
+          if(surf<0.)a=mix(vec3(.032,.35,.55),vec3(.24,.78,.73),float(i)/4.);
+          if(abs(surf)<.015)a=vec3(.95,.86,.64);
+        }
+       #endif
        #ifdef PART_gingham
         vec2 checks=tex*vec2(21.,20.);
         vec2 contrast=1.-smoothstep(vec2(.13),vec2(.54),fwidth(checks));
@@ -857,7 +884,7 @@ export function components(room, assets, dining) {
        #if defined(PART_light) || defined(PART_spot)
         rgb=a*3.;
        #endif
-       #if defined(PART_logo) || defined(PART_menu) || defined(PART_surf)
+       #if defined(PART_stallSign) || defined(PART_logo) || defined(PART_menu) || defined(PART_surf)
         rgb+=a*.51;
        #endif
        #ifdef PART_frost

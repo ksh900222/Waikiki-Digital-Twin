@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Banzai Burger': 24.42,
+  'La Piña Cantina': 24.42,
   'Nalu Health Bar': 7.74,
   'Ginza Bairin': 10.8,
   'Lahaina Shave Ice': 5.39,
@@ -512,4 +514,35 @@ test('Regency restaurant entrances share a street edge and the shave ice hatch s
   }, { get: (o, key) => o[key] ?? (() => {}) })
   for (const row of units) westFront(face, row[4])
   assert.deepEqual(portals, [gin, ara, ice])
+})
+
+test('Kuhio counters share a continuous dining room with an open street entrance and service hatch', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { burger, pina, hallViews, hallFront, hallRows, hallWidth } = await import('../public/island/foodHall.js')
+  const rows = hallRows(JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url))).fronts)
+  assert.deepEqual(rows.filter(r => [burger, pina].includes(r[4])).map(r => r[4]), [burger])
+  let count = 0
+  const face = new Proxy({
+    room(x, y, z, w, h, title, tile, panes) {
+      count++
+      assert.deepEqual(title.variants, [burger, pina])
+      assert.equal(w, hallWidth)
+      assert.equal(panes.length, 15)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2)
+        if (v - dy / 2 < 0) {
+          assert.ok(Math.abs(u) - dx / 2 >= 1.36)
+          assert.ok(u + dx / 2 <= -10.66 || u - dx / 2 >= -6.01)
+        }
+      }
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  hallFront(face, 'parasol')
+  assert.equal(count, 1)
+  const a = sample(burger, hallWidth), b = sample(pina, hallWidth)
+  assert.deepEqual(a.bounds, b.bounds)
+  assert.deepEqual(a.parts, b.parts)
+  assert.ok(a.parts.filter(p => p.kind === 'stallSign').length >= 4)
+  assert.deepEqual(hallViews[burger].case, hallViews[pina].burger)
+  assert.deepEqual(hallViews[pina].case, hallViews[burger].cantina)
 })

@@ -1,3 +1,4 @@
+import { hallViews } from './foodHall.js'
 import { nalu, naluViews } from './lewersCourt.js'
 import { westViews } from './beachWest.js'
 import { chang, changViews } from './plazaWest.js'
@@ -17,6 +18,7 @@ import { deckViews } from './hyattPlan.js'
 export const diningViews = {
   [chang]: changViews,
   [nalu]: naluViews,
+  ...hallViews,
   ...westViews,
   ...walkViews,
   ...targetViews,
