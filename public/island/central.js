@@ -1,6 +1,8 @@
+import { cookieFronts, cookieTrim } from './cookies.js'
 // Distances in metres inferred from case modules and door leaves.
 // The aperture is centred on the room, the customer entrance may be offset.
 export const fronts = {
+  ...cookieFronts,
   'Holoholo Café & Market': [7.92, 0, 1.367, 'HOLOHOLO', '#303231', '#f6dd42'],
   Mikawon: [2.17, 0, 0.86, 'Korean Restaurant', '#fff2d5', '#a23828'],
   'Musubi & Bento IYASUME': [3.48, 0, 0.788, 'Musubi & Bento  IYASUME', '#fff7e9', '#272329'],
@@ -48,6 +50,7 @@ export function shopFront(f, name, w, y, h, top) {
   f.room(0, y, 0.31, span, h, name, 3, glass, [door, half, 0.041, 0])
   f.box(0, b + height, 0.447, span, 0.075, 0.094, frame)
   f.box(0, top - 0.389, 0.423, w, 0.811, 0.467, korean ? white : frame)
+  if (Object.hasOwn(cookieFronts, name)) return cookieTrim(f, name, span, half, b, top)
   if (market) {
     // The atlas stores every word on a 340 × 60 strip. Sample a
     // letter-sized region for each individually painted character.

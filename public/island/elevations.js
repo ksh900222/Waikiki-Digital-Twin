@@ -4,7 +4,10 @@ import { buildings } from '../city.js'
 
 // A procedural ground-floor pier can stick through an independent shop
 // portal. Project both of its local half axes onto the storefront frame.
-export function portalClearance(fronts) {
+export function portalClearance(fronts, width = 0.48, depth = 0.78) {
+  const lateral = width / 2,
+    normal = depth / 2,
+    radius = Math.hypot(lateral, normal) + 0.005
   const bays = fronts
     .filter(([, , , w, name, , h]) => name && w >= 3.1 && h >= 3)
     .map(([x, z, a, w]) => ({ x, z, c: Math.cos(a), s: Math.sin(a), half: w / 2 - 0.16 }))
@@ -15,16 +18,19 @@ export function portalClearance(fronts) {
       const dx = x - b.x,
         dz = z - b.z
       const distance = dx * b.s + dz * b.c - 0.31
-      if (Math.abs(distance) > 0.47) return false
+      if (Math.abs(distance) > radius) return false
       const along = Math.abs(dx * b.c - dz * b.s)
       const co = Math.abs(c * b.c + s * b.s),
         si = Math.abs(c * b.s - s * b.c)
-      if (Math.abs(distance) > 0.24 * si + 0.39 * co + 0.005 || along > b.half + 0.24 * co + 0.39 * si)
+      if (Math.abs(distance) > lateral * si + normal * co + 0.005 || along > b.half + lateral * co + normal * si)
         return false
       // Also reject glancing misses at the ends of the opening.
       const u = dx - 0.31 * b.s,
         v = dz - 0.31 * b.c
-      return Math.abs(u * c - v * s) <= 0.245 + b.half * co && Math.abs(u * s + v * c) <= 0.395 + b.half * si
+      return (
+        Math.abs(u * c - v * s) <= lateral + 0.005 + b.half * co &&
+        Math.abs(u * s + v * c) <= normal + 0.005 + b.half * si
+      )
     })
   }
 }
@@ -34,6 +40,7 @@ export function portalClearance(fronts) {
 const key = (x, z, u, v, h) => [x, z, u, v, h].map((t) => Math.round(t * 10)).join(',')
 export function elevations(scene, map, kit, assets, profile) {
   const clipsShop = portalClearance(map.streets.fronts)
+  const tallPier = portalClearance(map.streets.fronts, 0.58, 1.23)
   const edges = new Map()
   let kind
   const tones = new Map([
@@ -78,6 +85,11 @@ export function elevations(scene, map, kit, assets, profile) {
           ((h === 0.18 && d === 1.21) || (w === 0.58 && d === 1.23))
         )
           return
+        // Preserve the upper portion of tower fins above the shop fascia.
+        if (shape === 'box' && w === 0.58 && d === 1.23 && h > 35 && tallPier(x, z, args[1])) {
+          const cut = 6.1 - (y - h / 2)
+          if (cut > 0) return kit.put(shape, x, y + cut / 2, z, w, h - cut, d, ...args)
+        }
         kit.put(shape, x, y, z, w, h, d, ...args)
       },
     },

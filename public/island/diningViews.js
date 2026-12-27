@@ -1,6 +1,8 @@
+import { cookieViews } from './cookies.js'
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
 export const diningViews = {
+  ...cookieViews,
   'Musubi Cafe Iyasume Monarch': {
     entry: ['모나크 · 팬과 기념품', 0.347, -0.682, -0.17, -0.07],
     case: ['도시락과 벽면 메뉴', -0.568, -3.684, -1.271, -0.276],

@@ -1,3 +1,5 @@
+import { shopFront } from './island/central.js'
+import { outrigger as cookieStore } from './island/cookies.js'
 import * as T from './three.module.min.js'
 import { inscription } from './finishes.js'
 import { PI, cos, sin } from './geometry.js'
@@ -122,20 +124,26 @@ export function outrigger({ strip }, map) {
     const b = f.sub(x, 0)
     const edge = tile === 1 ? 0x103651 : 0x543727
     b.box(0, 4, -2.06, w, 3.82, 0.14, edge)
-    b.display(0, 3.94, -1.96, w - 0.16, 3.43, tile, title, 0)
-    b.pane(0, 3.81, 0.39, w - 0.25, 3.18)
-    b.solid('shell', 0, 2.25, -0.78, w, 0.14, 2.55, stone)
-    b.box(0, 5.6, -0.63, w, 0.55, 2.29, edge)
-    b.sign(
-      0,
-      5.63,
-      0.537,
-      Math.min(6.8, title.length * 0.39),
-      0.5,
-      title,
-      tile === 1 ? '#103651' : '#493023',
-      '#ffebb2',
-    )
+    const cookie = b.projected && title === 'Honolulu Cookie Company'
+    if (cookie) {
+      b.box(0, 3.78, 0.066, w, 3.11, 0.125, edge)
+      shopFront(b, cookieStore, w - 0.16, 3.78, 3.11, 5.89)
+    } else {
+      b.display(0, 3.94, -1.96, w - 0.16, 3.43, tile, title, 0)
+      b.pane(0, 3.81, 0.39, w - 0.25, 3.18)
+      b.solid('shell', 0, 2.25, -0.78, w, 0.14, 2.55, stone)
+      b.box(0, 5.6, -0.63, w, 0.55, 2.29, edge)
+      b.sign(
+        0,
+        5.63,
+        0.537,
+        Math.min(6.8, title.length * 0.39),
+        0.5,
+        title,
+        tile === 1 ? '#103651' : '#493023',
+        '#ffebb2',
+      )
+    }
     b.solid('shell', 0, 6.04, 0.33, w, 0.31, 0.72, white)
     b.box(0, 7.99, -2.2, w, 3.78, 0.21, bronze)
     b.display(0, 8, -2.04, w - 0.25, 3.77, tile === 1 ? 2 : 3)
@@ -146,6 +154,7 @@ export function outrigger({ strip }, map) {
     }
     for (const s of [-1, 1]) {
       b.solid('shell', s * (w / 2 - 0.079), 6, -0.4, 0.16, 7.75, 2.03, white)
+      if (cookie) continue
       for (const i of [0.041, 1.06, w * 0.331]) b.solid('brass', s * i, 3.84, 0.436, 0.061, 3.15, 0.092, edge)
       b.pole(0.152 * s, 3.59, 0.53, 0.037, 0.58, gold)
       b.solid('koa', s * w * 0.307, 2.58, -0.24, w * 0.339, 0.59, 0.98, edge)

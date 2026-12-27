@@ -53,3 +53,12 @@ test('Only fixed glass panels reflect, including on the offset Beach Walk entran
     assert.equal(count, 1)
   }
 })
+
+test('Beach Walk tower fin overlaps the right shop window and needs the full fin depth', () => {
+  const row = [-409.55, -227.8, -2.3023, 9.19, 'Honolulu Cookie Company', 0, 4.1]
+  const fin = portalClearance([row], 0.58, 1.23)
+  assert.ok(fin(-410.94546, -226.24545, row[2]))
+  const near = portalClearance([[0, 0, 0, 6, 'shop', 0, 4.1]], 0.58, 1.23)
+  assert.ok(near(0, 0.89, 0))
+  assert.ok(!near(0, 0.99, 0))
+})

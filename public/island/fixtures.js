@@ -1,5 +1,5 @@
 import * as T from '../three.module.min.js'
-import { pouch, packetLabels } from './packages.js'
+import { pouch, packetLabels, giftWrap } from './packages.js'
 import { env } from '../environment.js'
 
 const box = new T.BoxGeometry()
@@ -232,6 +232,7 @@ export function components(room, assets, dining) {
     spot: tube,
     stock: box,
     pouch,
+    carton: box,
     aloha: box,
     printSkirt: cone,
     light: box,
@@ -326,6 +327,7 @@ export function components(room, assets, dining) {
         { length: 4 },
         (_, i) => lights[Math.floor(i * Math.max(lights.length / 4, 1))] ?? new T.Vector4(0, 0, 0, 0),
       )
+    if (groups.has('carton')) uniforms.wrap = { value: giftWrap() }
     if (groups.has('pouch')) uniforms.packagePrint = { value: packetLabels() }
     for (const [kind, group] of groups) {
       const material = new T.ShaderMaterial({
@@ -350,6 +352,9 @@ export function components(room, assets, dining) {
       uniform sampler2D albedo,stone,labels;
       #ifdef PART_pouch
        uniform sampler2D packagePrint;
+      #endif
+      #ifdef PART_carton
+       uniform sampler2D wrap;
       #endif
       uniform float elapsed;
       uniform float day,tile,warmth,reflections;
@@ -434,6 +439,11 @@ export function components(room, assets, dining) {
         a=texture2D(packagePrint,vec2((slot+.028+tex.x*.944)/6.,tex.y)).rgb;
         a*=.956+.044*cos(tex.x*68.+sin(tex.y*8.)*3.);
         gloss=.19;
+       #endif
+       #ifdef PART_carton
+        vec4 ink=texture2D(wrap,tex);
+        a=mix(a,ink.rgb,ink.a);
+        gloss=.27;
        #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);

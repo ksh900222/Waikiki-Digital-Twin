@@ -53,3 +53,48 @@ export function packetLabels() {
   labels.colorSpace = T.SRGBColorSpace
   return labels
 }
+
+// Original two-tone gift wrap. The clear canvas lets the instance colour
+// show through the unprinted areas, including on the sides of each carton.
+let wrap
+export function giftWrap() {
+  if (wrap) return wrap
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 256
+  const c = canvas.getContext('2d')
+  c.translate(128, 128)
+  c.fillStyle = '#fff1bc'
+  c.strokeStyle = '#fff1bc'
+  c.lineWidth = 3
+  c.strokeRect(-119, -119, 238, 238)
+  for (const sign of [-1, 1]) {
+    c.fillRect(-128, sign * 94 - 5, 256, 10)
+    for (let i = -3; i <= 3; i++) {
+      c.beginPath()
+      c.ellipse(sign * 96, i * 24, 5, 13, sign * (i % 2 ? 0.69 : -0.69), 0, Math.PI * 2)
+      c.fill()
+    }
+  }
+  c.fillStyle = '#274538'
+  c.beginPath()
+  c.ellipse(0, 0, 80, 82, 0, 0, Math.PI * 2)
+  c.fill()
+  c.stroke()
+  c.fillStyle = '#ffe3a1'
+  c.beginPath()
+  c.ellipse(0, -21, 22, 26, 0, 0, Math.PI * 2)
+  c.fill()
+  for (let i = -2; i <= 2; i++) {
+    c.beginPath()
+    c.ellipse(i * 6, -52, 4, 15, i * 0.37, 0, Math.PI * 2)
+    c.fill()
+  }
+  c.textAlign = 'center'
+  c.font = 'italic bold 27px Georgia'
+  c.fillText('Honolulu', 0, 34)
+  c.font = 'bold 12px Arial'
+  c.fillText('C O O K I E', 0, 55)
+  wrap = new T.CanvasTexture(canvas)
+  wrap.colorSpace = T.SRGBColorSpace
+  return wrap
+}

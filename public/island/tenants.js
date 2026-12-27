@@ -1,7 +1,11 @@
+import { beach, marriott, outrigger } from './cookies.js'
 import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [beach]: ['sweet', 8.6, 0x346348, 0xc59365, 'pair'],
+  [marriott]: ['sweet', 7.26, 0x305c4d, 0x956844, 'right'],
+  [outrigger]: ['sweet', 7.95, 0x346348, 0xb6885d, 'back'],
   'Musubi Cafe Iyasume Monarch': ['cafe', 10.778, 0x8d4327, 0x8e5842, 'back'],
   'Holoholo Café & Market': ['market', 14.97, 0x317479, 0xbda27e, 'pair'],
   Mikawon: ['grill', 12.879, 0x843021, 0x997255, 'right'],

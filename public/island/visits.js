@@ -1,3 +1,4 @@
+import { beach, marriott, outrigger } from './cookies.js'
 import { fronts } from './central.js'
 import { galleryViews, clearFloor, levelAt } from './galleryLevels.js'
 import { diningViews } from './diningViews.js'
@@ -9,6 +10,9 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  [beach]: '비치워크',
+  [marriott]: '메리어트',
+  [outrigger]: '아웃리거',
   'Musubi Cafe Iyasume Monarch': '퍼시픽 모나크',
   'Musubi & Bento IYASUME': '씨사이드',
   'Musubi Cafe Iyasume': '비치워크',
@@ -127,7 +131,9 @@ export function retailControls(rooms) {
         a.name.localeCompare(b.name, 'en'),
     )
     for (const room of chosen) {
-      const key = slug(room.name)
+      // The two unresolved street tags must not take the Beach Walk bookmark.
+      if (room.name === 'Honolulu Cookie Company') continue
+      const key = slug(room.name === beach ? 'Honolulu Cookie Company' : room.name)
       if (!key || options.has(key)) continue
       room.start = approach(room)
       if (!room.start) continue

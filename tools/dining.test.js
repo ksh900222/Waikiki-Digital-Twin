@@ -9,6 +9,9 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Honolulu Cookie Company Beach Walk': 5.84,
+  'Honolulu Cookie Company Marriott': 4.91,
+  'Honolulu Cookie Company Outrigger': 5.42,
   'Musubi Cafe Iyasume Monarch': 5.894,
   'Holoholo Café & Market': 7.92,
   Mikawon: 2.17,
@@ -236,4 +239,17 @@ test('Kūhiō has a walk-up pizza hatch and a transverse case, Lewers has a retu
   assert.ok(gelato.parts.some((p) => p.kind === 'glass' && p.a === 0 && p.dx > 3.8))
   assert.ok(lewers.parts.some((p) => p.kind === 'glass' && p.a === Math.PI / 2 && p.dx > 4.5))
   assert.equal(lewers.parts.filter((p) => p.kind === 'glass' && p.a === 0 && p.dx === 1.66).length, 3)
+})
+
+test('Cookie branches have individual footprints, two glazed exhibits and a clear centre entrance', () => {
+  const plans = new Set()
+  for (const [name, width] of Object.entries(widths)) {
+    if (!name.startsWith('Honolulu Cookie Company')) continue
+    const { parts, bounds } = sample(name, width)
+    plans.add(JSON.stringify(bounds))
+    assert.equal(parts.filter((p) => p.kind === 'glass').length, 4)
+    assert.ok(parts.filter((p) => p.kind === 'carton').length > 100)
+    assert.ok(bounds.every(([x, z, dx, dz]) => z + dz < -1.3 || Math.abs(x) - dx > 0.4))
+  }
+  assert.equal(plans.size, 3)
 })

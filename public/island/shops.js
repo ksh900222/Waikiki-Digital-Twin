@@ -1,3 +1,4 @@
+import { beach, marriott } from './cookies.js'
 import { fronts, shopFront } from './central.js'
 import { entries } from './laylow.js'
 import * as T from '../three.module.min.js'
@@ -158,6 +159,10 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   // The two Iyasume entries have the same source tag. Keep the original
   // Beach Walk slug and give the Pacific Monarch unit its own destination.
   if (title === 'Musubi Cafe Iyasume' && Math.hypot(x - 346.01, z - 57.06) < 2) title = 'Musubi Cafe Iyasume Monarch'
+  if (title === 'Honolulu Cookie Company') {
+    if (Math.hypot(x + 409.55, z + 227.8) < 2) title = beach
+    if (Math.hypot(x - 390.55, z - 422.25) < 2) title = marriott
+  }
   const spec = shops[title]
   // Bridge the setback between the threshold and sidewalk, below the
   // primary pavement so its curbs and tactile tiles retain priority.
