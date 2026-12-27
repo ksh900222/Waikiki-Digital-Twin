@@ -1,3 +1,4 @@
+import { earls, approach } from './earls.js'
 import { ohana } from './ohana.js'
 import { eggs, arnold } from './saratoga.js'
 import { inn, bills, gallery, gem } from './walk280.js'
@@ -21,6 +22,7 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [earls]: ['grill', 21.87, 0x975d39, 0x99816c, 'pair'],
   [ohana]: ['salon', 7.16, 0x205347, 0x9a603e, 'pair'],
   [eggs]: ['gift', 8.03, 0x19615b, 0x965b3b, 'back'],
   [arnold]: ['bar', 11.88, 0xc68a50, 0x67362b, 'back'],
@@ -277,6 +279,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === earls ? 10 :
     title === ross ? 26.36 : title === golf ? 7.18 :
     title === 'Nalu Health Bar' ? 8.31 :
     title === 'Coco Mango' ? 6.68 :
@@ -339,7 +342,7 @@ export function fit(title, tile, w, seed = 0) {
     deck: isDeck(title),
     width: title === 'Kings & Queens' ? 18.8 : title === 'alo' ? 11.64 : isDeck(title) ? deckWidth : title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
     entry: title === 'alo' ? 1.71 : isDeck(title) ? -5.64 : title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
-    stairs: entries[title],
+    stairs: title === earls ? approach : entries[title],
     split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }

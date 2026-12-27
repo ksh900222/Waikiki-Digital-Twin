@@ -13,6 +13,7 @@ export function mirrorLens(lens, center, size, eye, projection, height = size) {
   return true
 }
 export function wallMirror(room, space, phone, projection) {
+  if (room.spec?.stairs?.openAir) return
   if (room.spec?.stairs) return landingGlass(room.spec.stairs, space, phone, projection)
   const pair = room.name === 'MONCLER'
   const alo = room.name === 'alo'

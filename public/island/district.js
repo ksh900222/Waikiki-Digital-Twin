@@ -1,3 +1,4 @@
+import { earlUpper } from './earls.js'
 import * as T from '../three.module.min.js'
 import { inscription } from '../finishes.js'
 import { blades, interior } from './shops.js'
@@ -236,13 +237,7 @@ function kalakaua({ strip }) {
     arch(centre, x, 7.486, 1.493, 1.412, 0xb39364)
   }
   centre.solid('koa', 0, 11.36, 1.08, 15.57, 0.394, 2.56, wood)
-  const earls = strip(-159.9, -15.71)
-  earls.cladding(0, 8.4, 0.799, 9.889, 4.31, true)
-  for (let k = -1; k <= 1; k++) {
-    earls.pane(k * 3.05, 8.72, 1.038, 2.768, 2.96)
-    earls.box(k * 3.05, 8.391, 1.434, 2.88, 0.107, 1.81, 0x286e87, 0.31)
-  }
-  inscription(earls, 'EARLS', 0, 6.735, 1.032, 3.22, 0.614, white)
+  earlUpper(strip(-160, -15.71))
 }
 // Mechanical screens, skylights and parking stalls on the stepped mall roof.
 function roofDeck({ strip }) {

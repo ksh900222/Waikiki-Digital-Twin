@@ -12,6 +12,7 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  "Earl’s": 4.22,
   'Ohana Tattoo Company': 5.7,
   "Eggs 'n Things": 5.46, "Arnold's Beach Bar & Grill": 7.98,
   'Side Street Inn': 5.532,

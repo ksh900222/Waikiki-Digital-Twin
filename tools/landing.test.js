@@ -39,3 +39,27 @@ test('Landing reflection maps the full door from either side and skips a coplana
     }
   }
 })
+
+test('Earls street entrance rises continuously to the dining landing with a clear stair axis', async () => {
+  const { earls, earlViews, earlFront, approach } = await import('../public/island/earls.js')
+  const { fit } = await import('../public/island/tenants.js')
+  let opening
+  const facade = new Proxy({
+    sub: () => facade,
+    room(...args) { opening = args },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  earlFront(facade)
+  const [, , , width, , name, tile, panels] = opening
+  assert.deepEqual(panels, [])
+  assert.equal(name, earls)
+  assert.equal(fit(name, tile, width).stairs, approach)
+  let last = 0
+  for (let i = 0; i < 1200; i++) {
+    const elevation = floorAt(approach, -i / 100)
+    assert.ok(elevation >= last && elevation - last < 0.006)
+    last = elevation
+  }
+  assert.equal(floorAt(approach, earlViews.entry[2]), 0)
+  assert.equal(floorAt(approach, earlViews.landing[2]), approach.rise)
+  assert.equal(last, approach.rise)
+})
