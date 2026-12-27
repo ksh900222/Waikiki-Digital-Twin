@@ -165,7 +165,9 @@ const bays = {
   'Nā Hōkū': ['jewel', 8.3, 0x133f52, 0xcfb794, 'pair'],
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
   Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
-  Arancino: ['dining', 10, 0x8b3426, 0xb89364, 'pair'],
+  'Ginza Bairin': ['dining', 12.48, 0x752e82, 0x665347, 'left'],
+  'Lahaina Shave Ice': ['gelato', 5.98, 0x49bcca, 0xcccbc0, 'back'],
+  Arancino: ['dining', 12.89, 0x8b3426, 0xb89364, 'pair'],
   SWIM: ['bar', deckDepth, 0x16849b, 0xe1d6c0, 'pair'],
   SHOR: ['dining', deckDepth, 0xb3875a, 0xe1d6c0, 'pair'],
   'Kirin Restaurant': ['dining', 11.2, 0x822622, 0xb46936, 'back'],
@@ -247,6 +249,9 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Ginza Bairin' ? 11.32 :
+    title === 'Lahaina Shave Ice' ? 5.62 :
+    title === 'Arancino' ? 8.64 :
     title === 'Crazy Shirts' ? 8.544 :
     title === 'ABC Stores 78' ? 9.486 :
     title === "P.F. Chang's" ? 14.72 :
@@ -288,7 +293,7 @@ export function fit(title, tile, w, seed = 0) {
                         ? Math.max(w, 6.48)
                         : w
   const entry =
-    title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
+    title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,
     depth,

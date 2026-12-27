@@ -1,3 +1,4 @@
+import { westViews } from './beachWest.js'
 import { chang, changViews } from './plazaWest.js'
 import { walkViews } from './beachWalkDining.js'
 import { targetViews } from './targetCafe.js'
@@ -14,6 +15,7 @@ import { cookieViews } from './cookies.js'
 import { deckViews } from './hyattPlan.js'
 export const diningViews = {
   [chang]: changViews,
+  ...westViews,
   ...walkViews,
   ...targetViews,
   ...breakfastViews,

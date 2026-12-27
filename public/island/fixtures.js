@@ -123,6 +123,7 @@ export function components(room, assets, dining) {
     'Slice of Waikiki': ['PIZZA', 'WINGS', 'DRINKS'],
     'Slice of Waikiki Pizza': ['BY THE SLICE', 'WHOLE PIES', 'SODA'],
     'Il Gelato Hawaii': ['GELATO', 'SORBETTO', 'ACAI'],
+    'Lahaina Shave Ice': ['SHAVE ICE', 'FLAVORS', 'TOPPINGS'],
     'Il Gelato': ['GELATO', 'AFFOGATO', 'COFFEE'],
     'Waffle and Berry': ['WAFFLES', 'BOWLS', 'TOPPINGS'],
     'Seoul Tofu House': ['SOONDUBU', 'BBQ', 'COMBOS'],
@@ -169,6 +170,7 @@ export function components(room, assets, dining) {
     'Slice of Waikiki': ['Cheese / Pepperoni', 'Chicken / Buffalo', 'Soda / Water'],
     'Slice of Waikiki Pizza': ['Cheese / Sausage', 'Classic / Veggie', 'Cola / Water'],
     'Il Gelato Hawaii': ['Chocolate / Vanilla', 'Mango / Lemon', 'Berry / Banana'],
+    'Lahaina Shave Ice': ['SHAVE ICE', 'FLAVORS', 'TOPPINGS'],
     'Il Gelato': ['Pistachio / Vanilla', 'Espresso / Gelato', 'Latte / Mocha'],
     'Waffle and Berry': ['Classic / Banana', 'Acai / Berry', 'Coconut / Honey'],
   }[name]
@@ -351,6 +353,8 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    landscape: box,
+    gingham: box,
     islandTee: upholstery,
     braid: upholstery,
     quilt: upholstery,
@@ -584,6 +588,22 @@ export function components(room, assets, dining) {
         float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
         a*=.966+.032*weave;
         gloss=.013;
+       #endif
+       #ifdef PART_landscape
+        float phase=5.*a.r+floor(p.z)*.9;
+        vec3 sky=mix(vec3(.95,.63,.33),vec3(.18,.38,.52),tex.y);
+        float ridge=.36+.12*cos(tex.x*5.+phase)+.068*sin(tex.x*17.+phase);
+        if(distance(tex*vec2(1.34,1.),vec2(.68+.34*sin(phase),.69))<.105)sky=vec3(1.,.89,.58);
+        a=tex.y<ridge?a:sky;
+        if(tex.y<.23+.085*sin(tex.x*5.+phase))a=vec3(.067,.156,.12);
+        a*=.71+.53*texture2D(stone,tex*.52).r;
+       #endif
+       #ifdef PART_gingham
+        vec2 checks=tex*vec2(21.,20.);
+        vec2 contrast=1.-smoothstep(vec2(.13),vec2(.54),fwidth(checks));
+        vec2 stripe=.5+.5*contrast*tanh(5.*sin(6.283185*checks));
+        a=mix(vec3(1.,.92,.83),vec3(.52,.015,.026),.5*(stripe.x+stripe.y));
+        gloss=.016;
        #endif
        #ifdef PART_islandTee
         vec2 printUV = (tex - vec2(.5,.54))*vec2(1.,1.25);

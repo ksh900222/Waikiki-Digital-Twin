@@ -12,6 +12,9 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Ginza Bairin': 10.8,
+  'Lahaina Shave Ice': 5.39,
+  Arancino: 8.12,
   "P.F. Chang's": 12.38,
   Taormina: 8.84,
   'Yard House': 9.3,
@@ -479,4 +482,33 @@ test('Beach Walk dining terraces reflect the sidelights but leave the central wa
     },
   }, { get: (o, key) => o[key] ?? (() => {}) })
   for (const name of Object.keys(walkPlans)) walkFront(face, name)
+})
+
+test('Regency restaurant entrances share a street edge and the shave ice hatch stays open', async () => {
+  const { beachRows, westFront, gin, ara, ice } = await import('../public/island/beachWest.js')
+  const { readFileSync } = await import('node:fs')
+  const rows = beachRows(JSON.parse(readFileSync(new URL('../public/assets/streets.json', import.meta.url))).fronts)
+  const units = [gin, ara, ice].map(name => {
+    const matches = rows.filter(r => r[4] === name)
+    assert.equal(matches.length, 1)
+    return matches[0]
+  })
+  const [a, b] = units
+  assert.equal(a[2], b[2])
+  assert.ok(Math.abs(Math.hypot(a[0] - b[0], a[1] - b[1]) - (a[3] + b[3]) / 2) < .04)
+  const portals = []
+  const face = new Proxy({
+    room(x, y, z, w, h, name, tile, panes) {
+      assert.equal(w, widths[name])
+      const { entry } = fit(name, tile, w)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2 && Math.abs(v) + dy / 2 <= h / 2)
+        if (name === ice) assert.ok(Math.abs(u) - dx / 2 > 1.29)
+      }
+      assert.equal(panes.filter(([u]) => Math.abs(u - entry) < 1.09).length, name === ice ? 0 : 2)
+      portals.push(name)
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  for (const row of units) westFront(face, row[4])
+  assert.deepEqual(portals, [gin, ara, ice])
 })

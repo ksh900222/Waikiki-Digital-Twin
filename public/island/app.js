@@ -1,3 +1,4 @@
+import { beachRows } from './beachWest.js'
 import { setDiningHour, site204 } from './kuhioBreakfast.js'
 import { reserve151 } from './kaiulani151.js'
 import { oceanParking } from './blueOcean.js'
@@ -95,7 +96,7 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
-  map.streets.fronts = reserve151(lunchFronts(map.streets.fronts))
+  map.streets.fronts = beachRows(reserve151(lunchFronts(map.streets.fronts)))
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores

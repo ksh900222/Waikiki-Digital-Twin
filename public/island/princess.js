@@ -1,3 +1,4 @@
+import { regencyBay, westFront, westPlans } from './beachWest.js'
 import { tees, abc, chang, promenade, changFront } from './plazaWest.js'
 import { bagPlans, bagFront } from './kalakauaBags.js'
 import { lewersPlans, lewersFront } from './lewers.js'
@@ -367,6 +368,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
+        if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
         // The two empty bays bordering Dior get procedural awnings upstream.
         // Leave the random sequence intact for every other building.
@@ -375,6 +377,7 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(westPlans, args[1])) return westFront(f, args[1])
         if (args[1] === tees) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === 'ABC' && Math.hypot(f.at(0, 0)[0] + 377.8, f.at(0, 0)[1] + 301.98) < 0.15) {
           promenade(f, tees)
