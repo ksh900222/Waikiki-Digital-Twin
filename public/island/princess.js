@@ -1,3 +1,4 @@
+import { targetFront } from './targetCafe.js'
 import { brunch, grind, brunchFront, grindFront } from './kuhioBreakfast.js'
 import { uplift, nene, corner209, cafe209 } from './kaiulani209.js'
 import { greek, wash, paradiseFront, garage } from './paradise.js'
@@ -362,6 +363,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (args[1] === 'GNC') return targetFront(f, false)
         if (args[1] === grind) return grindFront(f)
         if (args[1] === brunch) {
           work.shop(f, args[0], '', -1, args[3])
@@ -381,6 +383,7 @@ export function landmarks(work, map) {
         if (Object.hasOwn(lunchSites, args[1])) return plateFront(work, args[1], parasol)
         if (args[1] === 'Starbucks') {
           const [x, z] = f.at(0, 0)
+          if (Math.hypot(x - 185.2, z + 140.7) < 1) return targetFront(f, true)
           if (Math.hypot(x + 327.98, z + 290.71) < 1) return coffeeFront(f, royalCoffee, parasol)
           if (Math.hypot(x - 473.13, z - 431.84) < 1) {
             coffeeFront(courtFrame(work), beachCoffee, parasol)

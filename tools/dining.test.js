@@ -12,6 +12,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  Target: 5.02,
+  Starbucks: 6.9,
   'Ride and Grind': 3.44,
   'Brunch Spot': 3.52,
   'Blue Ocean Seafood & Steak': 9.6,
@@ -441,4 +443,21 @@ test('Liliuokalani uses one raised two-pane opening and changes signs without re
   for (const h of [9,11,15.99,16,20,23,0,6]) setDiningHour(h)
   assert.deepEqual(changes,[0,0,0,1,1,1,0,0,0])
   assert.equal(rooms.length,2)
+})
+
+test('IMP ground floor has two glazed zones with flanking windows and accessible paired doors', async () => {
+  const { targetFront, targetViews } = await import('../public/island/targetCafe.js')
+  const rooms = []
+  const face = new Proxy({
+    room: (x, y, z, w, h, name, tile, panes) => rooms.push({ w, name, panes }),
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  targetFront(face, true)
+  targetFront(face, false)
+  assert.deepEqual(rooms.map(r => r.name), Object.keys(targetViews))
+  for (const { w, name, panes } of rooms) {
+    assert.equal(w, widths[name])
+    assert.equal(panes.length, 4)
+    assert.ok(panes.every(([x, y, , dx, dy]) => Math.abs(x) + dx / 2 <= w / 2 && 1.555 + y - dy / 2 < 0.08))
+    assert.equal(panes.filter(([x]) => Math.abs(x) < 1).length, 2)
+  }
 })
