@@ -2,10 +2,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { storeFinishes } from '../public/island/stores.js'
 import { furnish } from '../public/island/furnish.js'
+import { wellnessViews } from '../public/island/wellnessViews.js'
 import { fit } from '../public/island/tenants.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  '123 Body & Feet Relaxation': 3.87,
+  'Kawaii Kawaii': 4.22,
+  'Angels by the Sea': 4.72,
+  'La Pure Spa & Cafe': 8.29,
+  'Asana Spa': 9.18,
+  'Shirley Foot & Body Massage': 9.83,
+  'Waikiki Wind Foot Massage': 8.91,
   'Mānoa Chocolate': 7.74,
   'Island Slippery': 8.94,
   Kahala: 7.920000000000001,
@@ -31,7 +39,10 @@ const widths = {
   'Kuhio Gift Outlet': 8.9,
   'Kira x miffy': 8.44,
 }
-function interiorReach(obstacles, w, d) {
+function interiorReach(obstacles, w, d, views = {}) {
+  const pending = new Set(Object.values(views))
+  const free = (x, z) =>
+    !obstacles.some(([a, b, dx, dz]) => Math.abs(a - x) < dx + 0.2 && Math.abs(b - z) < dz + 0.2)
   const visited = new Set(),
     todo = [[0, 0]]
   let reach = 0
@@ -40,12 +51,18 @@ function interiorReach(obstacles, w, d) {
       key = u + ',' + v,
       x = u * 0.12,
       z = -0.37 - v * 0.12
-    if (visited.has(key) || Math.abs(x) > w / 2 - 0.22 || v < 0 || -z > d - 0.22) continue
+    if (visited.has(key) || Math.abs(x) > w / 2 - 0.23 || v < 0 || -z > d - 0.29) continue
     visited.add(key)
-    if (obstacles.some(([a, b, dx, dz]) => Math.abs(a - x) < dx + 0.22 && Math.abs(b - z) < dz + 0.22)) continue
+    if (!free(x, z)) continue
+    for (const spot of pending) {
+      const [label, u, v] = spot
+      assert.ok(free(u, v), label + ' inside an obstacle')
+      if (Math.hypot(u - x, v - z) < 0.12) pending.delete(spot)
+    }
     reach = Math.max(reach, -z)
     todo.push([u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1])
   }
+  assert.deepEqual([...pending], [], 'Unreachable indoor position')
   return reach
 }
 
@@ -79,7 +96,7 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
         for (const [x, z, a, b] of room.obstacles)
           assert.ok(Math.abs(x) >= a + 0.2 || z + b < -2.7, 'Keep the door axis clear of the curved display')
       }
-      assert.ok(interiorReach(room.obstacles, width, depth) > depth * 0.62, name)
+      assert.ok(interiorReach(room.obstacles, width, depth, wellnessViews[name]) > depth * 0.62, name)
       for (const [x, z, a, b] of room.obstacles)
         assert.ok(Math.abs(x) + a <= width / 2 + 0.001 && z + b <= 0.001 && z - b >= -depth - 0.001, name)
       for (const batch of model.scene.children) {

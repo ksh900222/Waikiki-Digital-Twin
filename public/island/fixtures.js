@@ -5,6 +5,20 @@ const box = new T.BoxGeometry()
 const tube = new T.CylinderGeometry(0.5, 0.5, 1, 14)
 const oval = new T.SphereGeometry(0.5, 10, 7)
 const cone = new T.CylinderGeometry(0.31, 0.5, 1, 16)
+// Keep the corner normals continuous and reuse the mesh across all upholstery.
+const upholstery = new T.BoxGeometry(1, 1, 1, 3, 3, 3)
+const inset = new T.Vector3(),
+  normal = new T.Vector3()
+for (let i = 0; i < upholstery.attributes.position.count; i++) {
+  const p = upholstery.attributes.position
+  normal.fromBufferAttribute(p, i)
+  inset.copy(normal).clampScalar(-0.36, 0.36)
+  normal.sub(inset).normalize()
+  upholstery.attributes.normal.setXYZ(i, normal.x, normal.y, normal.z)
+  inset.addScaledVector(normal, 0.14)
+  p.setXYZ(i, inset.x, inset.y, inset.z)
+}
+const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
 const colors = new Map()
 const sides = [-1, 1]
 
@@ -99,6 +113,7 @@ export function components(room, assets, dining) {
     spot: tube,
     stock: box,
     aloha: box,
+    printSkirt: cone,
     light: box,
     logo: box,
     menu: box,
@@ -107,6 +122,11 @@ export function components(room, assets, dining) {
     floor: box,
     lining: box,
     frost: box,
+    upholstery,
+    loop,
+    fabric: box,
+    rock: oval,
+    cascade: box,
     sky: box,
     glass: box,
   }
@@ -128,8 +148,13 @@ export function components(room, assets, dining) {
     return {
       put,
       box: (...args) => put('box', ...args),
-      foot: (width, depth) =>
-        footprint(ox, oz, Math.abs(width * c) + Math.abs(depth * s), Math.abs(width * s) + Math.abs(depth * c)),
+      foot: (width, depth, offsetZ = 0) =>
+        footprint(
+          ox + offsetZ * s,
+          oz + offsetZ * c,
+          Math.abs(width * c) + Math.abs(depth * s),
+          Math.abs(width * s) + Math.abs(depth * c),
+        ),
     }
   }
   const sunlight = new T.Vector3()
@@ -139,6 +164,7 @@ export function components(room, assets, dining) {
   }
   const uniforms = {
     sun: { value: sunlight },
+    elapsed: env.clock,
     day: env.light,
     albedo: { value: assets.wood },
     stone: { value: assets.stone },
@@ -194,6 +220,7 @@ export function components(room, assets, dining) {
       varying vec3 p,N,tint;
       varying vec2 tex;
       uniform sampler2D albedo,stone,labels;
+      uniform float elapsed;
       uniform float day,tile,warmth,reflections;
       #if ROOM_LIGHTS
       uniform vec4 pools[4];
@@ -241,9 +268,12 @@ export function components(room, assets, dining) {
         a*=.77+.23*smoothstep(.0,.34,min(dims.z+p.z+abs(norm.z),W-abs(p.x)+abs(norm.x)));
         gloss=.017;
        #endif
-       #ifdef PART_aloha
+       #if defined(PART_aloha) || defined(PART_printSkirt)
         // Stagger the repeat and vary the rotation of the five-petal print.
         vec2 uv=tex*vec2(4.,5.);
+        #ifdef PART_printSkirt
+        uv*=vec2(3.,1.3);
+        #endif
         uv.x+=.5*mod(floor(uv.y),2.);
         vec2 q=fract(uv)-.5;
         float angle=atan(q.y,q.x+.0001)+dot(floor(uv),vec2(1.85,.74));
@@ -253,6 +283,20 @@ export function components(room, assets, dining) {
         a=mix(a,dye,.8*flower);
         a*=.89+.085*cos(tex.x*36.)+.024*sin(tex.x*121.);
         gloss=.014;
+       #endif
+       #if defined(PART_fabric) || defined(PART_upholstery)
+        float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
+        a*=.966+.032*weave;
+        gloss=.013;
+       #endif
+       #ifdef PART_rock
+        a*=.36+1.36*texture2D(stone,(p.xy+p.z*.42)*1.79).rgb;
+        gloss=.25;
+       #endif
+       #ifdef PART_cascade
+        float flow=sin(p.y*67.+elapsed*11.+p.x*38.)*.5+.5;
+        a=mix(a,vec3(.56,.83,.97),flow*(abs(norm.y)>.7?.11:.68));
+        gloss=.38;
        #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);
@@ -271,7 +315,7 @@ export function components(room, assets, dining) {
        #ifdef PART_menu
         a=texture2D(labels,vec2(tex.x,.502+.309*tex.y)).rgb;
        #endif
-       #ifdef PART_metal
+       #if defined(PART_metal) || defined(PART_loop)
         gloss=.55;
        #endif
        vec3 projected=p+sun*((paneOffset-p.z)/max(.01,sun.z));

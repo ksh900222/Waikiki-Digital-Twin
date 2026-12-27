@@ -1,6 +1,8 @@
 import { diningViews } from './diningViews.js'
+import { wellnessViews } from './wellnessViews.js'
 import { MathUtils } from '../three.module.min.js'
 
+const roomViews = { ...diningViews, ...wellnessViews }
 const slug = (name) =>
   name
     .normalize('NFD')
@@ -18,7 +20,7 @@ export function retailControls(rooms) {
   viewpoints.hidden = true
   viewpoints.setAttribute('aria-label', '매장 안에서 위치 이동')
   function viewpoint(key) {
-    const spots = diningViews[visit?.room.name]
+    const spots = roomViews[visit?.room.name]
     if (!spots || !Object.hasOwn(spots, key)) return
     const [, x, z, yaw, pitch] = spots[key]
     Object.assign(visit, { x, z, yaw, pitch })
@@ -53,7 +55,7 @@ export function retailControls(rooms) {
     if (!room) return
     room = room.main || room
     nav.stop()
-    const spots = diningViews[room.name]
+    const spots = roomViews[room.name]
     viewpoints.hidden = !spots
     viewpoints.replaceChildren()
     if (spots) {

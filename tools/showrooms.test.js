@@ -1,3 +1,4 @@
+import { mirrorLens } from '../public/island/wallMirror.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
@@ -60,4 +61,23 @@ test('The door into Hy’s main room is offset from the lounge and bar', () => {
   const { entry, width, depth } = fit("Hy's Steakhouse", 3, 8.43)
   assert.ok(entry > width / 4 && entry + 8.43 / 2 < width / 2)
   assert.ok(Math.abs(width / depth - 409 / 346) < 0.0001)
+})
+
+test('A side mirror reflects the eye and aligns all four edges even off axis', () => {
+  const center = new Vector3(-1.492, 1.747, -2.387),
+    d = 0.616
+  const lens = new PerspectiveCamera()
+  for (const eye of [new Vector3(0.16, 1.57, -2.25), new Vector3(-0.82, 1.45, -1.48)]) {
+    assert.ok(mirrorLens(lens, center, d, eye, projection))
+    assert.ok(Math.abs(lens.position.x + eye.x - 2 * center.x) < 1e-9)
+    for (const x of [-1, 1])
+      for (const y of [-1, 1]) {
+        const corner = center
+          .clone()
+          .add(new Vector3(0, (y * d) / 2, (x * d) / 2))
+          .project(lens)
+        assert.ok(Math.hypot(corner.x - x, corner.y - y) < 1e-6)
+      }
+  }
+  assert.equal(mirrorLens(lens, center, d, center, projection), false)
 })

@@ -1,6 +1,11 @@
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  '123 Body & Feet Relaxation': ['salon', 12.36, 0x755439, 0xbb8660, 'back'],
+  'La Pure Spa & Cafe': ['salon', 11.78, 0x755439, 0xd7c295, 'back'],
+  'Asana Spa': ['salon', 12.4, 0x755439, 0xc8ac95, 'back'],
+  'Shirley Foot & Body Massage': ['salon', 10.8, 0x755439, 0x99714f, 'back'],
+  'Waikiki Wind Foot Massage': ['salon', 8.78, 0x755439, 0xa19a93, 'back'],
   'Mānoa Chocolate': ['market', 8.6, 0x875326, 0x504f4d, 'back'],
   'Island Slippery': ['shoe', 8.3, 0x993325, 0xd8c9b4, 'back'],
   Kahala: ['surf', 9.58, 0x15394e, 0xbd9469, 'back'],
@@ -48,7 +53,6 @@ const bays = {
   'Hawaii’s Gold & Gems': ['jewel', 9, 0x5d3528, 0xd6b894, 'left'],
   'Kai Fresh': ['juice', 4.5, 0x246463, 0x84563f, 'back'],
   'Hawaiian Casuals': ['corner', 23.55, 0x284e44, 0xd6c4ab, 'pair'],
-  '123 Body & Feet Relaxation': ['salon', 7.8, 0x836047, 0xc89b75, 'back'],
   ROLEX: ['watch', 9.6, 0x114b33, 0xe6d6b8, 'pair'],
   BALENCIAGA: ['bag', 10, 0x323232, 0xb2b0ad, 'left'],
   'KONA Coffee Purveyors': ['coffee', 10.5, 0x584739, 0x988274, 'left'],
@@ -72,7 +76,6 @@ const bays = {
   'Nori Bar': ['sushi', 9.5, 0x313431, 0x978672, 'left'],
   'Bikini Burger': ['grill', 6.8, 0xc2557c, 0xa38661, 'back'],
   Baikohken: ['sushi', 7.6, 0x735037, 0xc09b72, 'left'],
-  'La Pure Spa & Cafe': ['salon', 8.9, 0xa47c60, 0xdcc8b2, 'back'],
   'bb.q Chicken': ['dining', 8.4, 0x405e3d, 0xb39461, 'right'],
   'Tanaka of Tokyo': ['sushi', 10.5, 0x882724, 0x75432d, 'pair'],
   'Kaiwa teppan & sushi': ['sushi', 10.5, 0x39312a, 0x735443, 'left'],

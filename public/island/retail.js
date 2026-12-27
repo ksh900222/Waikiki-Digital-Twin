@@ -134,8 +134,7 @@ function roof(g, w, d) {
   for (const s of [-1, 1]) {
     const side = g.sub(s * w * 0.5, 0, (s * PI) / 2)
     if ((w === 56 && s === 1) || (w === 28 && s === -1)) continue
-    for (let i = 0; i < 3; i++)
-      side.display(((i - 1) * d) / 3, 4, 0.037, d / 3 - 0.13, 3.36, s > 0 ? i : 5 - i)
+    for (let i = 0; i < 3; i++) side.display(((i - 1) * d) / 3, 4, 0.037, d / 3 - 0.13, 3.36, s > 0 ? i : 5 - i)
   }
 }
 const bronze = 0x472b24
@@ -182,8 +181,29 @@ export function retail(work, map) {
     for (let k = 0; k < Math.floor(w / 4); k++) {
       const p = w / Math.floor(w / 4),
         u = -w / 2 + p * (k + 0.5)
-      if (x === 99 && k === 0) f.room(u, 4.05, 0.086, p - 0.13, 3.32, '123 Body & Feet Relaxation', 0)
-      else f.display(u, 4.05, 0.049, p - 0.13, 3.32, k % 6)
+      if (x === 99 && k === 0) {
+        // Unit 23, silver double doors and stacked stone below a dark fascia.
+        const g = f.sub(u, 0)
+        g.room(0, 3.68, 0.086, p - 0.13, 2.58, '123 Body & Feet Relaxation', 0, 0.061, [0, 0.92, 0.035, 0.037])
+        for (const side of [-1, 1]) {
+          for (const t of [0.037, 0.92, 1.864]) g.box(t * side, 3.68, 0.178, 0.068, 2.58, 0.093, 0xcdc9bc)
+          g.box(side * 0.92, 2.448, 0.182, 1.84, 0.124, 0.091, 0xc7c7c3)
+          g.solid('brass', side * 0.147, 3.491, 0.261, 0.043, 0.42, 0.049, 0xc9c9bb)
+          for (let j = 0; j < 26; j++)
+            g.box(
+              side * 1.907,
+              2.386 + j * 0.131,
+              0.222,
+              0.181,
+              0.125,
+              0.177 + 0.038 * Math.sin(j * 3.42),
+              0xbfae98,
+            )
+        }
+        g.box(0, 5.328, 0.173, 3.69, 0.742, 0.177, 0x332d29)
+        g.sign(0, 5.324, 0.275, 3.48, 0.419, '123 Body&Feet Relaxation', '#332d29', '#eac37a')
+        g.solid('glow', 0, 4.986, 0.277, 3.624, 0.033, 0.054, 0xffecbd)
+      } else f.display(u, 4.05, 0.049, p - 0.13, 3.32, k % 6)
       f.solid('koa', u - p * 0.5, 4, 0.114, 0.133, 3.66, 0.167, wood)
       f.box(u, 4.99, 0.121, p, 0.081, 0.11, bronze)
     }

@@ -1,3 +1,4 @@
+import { wallMirror } from './wallMirror.js'
 import { terrace } from './terrace.js'
 import * as T from '../three.module.min.js'
 import { env } from '../environment.js'
@@ -166,6 +167,7 @@ export function showrooms(scene, profile, assets) {
       surface,
       target: null,
       last: frame,
+      mirror: wallMirror(room, space, phone, projection),
       coast: terrace(scene, room, space, phone, projection),
     }
     active.set(room, item)
@@ -176,6 +178,7 @@ export function showrooms(scene, profile, assets) {
     item.surface.material.dispose()
     item.target?.dispose()
     item.coast?.dispose()
+    item.mirror?.dispose()
     item.space.dispose()
     active.delete(room)
   }
@@ -184,7 +187,7 @@ export function showrooms(scene, profile, assets) {
     const visit = controls.visit
     if (visit) {
       const { room, x, yaw, pitch, z } = visit
-      const { space, coast } = active.get(room) || build(room)
+      const { space, coast, mirror } = active.get(room) || build(room)
       space.lighting()
       insideCamera.fov = camera.aspect < 0.86 ? 83 : 68
       insideCamera.aspect = camera.aspect
@@ -192,6 +195,7 @@ export function showrooms(scene, profile, assets) {
       insideCamera.position.set(x, Math.min(1.57, room.h * 0.61), z)
       insideCamera.rotation.set(pitch, -yaw, 0, 'YXZ')
       coast?.draw(renderer, insideCamera, update)
+      mirror?.draw(renderer, insideCamera, controls.glass.value)
       lookOut(renderer, insideCamera, visit, space, update)
       renderer.render(space.scene, insideCamera)
       return true
@@ -332,6 +336,7 @@ export function showrooms(scene, profile, assets) {
           lens.rotation.y = Math.atan2(r.n.dot(r.main.side), r.n.dot(r.main.n))
         } else lens.position.x = x + spec.entry
         space.lighting()
+        item.mirror?.draw(renderer, lens, controls.glass.value)
         item.coast?.draw(renderer, lens, update)
         renderer.setRenderTarget(item.target)
         renderer.render(space.scene, lens)
