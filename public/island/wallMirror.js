@@ -1,3 +1,4 @@
+import { bario, noodle, stixPane } from './stix.js'
 import { mosa, icePane } from './lauulaIce.js'
 import { leo, desi, plazaPane } from './seasideFood.js'
 import { royalPanes } from './royal353.js'
@@ -16,6 +17,7 @@ export function mirrorLens(lens, center, size, eye, projection, height = size) {
   return true
 }
 export function wallMirror(room, space, phone, projection) {
+  if (room.name === bario || room.name === noodle) return landingGlass(stixPane, space, phone, projection)
   if (room.name === mosa) return landingGlass(icePane, space, phone, projection)
   if (room.name === leo || room.name === desi) return landingGlass(plazaPane, space, phone, projection)
   if (Object.hasOwn(royalPanes, room.name)) return landingGlass(royalPanes[room.name], space, phone, projection)

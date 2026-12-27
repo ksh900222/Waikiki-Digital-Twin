@@ -24,6 +24,7 @@ const widths = {
   'Gyu-Kaku': 8.36,
   IHOP: 16.54,
   'Rivals Waikiki': 3.984,
+  'Bario Ramen': 6.48, 'Honolulu Noodle & Co': 6.48,
   'Han no Daidokoro': 9.46,
   Mosa: 11.53,
   'Little Italy': 6.6,
@@ -778,4 +779,16 @@ test('Lilia 104 leaves a clear centre door and separates the seven grills from t
     assert.equal(wires.length, 30)
   }
   assert.ok(hanViews[han].grill[2] < -15)
+})
+
+import { stixFloor, stixPane, bario, noodle } from '../public/island/stix.js'
+test('Seaside entrance descends to both noodle counters and the glazed sill', () => {
+  const a = fit(bario, 1, 6.48)
+  const b = fit(noodle, 1, 6.48)
+  assert.equal(a.entry, b.entry)
+  assert.equal(a.entry, -11)
+  for (let i = 0; i <= 22; i++) {
+    assert.ok(Math.abs(stixFloor(a.entry, -.65 - i * .3) + .153 * i) < 1e-6)
+  }
+  assert.equal(stixFloor(stixPane.x, -stixPane.door) + .22, stixPane.rise)
 })

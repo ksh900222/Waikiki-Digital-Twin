@@ -1,3 +1,4 @@
+import { bario, noodle, stixFront } from './stix.js'
 import { han, hanFront } from './han.js'
 import { ihop, rivals, breakfastFront, loungeFront } from './malia.js'
 import { gyu, lewers307 } from './gyu.js'
@@ -393,6 +394,7 @@ export function landmarks(work, map) {
       frame(x, z, a) {
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
+        if (Math.hypot(x + 128.87, z + 243.95) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
@@ -405,6 +407,11 @@ export function landmarks(work, map) {
       shop(f, ...args) {
         if (args[1] === ihop) return breakfastFront(f)
         if (args[1] === rivals) return loungeFront(f)
+        if (args[1] === noodle || args[1] === bario) {
+          work.shop(f, args[0], '', -1, args[3])
+          if (args[1] === bario) return stixFront(work.frame(-128.87, -243.95, 0.8112).sub(0, 0.544))
+          return
+        }
         if (args[1] === han) return hanFront(f)
         if (args[1] === gyu) {
           work.shop(f, args[0], '', -1, args[3])

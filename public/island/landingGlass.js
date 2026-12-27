@@ -82,7 +82,7 @@ export function landingGlass(entry, space, phone, projection) {
         const restore = renderer.getRenderTarget(),
           shadow = renderer.shadowMap.needsUpdate
         try {
-          if (entry.rightWall || camera.position.z > -entry.door) street?.(lens)
+          if (!entry.indoor && (entry.rightWall || camera.position.z > -entry.door)) street?.(lens)
           renderer.setRenderTarget(target)
           renderer.render(space.scene, lens)
           due = now + (phone ? 166 : 83)

@@ -1,3 +1,4 @@
+import { bario, noodle, stixSigns, stixFloor } from './stix.js'
 import { han } from './han.js'
 import { rivals, sportsScreens } from './malia.js'
 import { gyu, yakinikuMenus } from './gyu.js'
@@ -226,6 +227,7 @@ export function components(room, assets, dining) {
   if (name === grind) grindPrint(ctx)
   if (name === uplift) upliftAtlas(ctx)
   if (name === greek || name === wash) paradiseLabels(ctx, name)
+  if (name === bario || name === noodle) stixSigns(ctx)
   if (name === sunGrill) sunSigns(ctx)
   if (Object.hasOwn(royalViews, name)) royalSigns(ctx, name)
   if (name === beachGrill) grillSigns(ctx)
@@ -428,6 +430,7 @@ export function components(room, assets, dining) {
     breaker: box,
     glass: box,
   }
+  const baseY = name === bario || name === noodle ? stixFloor(0, 0) : 0
   function frame(ox = 0, oz = 0, a = 0) {
     const c = Math.cos(a),
       s = Math.sin(a)
@@ -437,7 +440,7 @@ export function components(room, assets, dining) {
       const g = groups.get(shape)
       const color = colors.get(col) || new T.Color(col)
       colors.set(col, color)
-      v.set(ox + x * c + z * s, y, oz + z * c - x * s)
+      v.set(ox + x * c + z * s, y + baseY, oz + z * c - x * s)
       quat.setFromEuler(euler.set(pitch, a + turn, roll, 'YXZ'))
       mat.compose(v, quat, scale.set(width, height, depth))
       mat.toArray(g.m, g.m.length)
@@ -509,6 +512,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...(baseY ? { STIX: 1 } : {}),
           ...(name === han ? { LILIA: 1 } : {}),
           ...(name === rivals ? { RIVALS: 1 } : {}),
           ...(name === gyu && kind === 'menu' ? { PLAZA_PRINT: 1 } : {}),
@@ -696,7 +700,10 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_stallSign
         float band=tint.r+2.*tint.g;
-        #if defined(RIVALS)
+        #if defined(STIX)
+        vec2 panelUV=vec2(.25*band+.004+.242*tex.x,.751-.247*(1.-tex.y));
+        a=texture2D(labels,tint.b>.5?panelUV:vec2(tex.x,1.-.0625*(band+.98-.96*tex.y))).rgb;
+        #elif defined(RIVALS)
         a=texture2D(labels,vec2(.504+.25*tint.r+.242*tex.x,.661-.15625*tint.g+.146*tex.y)).rgb;
         #elif defined(TIKI_PATIO) || defined(PLAZA_PRINT)
         a=texture2D(labels,vec2(tex.x,1.-.0625*(band+.98-.96*tex.y))).rgb;
@@ -1030,6 +1037,12 @@ export function components(room, assets, dining) {
         diffuse+=vec3(2.84,2.28,1.63)/(1.+.62*dot(pendant,pendant));
         diffuse+=privateHall*vec3(1.58,1.08,.67)/(1.+1.39*dot(cage,cage));
        #endif
+       #ifdef STIX
+        vec3 stixLight=vec3(mod(p.x+1.605,3.21)-1.605,p.y+.51,mod(p.z+1.2,3.81)-1.905);
+        diffuse=vec3(.52,.44,.39)+vec3(1.64,1.24,.94)/(1.+dot(stixLight,stixLight)*.53);
+        diffuse+=vec3(.21,.45,1.)/(1.+distance(p,vec3(-.7,-.81,-11.05)));
+        diffuse+=day*.7*smoothstep(-6.,0.,p.z)*(1.-smoothstep(3.,4.,abs(p.x+11.)));
+       #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(LILIA) && defined(PART_quartz)
         rgb=vec3(1.,.91,.76)*(.29+.68*abs(dot(V,norm)))+.11*rgb;
@@ -1048,6 +1061,10 @@ export function components(room, assets, dining) {
           float highlight=pow(max(dot(R,normalize(offset)),0.),110.);
           rgb+=vec3(1.,.7,.38)*highlight*pools[i].w*.133;
         }
+       #endif
+       #if defined(STIX) && defined(PART_floor)
+        vec2 seam=abs(fract(p.xz/vec2(.92,.61))-.5);
+        rgb*=1.-.23*smoothstep(.492,.5,max(seam.x,seam.y));
        #endif
        float opacity=1.;
        #if defined(PART_light) || defined(PART_spot)

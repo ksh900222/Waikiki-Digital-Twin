@@ -1,3 +1,4 @@
+import { bario, noodle } from './stix.js'
 import { han } from './han.js'
 import { ihop, rivals, maliaStairs } from './malia.js'
 import { gyu } from './gyu.js'
@@ -199,6 +200,8 @@ const bays = {
   [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
   [ihop]: ['dining', 15.36, 0xb76539, 0x735945, 'pair'],
   [rivals]: ['bar', 16.93, 0x804131, 0x423334, 'left'],
+  [bario]: ['dining', 18.6, 0x917046, 0x77574b, 'pair'],
+  [noodle]: ['dining', 18.6, 0x917046, 0x77574b, 'pair'],
   [han]: ['dining', 18.12, 0x917046, 0x77574b, 'pair'],
   [gyu]: ['dining', 9.67, 0x912b1b, 0x5c514c, 'left'],
   [wave]: ['bar', 14.64, 0x553529, 0x73584a, 'pair'],
@@ -308,6 +311,7 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === bario || title === noodle ? 36 :
     title === rivals ? 6.68 :
     title === meet || title === kahuna ? 9.36 :
     title === aroma || title === honolua ? 12.6 :
@@ -362,6 +366,7 @@ export function fit(title, tile, w, seed = 0) {
                         ? Math.max(w, 6.48)
                         : w
   const entry =
+    title === bario || title === noodle ? -11 :
     title === gyu ? -0.57 : title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,
