@@ -118,6 +118,8 @@ export function vegetation(map, kit, assets, profile) {
     )
       return
     spots.push([x, z])
+    // Adjust the rendered trunk after spacing and before lighting, preserving the seed sequence.
+    if (map.treeZ) z = map.treeZ(x, z)
     map.lighting.shade(x, z, palm ? 2.15 : 5, 0.53)
     map.lighting.shade(x, z, 0.95, 0.84)
     const g = map.floor(x, z) - 0.1

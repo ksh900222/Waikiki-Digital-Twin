@@ -1,3 +1,4 @@
+import { inn, bills, gallery, gem } from './walk280.js'
 import { rock, tommy } from './beachWalkNorth.js'
 import { islandBurger } from './bigIsland.js'
 import { ross, golf } from './seaside333.js'
@@ -18,6 +19,10 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [inn]: ['service', 13.61, 0x8298aa, 0xac8964, 'back'],
+  [bills]: ['coffee', 13.61, 0xb3c479, 0xe6dec5, 'back'],
+  [gallery]: ['gift', 17.83, 0x343239, 0xf8f6f0, 'pair'],
+  [gem]: ['watch', 15.46, 0xbc9b66, 0xc6c2b8, 'pair'],
   [rock]: ['surf', 15.526, 0xb5783b, 0x837468, 'pair'],
   [tommy]: ['surf', 16.46, 0x704731, 0xbb8e67, 'pair'],
   [islandBurger]: ['grill', 9.48, 0x483128, 0x978d80, 'back'],

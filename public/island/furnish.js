@@ -1,3 +1,4 @@
+import { bills, inn, landingCeiling } from './walk280.js'
 import { northCeiling, northViews } from './beachWalkNorth.js'
 import { islandBurger } from './bigIsland.js'
 import { laneViews } from './royalLane.js'
@@ -57,6 +58,7 @@ export function furnish(room, assets) {
     put('sky', 0, h + 0.04, -d / 2, w + 0.2, 0.08, d + 0.1, white)
     box(0, h - 0.019, -d + 1.814, w, 0.078, 3.628, white)
   } else if (Object.hasOwn(northViews, name)) northCeiling(room, frame())
+  else if (name === inn || name === bills) landingCeiling(frame(), h)
   else box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, paletteRoom?.[1] ?? (dark ? 0x5b4235 : white))
   const line = paletteRoom ? (...args) => put('lining', ...args) : box
   line(0, h * 0.5, -d - 0.04, w + 0.2, h + 0.03, 0.08, wall)

@@ -1,3 +1,4 @@
+import { walkFinishes, walkPlans, walkViews } from './walk280.js'
 import { northFinishes, northPlans, northViews } from './beachWalkNorth.js'
 import { seasideFinishes, seasidePlans, seasideViews } from './seaside333.js'
 import { coco, escapeRoom, courtViews, courtPlans } from './lewersCourt.js'
@@ -15,6 +16,7 @@ import { aloViews } from './alo.js'
 import { resortViews, resortPlans, resortFinishes } from './outriggerStores.js'
 // Lining, ceiling, floor, warmth and board pattern. Street openings stay fixed.
 export const boutiqueViews = {
+  ...walkViews,
   ...northViews,
   ...seasideViews,
   [uplift]: upliftViews,
@@ -38,6 +40,7 @@ export const boutiqueViews = {
   },
 }
 export const boutiqueFinishes = {
+  ...walkFinishes,
   ...northFinishes,
   ...seasideFinishes,
   [uplift]: [0x252528, 0x212127, 0x967f68, 0.13, 0],
@@ -74,6 +77,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (Object.hasOwn(walkPlans, name)) return walkPlans[name](f)
   if (Object.hasOwn(northPlans, name)) return northPlans[name](f)
   if (Object.hasOwn(seasidePlans,name)) return seasidePlans[name](f)
   if (Object.hasOwn(courtPlans, name)) return courtPlans[name](f)

@@ -12,6 +12,10 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Side Street Inn': 5.532,
+  Bills: 5.532,
+  'Le Blank Art': 6.371,
+  Yukizaki: 5.136,
   'Hard Rock Cafe': 10.94,
   'Tommy Bahamas Restaurant and Bar': 17.76,
   Ross: 15.48,
@@ -452,5 +456,35 @@ test('Beach Walk has two distinct ground-floor shops and the display glass clear
     }, { get: (obj, key) => obj[key] ?? (() => {}) })
     northFront(facade, name)
     assert.equal(panes.length, name === rock ? 2 : 6)
+  }
+})
+
+test('280 Beach Walk keeps the two eras of 107 behind one entrance and separates neighboring storefronts', async () => {
+  const { walkRows, walkFront, walkTree, inn, bills, gallery, gem } = await import('../public/island/walk280.js')
+  const rows = walkRows([[-395.15, -404.65, 1.5867, 6.3, bills], [-393.95, -411.35, 1.5849, 7.1, '', -1, 4.1]])
+  assert.deepEqual(rows.map(row => row[4]), [bills, gallery, gem])
+  assert.ok(Math.abs(walkTree(-391.418, -404.631) + 404.631) > 3)
+  assert.equal(walkTree(-388.06, -414.64), -414.64)
+  let active
+  const rooms = []
+  const facade = new Proxy({
+    sub: () => facade,
+    variantSign: (x, y, z, w, h, signs) => i => { active = signs[i][0] },
+    room(x, y, z, w, h, title, tile, panes, [, gap]) {
+      rooms.push(title)
+      assert.equal(widths[title.variants?.[0] ?? title], w)
+      for (const [u, v, , dx, dy] of panes) {
+        assert.ok(Math.abs(u) + dx / 2 <= w / 2)
+        assert.ok(Math.abs(v) + dy / 2 <= h / 2)
+        if (title !== gem && v - dy / 2 < 0) assert.ok(Math.abs(u) - dx / 2 >= gap)
+      }
+    },
+  }, { get: (obj, key) => obj[key] ?? (() => {}) })
+  for (const row of rows) walkFront(facade, row[4])
+  assert.equal(rooms.length, 3)
+  assert.deepEqual(rooms[0].variants, [inn, bills])
+  for (const i of [0, 1, 0]) {
+    rooms[0].change(i)
+    assert.equal(active.toLowerCase(), rooms[0].variants[i].toLowerCase())
   }
 })

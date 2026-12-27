@@ -1,3 +1,4 @@
+import { walkRows, walkTree } from './walk280.js'
 import { beachRowsNorth } from './beachWalkNorth.js'
 import { plaza102 } from './bigIsland.js'
 import { seasideRows } from './seaside333.js'
@@ -104,6 +105,7 @@ export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
   map.streets.fronts = laneRows(hallRows(courtRows(beachRows(reserve151(lunchFronts(map.streets.fronts))))))
   map.streets.fronts = beachRowsNorth(plaza102(seasideRows(map.streets.fronts)))
+  map.streets.fronts = walkRows(map.streets.fronts)
   streetMap = map
   stores = profile.showrooms = showrooms(scene, profile, assets)
   assets.showrooms = stores
@@ -147,6 +149,7 @@ export function buildings(scene, map, kit, assets, profile) {
 export function vegetation(map, kit, assets, profile) {
   const near = coconut()
   let far, bark, crown, sprays
+  map.treeZ = walkTree
   coast.vegetation(
     map,
     {
