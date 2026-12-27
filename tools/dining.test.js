@@ -9,6 +9,8 @@ import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
 
 // Use the widths of the actual apertures in the deployed island model.
 const widths = {
+  'Starbucks Reserve': 8.38,
+  'Nori Bar': 8.11,
   'Bikini Burger': 7.38,
   ShoreFyre: 12.469999999999999,
   'La Cucaracha Waikiki': 11.969999999999999,
@@ -175,4 +177,13 @@ test('Honolulu private dining rooms have 24, 12 and 24 seats on the floor plan',
   assert.equal(seats(460, 611, 146, 267), 24)
   assert.equal(seats(611, 708, 146, 267), 12)
   assert.equal(seats(708, 871, 481, 578), 24)
+})
+
+test('Kūhiō branch furniture includes working surfaces and independent display pieces', () => {
+  const reserve = sample('Starbucks Reserve', 8.38)
+  assert.equal(reserve.parts.filter((p) => p.kind === 'glass' && p.dx < 0.2).length, 4)
+  const nori = sample('Nori Bar', 8.11)
+  assert.equal(nori.parts.filter((p) => p.kind === 'jade' && p.dx < 1).length, 21)
+  assert.equal(nori.parts.filter((p) => p.kind === 'jade' && p.dx > 7).length, 1)
+  assert.equal(nori.parts.filter((p) => p.kind === 'breaker').length, 1)
 })

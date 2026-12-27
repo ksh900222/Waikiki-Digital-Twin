@@ -154,6 +154,8 @@ export function components(room, assets, dining) {
     cascade: box,
     sky: box,
     surf: box,
+    jade: box,
+    breaker: box,
     glass: box,
   }
   function frame(ox = 0, oz = 0, a = 0) {
@@ -335,6 +337,31 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_board
         a*=.68+1.7*texture2D(albedo,vec2(p.x+p.z,p.y)*vec2(.71,.18)).rgb;
+       #endif
+       #ifdef PART_jade
+        vec2 slab=p.xz+p.yy*.4;
+        float grain=texture2D(stone,slab*.93).r;
+        float vein=abs(sin(dot(slab,vec2(8.,-6.))+grain*7.+1.7*sin(slab.y*6.)));
+        a*=.68+1.36*grain;
+        a+=vec3(.136,.16,.11)*(1.-smoothstep(.0,.12,vein));
+        gloss=.49;
+       #endif
+       #ifdef PART_breaker
+        // Curving slate swells and rust-coloured spray, drawn in wall coordinates.
+        vec2 q=(tex-vec2(.59,.41))*vec2(1.5,1.);
+        float grain=texture2D(stone,tex*2.8).r;
+        float angle=atan(q.y,q.x+.0001);
+        float curl=length(q)-.27-.047*angle;
+        float swell=q.y+.069+.048*sin(12.*q.x+grain);
+        float hollow=length(q-vec2(.081,-.05))-.191;
+        float lip=max(curl,max(-hollow,-q.y-.42+q.x*1.39));
+        float foamEdge=min(swell,lip)+.016*sin(29.*angle)+.019*sin(q.x*78.+grain*5.);
+        float foam=1.-smoothstep(.005,.041,abs(foamEdge)+.025*sin(grain*17.));
+        float bands=sin(166.*min(curl,swell)+grain*5.);
+        vec3 sea=mix(vec3(.013,.044,.078),vec3(.104,.198,.232),.5+.5*bands);
+        sea=mix(sea,vec3(.45,.089,.054),smoothstep(.04,.21,q.y));
+        a=mix(sea,vec3(.26,.418,.448),step(.0,foamEdge));
+        a=mix(a,vec3(.89,.78,.58),foam)*(.74+.69*grain);
        #endif
        #ifdef PART_surf
         // Backlit curling wave on the entrance screen.

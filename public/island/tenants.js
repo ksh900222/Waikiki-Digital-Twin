@@ -73,7 +73,7 @@ const bays = {
   'Starbucks Reserve': ['coffee', 10.4, 0x413326, 0x7f573e, 'right'],
   'Hawaiian Aroma Caffe': ['coffee', 8.6, 0x473328, 0x978478, 'back'],
   'Crazy Shirts': ['dress', 8.7, 0xa6784f, 0xb7987b, 'right'],
-  'Nori Bar': ['sushi', 9.5, 0x313431, 0x978672, 'left'],
+  'Nori Bar': ['sushi', 17.25, 0x313431, 0x978672, 'left'],
   'Bikini Burger': ['grill', 6.8, 0xc2557c, 0xa38661, 'back'],
   Baikohken: ['sushi', 7.6, 0x735037, 0xc09b72, 'left'],
   'bb.q Chicken': ['dining', 8.4, 0x405e3d, 0xb39461, 'right'],
