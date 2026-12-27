@@ -37,7 +37,16 @@ export function landing(room, parts) {
   for (const s of [-1, 1]) {
     const side = frame((s * (W + passage)) / 2, -door / 2)
     side.foot(W - passage, door)
-    side.put('lining', 0, H / 2, 0, W - passage, H, door, wall)
+    const height = e.glassWidth ? rise + 0.39 : H
+    side.put('lining', 0, height / 2, 0, W - passage, height, door, wall)
+    if (e.glassWidth) {
+      const paneWidth = W - passage
+      side.box(0, rise + 0.39, 0, paneWidth, 0.038, door, wood)
+      const edge = frame((s * (W + passage)) / 2, -door)
+      edge.box(0, rise + 2.18, 0, paneWidth, 0.08, 0.135, wood)
+      for (const offset of [-1, 1])
+        edge.box(offset * paneWidth / 6, rise + 1.28, 0, 0.062, 1.8, 0.082, chrome)
+    }
   }
   const rails = seoul ? [-passage + 0.13, -0.713, 0.713, passage - 0.13] : [-1.73, 1.73]
   let y = 0

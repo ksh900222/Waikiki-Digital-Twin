@@ -20,7 +20,10 @@ export function wallMirror(room, space, phone, projection) {
   if (room.name === leo || room.name === desi) return landingGlass(plazaPane, space, phone, projection)
   if (Object.hasOwn(royalPanes, room.name)) return landingGlass(royalPanes[room.name], space, phone, projection)
   if (room.spec?.stairs?.openAir) return
-  if (room.spec?.stairs) return landingGlass(room.spec.stairs, space, phone, projection)
+  if (room.spec?.stairs) {
+    const entry = room.spec.stairs
+    return landingGlass(entry.glassWidth ? { ...entry, width: entry.glassWidth } : entry, space, phone, projection)
+  }
   const pair = room.name === 'MONCLER'
   const alo = room.name === 'alo'
   if (!alo && !pair && room.name !== 'Kawaii Kawaii') return

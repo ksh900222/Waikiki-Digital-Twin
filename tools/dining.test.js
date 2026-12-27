@@ -22,6 +22,8 @@ const widths = {
   "Tiki's Meeting Spot": 4.316,
   'Hale Nui Tattoo Co.': 5.48,
   'Gyu-Kaku': 8.36,
+  IHOP: 16.54,
+  'Rivals Waikiki': 3.984,
   Mosa: 11.53,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
@@ -734,4 +736,20 @@ test('307 Lewers aligns its off-centre doorway with the aisle and has twelve ins
   assert.ok(portal[7].every(([u, , , width]) => Math.abs(u - x) > gap + width / 2))
   assert.equal(parts.filter(p => p.kind === 'tube' && p.dx === 0.502).length, 12)
   assert.equal(parts.filter(p => p.kind === 'metal' && p.dy === 0.005).length, 12 * 30)
+})
+
+test('Malia keeps the dining windows beyond the stairs and the lounge screens above the bar', async () => {
+  const { ihop, rivals } = await import('../public/island/malia.js')
+  const { floorAt } = await import('../public/island/laylow.js')
+  const diner = sample(ihop, widths[ihop])
+  const pub = sample(rivals, widths[rivals])
+  for (const { spec } of [diner, pub]) {
+    assert.equal(floorAt(spec.stairs, -0.25), 0)
+    assert.equal(floorAt(spec.stairs, -spec.stairs.door), spec.stairs.rise)
+  }
+  assert.equal(diner.spec.stairs.glassWidth, widths[ihop])
+  assert.ok(diner.spec.stairs.width < diner.spec.stairs.glassWidth)
+  assert.equal(pub.parts.filter(p => p.kind === 'stallSign').length, 11)
+  assert.ok(pub.parts.some(p => p.kind === 'glass' && p.dx > 8))
+  assert.ok(diner.parts.some(p => p.kind === 'glass' && p.dz > 1.3))
 })

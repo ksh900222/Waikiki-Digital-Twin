@@ -1,3 +1,4 @@
+import { rivals, sportsScreens } from './malia.js'
 import { gyu, yakinikuMenus } from './gyu.js'
 import { wave, meet, kahuna, hale, barAtlas, kuhioBarViews } from './kuhioBars.js'
 import { mosa, iceLabels } from './lauulaIce.js'
@@ -340,6 +341,7 @@ export function components(room, assets, dining) {
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   if (Object.hasOwn(kuhioBarViews, name)) barAtlas(ctx, name)
+  if (name === rivals) sportsScreens(ctx)
   if (name === gyu) yakinikuMenus(ctx)
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
@@ -505,6 +507,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...(name === rivals ? { RIVALS: 1 } : {}),
           ...(name === gyu && kind === 'menu' ? { PLAZA_PRINT: 1 } : {}),
           ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
           ...(name === hale ? { HALE_NEON: 1 } : {}),
@@ -683,7 +686,9 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_stallSign
         float band=tint.r+2.*tint.g;
-        #if defined(TIKI_PATIO) || defined(PLAZA_PRINT)
+        #if defined(RIVALS)
+        a=texture2D(labels,vec2(.504+.25*tint.r+.242*tex.x,.661-.15625*tint.g+.146*tex.y)).rgb;
+        #elif defined(TIKI_PATIO) || defined(PLAZA_PRINT)
         a=texture2D(labels,vec2(tex.x,1.-.0625*(band+.98-.96*tex.y))).rgb;
         #else
         a=texture2D(labels,vec2(tex.x,1.-.125*(band+.98-.96*tex.y))).rgb;
@@ -881,6 +886,8 @@ export function components(room, assets, dining) {
        #endif
        #ifdef KINGS_MENU
         a=texture2D(labels,vec2(.289+.707*tex.x,.504+.305*tex.y)).rgb;
+       #elif defined(RIVALS) && defined(PART_menu)
+        a=texture2D(labels,vec2(.004+.491*tex.x,.504+.304*tex.y)).rgb;
        #elif defined(PLAZA_PRINT) && defined(PART_menu)
         a=texture2D(labels,vec2((170.*(tint.r+2.*tint.g)+2.+166.*tex.x)/512.,.504+.242*tex.y)).rgb;
        #elif defined(PART_menu)
@@ -991,6 +998,11 @@ export function components(room, assets, dining) {
         vec3 neon=mix(vec3(.12,1.83,.78),vec3(2.,.29,.13),day);
         vec3 distSign=vec3(p.x-2.54,p.y-1.81,max(0.,abs(p.z+2.55)-.81));
         diffuse+=neon*.68/(1.+3.*dot(distSign,distSign));
+       #endif
+       #ifdef RIVALS
+        vec3 tvDelta=vec3(p.x+2.68,p.y-3.35,max(0.,abs(p.z+8.86)-4.45));
+        diffuse*=.41+.21*day;
+        diffuse+=vec3(.29,.47,1.31)/(1.+dot(tvDelta,tvDelta));
        #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)

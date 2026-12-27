@@ -1,3 +1,4 @@
+import { ihop, rivals, breakfast, lounge } from './malia.js'
 import { gyu, yakiniku } from './gyu.js'
 import { wave, kahuna, meet, hale, kuhioBarViews, waveRoom, ohiaRoom, studio } from './kuhioBars.js'
 import { mosa, icePlan } from './lauulaIce.js'
@@ -48,6 +49,8 @@ const oak = 0xd0a468,
 export const finishes = {
   [brunch]: [0xf6eddb, 0xfffaf1, 0xd1c8b6, 0.31, -2],
   [chang]: [0x50332a, 0x272428, 0x8c6e5b, 0.43, 4],
+  [ihop]: [0xf2cf97, 0xffeed2, 0x735945, 0.29, -1],
+  [rivals]: [0x633d37, 0x272231, 0x423334, 0.22, -1],
   [gyu]: [0xe8dbbd, 0x292527, 0x514841, 0.34, -1],
   [hale]: [0xb7a598, 0x353232, 0x867567, 0.21, -1],
   [wave]: [0x725342, 0x332929, 0x72503a, 0.29, -1],
@@ -438,6 +441,8 @@ function teppan(f, x, z) {
 
 const plans = {
   [chang]: changRoom,
+  [ihop]: breakfast,
+  [rivals]: lounge,
   [gyu]: yakiniku,
   [wave]: waveRoom,
   [hale]: studio,
@@ -935,7 +940,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  if (build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
+  if (build !== lounge && build !== breakfast && build !== yakiniku && !Object.hasOwn(kuhioBarViews, room.name) && build !== icePlan && build !== plazaPlan && build !== royalCourt && build !== islandDining && build !== lanePlan && build !== hysRoom && build !== iceRoom && build !== hallPlan && room.name !== nalu && !Object.hasOwn(westPlans, room.name) && room.name !== chang && !Object.hasOwn(walkPlans, room.name) && room.name !== "Target" && room.name !== "Starbucks" && room.name !== brunch && room.name !== grind && room.name !== greek && room.name !== ocean && room.name !== sunGrill && !room.spec.deck && room.name !== beachGrill && !Object.hasOwn(lunchPlans, room.name)) trim(f)
   return true
 }
 

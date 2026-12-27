@@ -1,3 +1,4 @@
+import { ihop, rivals } from './malia.js'
 import { gyu } from './gyu.js'
 import { wave, kahuna, meet, hale, kuhioBarViews } from './kuhioBars.js'
 import { mosa } from './lauulaIce.js'
@@ -63,6 +64,8 @@ const branchLabels = {
   [gem]: '비치워크 280 · 101호 사진 기준',
   [rock]: '비치워크 280 · 1층 록숍',
   [tommy]: '비치워크 298 · 1층 의류 매장',
+  [ihop]: '와이키키 말리아 · IHOP 대기실과 창가 홀',
+  [rivals]: '와이키키 말리아 · 라이벌스 스포츠 라운지',
   [gyu]: '루어스 307 · 규카쿠 2017년 실내',
   [wave]: '쿠히오 2260 · 2017년 당시의 바',
   [kahuna]: '오히아 호텔 · 다 빅 카후나 시절',
@@ -212,7 +215,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (room.name === ihop || room.name === rivals || room.name === gyu || Object.hasOwn(kuhioBarViews, room.name) || room.name === mosa || Object.hasOwn(plazaViews, room.name) || Object.hasOwn(restaurantViews, room.name) || Object.hasOwn(avenueViews, room.name) || Object.hasOwn(royalViews, room.name) || room.name === honolua || room.name === aroma || room.name === earls || Object.hasOwn(saratogaViews, room.name) || Object.hasOwn(walk280Views, room.name) || Object.hasOwn(northViews, room.name) || room.name === islandBurger || Object.hasOwn(seasideViews, room.name) || Object.hasOwn(laneViews, room.name) || room.name === hys || room.name === ululani || Object.hasOwn(hallViews, room.name) || Object.hasOwn(courtSites, room.name) || Object.hasOwn(westViews, room.name) || room.name === tees || room.name === chang || Object.hasOwn(bagViews, room.name) || Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -235,6 +238,10 @@ export function retailControls(rooms) {
           : [3.65, 4.25, 3.1, 2.55, 5, 1.8, 5.7, 6.4, 1.3]
       if (name === brunch || name === grind) {
         const p = point.clone().addScaledVector(n, name === brunch ? 5.16 : 3.89)
+        if (!map.blocked(p.x, p.z)) return p
+      }
+      if (name === ihop || name === rivals) {
+        const p = point.clone().addScaledVector(n, name === ihop ? 6.183 : 5.29)
         if (!map.blocked(p.x, p.z)) return p
       }
       if (name === gyu) {

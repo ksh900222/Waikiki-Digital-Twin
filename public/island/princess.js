@@ -1,3 +1,4 @@
+import { ihop, rivals, breakfastFront, loungeFront } from './malia.js'
 import { gyu, lewers307 } from './gyu.js'
 import { wave, kahuna, meet, hale, waveFront, haleFront, hotelFront } from './kuhioBars.js'
 import { mosa, mosaFront } from './lauulaIce.js'
@@ -390,6 +391,7 @@ export function landmarks(work, map) {
       },
       frame(x, z, a) {
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
+        if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
@@ -400,6 +402,8 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === ihop) return breakfastFront(f)
+        if (args[1] === rivals) return loungeFront(f)
         if (args[1] === gyu) {
           work.shop(f, args[0], '', -1, args[3])
           return lewers307(work)
