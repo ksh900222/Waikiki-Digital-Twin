@@ -1,3 +1,4 @@
+import { loco } from './royal358.js'
 import { ice } from './kuhio2229.js'
 import { upperTenant } from './cooper.js'
 import { ramp, rampLevel } from './lauulaDrive.js'
@@ -429,9 +430,9 @@ export function showrooms(scene, profile, assets) {
         // Through a corner shop the opposite window shows the perpendicular
         // street. Only capture it when the eye is on its indoor side.
         const sideOpening = r.returnWindow?.returnOrigin
-        if (sideOpening && (sideOpening.direction === -1 ? lens.position.x > sideOpening.x + 0.04 : r.name === ice && lens.position.x < sideOpening.x - 0.04)) {
+        if (sideOpening && (sideOpening.direction === -1 ? lens.position.x > sideOpening.x + 0.04 : (r.name === ice || r.name === loco) && lens.position.x < sideOpening.x - 0.04)) {
           lookSide(renderer, lens, r.returnWindow, space, update)
-        } else if ((r.returnOrigin?.direction === -1 || r.main?.name === ice) && lens.position.z < -0.04) {
+        } else if ((r.returnOrigin?.direction === -1 || r.main?.name === ice || r.main?.name === loco) && lens.position.z < -0.04) {
           lookOut(renderer, lens, { room: r.main, x: lens.position.x, z: lens.position.z }, space, update)
         }
         renderer.setRenderTarget(item.target)

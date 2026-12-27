@@ -1,3 +1,4 @@
+import { loco } from './royal358.js'
 import { art, hoku, poke } from './beachArc.js'
 import { mahina, alle, whalers, subway } from './kaiolu.js'
 import { outlet, pantry, siam, bac, corner72, outletEntry, pantryEntry } from './lew408.js'
@@ -43,6 +44,7 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [loco]: ['dress', 8.65, 0x8c233a, 0xaa7042, 'pair'],
   [poke]: ['juice', 10.46, 0x97bdb7, 0xd4cbbb, 'pair'],
   [hoku]: ['jewel', 10.21, 0x172745, 0x8c8987, 'pair'],
   [art]: ['gift', 11.4, 0x342f2e, 0xe7d6ba, 'pair'],

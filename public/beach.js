@@ -190,6 +190,7 @@ export function vegetation(map, kit, assets, profile) {
   }
   for (let i = 0; i < 120; i++) plant(-300 + rand() * 213, -99 + rand() * 130, rand() < 0.36, 6 + rand() * 7)
   for (let i = 0; i < 90; i++) plant(110 + rand() * 180, 115 + rand() * 215, rand() < 0.44, 7 + rand() * 8)
+  if (map.maliaPalm) plant(...map.maliaPalm, true)
   // Tree line along the park at the foot of Diamond Head.
   const canopy = new T.IcosahedronGeometry(0.5, 0)
   canopy.name = 'Distant tree cover'

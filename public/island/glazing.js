@@ -25,7 +25,8 @@ export function reflectedView(projection, cam, room, eye, left, right, bottom, t
     near,
     (right - left) * scale,
     (top - bottom) * scale,
-    room.spec.depth + 2,
+    // The side camera looks across the sales floor, along its width.
+    (room.returnOrigin ? Math.max(room.spec.width ?? 0, room.spec.depth) : room.spec.depth) + 2,
   )
   cam.position.set(eye.x, eye.y, offset + near)
   cam.rotation.y = 0

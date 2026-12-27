@@ -1,3 +1,4 @@
+import { loco, maliaSales } from './royal358.js'
 import { arcRooms } from './beachArc.js'
 import { mahina, kaioluRooms, swimClub } from './kaiolu.js'
 import { districtRooms } from './lew408.js'
@@ -94,7 +95,7 @@ export function furnish(room, assets) {
   for (const s of sides) {
     // The double-sided display closes this side of the room.
     if (s === -1 && name === noa) continue
-    if (s === 1 && (name === ice || name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
+    if (s === 1 && (name === loco || name === ice || name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
     line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)
     box(s * (W - 0.132), h - 0.142, -covered / 2, 0.264, 0.284, covered, paletteRoom?.[1] ?? (socks || dark ? accent : white))
@@ -116,6 +117,10 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
+  }
+  if (name === loco) {
+    maliaSales({ frame, put, box, till, bounce })
+    return finish()
   }
   if (Object.hasOwn(arcRooms, name)) {
     arcRooms[name]({ frame, put, box, till, bounce })

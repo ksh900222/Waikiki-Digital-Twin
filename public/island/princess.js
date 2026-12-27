@@ -1,3 +1,4 @@
+import { loco, sliceWindow, maliaShop, maliaBay } from './royal358.js'
 import { poke, hoku, art, lovely, koa, kaiwa, arcFront } from './beachArc.js'
 import { mahina, alle, whalers, subway, replacedBay, streetFront } from './kaiolu.js'
 import { outlet, pantry, siam, bac, outletFront, pantryFront, lewersCorner } from './lew408.js'
@@ -403,7 +404,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
-        if (replacedBay(x, z) || cooperBay(x, z) || marineBay(x, z)) return { box() {} }
+        if (maliaBay(x, z) || replacedBay(x, z) || cooperBay(x, z) || marineBay(x, z)) return { box() {} }
         if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
@@ -419,6 +420,11 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === loco) return maliaShop(f, map)
+        if (args[1] === sliceWindow) {
+          // The former pizza hatch faced Kuhio between the corner suite and Rivals.
+          return storefront(districtWork, work.frame(-107.66, -431.22, 2.4145), 8.35, ...args.slice(1))
+        }
         if (args[1] === subway) return
         if (args[1] === alle) return streetFront(work.frame(-196.45, -561.8, -2.3289), alle)
         if (args[1] === whalers || args[1] === mahina) return streetFront(f, args[1])
