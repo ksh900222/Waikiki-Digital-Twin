@@ -12,6 +12,12 @@ import { pouch, packetLabels, giftWrap } from './packages.js'
 import { env } from '../environment.js'
 
 const box = new T.BoxGeometry()
+// A pinched crown, shallow brim and recessed top share one instanced mesh.
+const panama = new T.LatheGeometry(
+  [[0,-.48],[.35,-.48],[.497,-.42],[.5,-.366],[.324,-.394],[.287,.33],[.224,.465],[.149,.337],[0,.275]].map(([x,y]) => new T.Vector2(x,y)), 18)
+const quartz = new T.LatheGeometry(
+  [[0,-.5],[.48,-.5],[.5,.197],[0,.5]].map(([x,y]) => new T.Vector2(x,y)), 6).toNonIndexed()
+quartz.computeVertexNormals()
 const deckTube = new T.CylinderGeometry(0.5, 0.5, 1, 9)
 const tube = new T.CylinderGeometry(0.5, 0.5, 1, 14)
 const oval = new T.SphereGeometry(0.5, 10, 7)
@@ -351,6 +357,9 @@ export function components(room, assets, dining) {
     ring,
     pastry,
     gem,
+    quartz,
+    panama,
+    stripe: box,
     frond,
     fabric: box,
     rock: oval,
@@ -570,6 +579,21 @@ export function components(room, assets, dining) {
         float weave=sin(p.y*410.)*cos((p.x+p.z)*374.);
         a*=.966+.032*weave;
         gloss=.013;
+       #endif
+       #ifdef PART_panama
+        float warp=sin(3.141593*tex.x*92.);
+        float weft=cos(p.y*661.+warp);
+        a*=.928+.041*weft+.031*warp;
+        gloss=.065;
+       #endif
+       #ifdef PART_stripe
+        a*=.63+.32*smoothstep(-.21,.22,sin(tex.x*115.+sin(tex.y*9.)));
+        gloss=.024;
+       #endif
+       #ifdef PART_quartz
+        float vein=sin(136.*p.y+3.4*sin(p.x*27.+p.z*31.));
+        a=mix(a,vec3(.93,.85,.91),.10+.06*vein+.17*max(norm.y,0.));
+        gloss=.76;
        #endif
        #ifdef PART_rock
         a*=.36+1.36*texture2D(stone,(p.xy+p.z*.42)*1.79).rgb;

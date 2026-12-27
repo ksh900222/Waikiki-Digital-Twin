@@ -11,6 +11,9 @@ import { boutiqueViews } from '../public/island/boutiques.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  Carludovica: 3.14,
+  'Lemuria Crystal Shop': 3.972,
+  'Pull-In': 5.814,
   'Island Uplift': 4.54,
   'iDo Laundry': 2.26,
   Suzies: 2.24,
@@ -292,4 +295,21 @@ test('Paradise Hotel uses one entrance with a selectable historical interior and
   }, { get: (obj, key) => obj[key] ?? (() => {}) })
   paradiseFront(mock)
   assert.deepEqual(switched, [1, 1, 1, 0, 0, 0])
+})
+
+test('Lewers shops keep a clear centre for Pull-In and glazed doors at the two narrow storefronts', async () => {
+  const { lewersPlans, lewersFront } = await import('../public/island/lewers.js')
+  const seen = []
+  const face = new Proxy({
+    room(x, y, z, w, h, name, tile, panes) {
+      seen.push(name)
+      assert.equal(w, widths[name])
+      assert.ok(panes.every(([u, v, , dx, dy]) => Math.abs(u) + dx / 2 <= w / 2 && Math.abs(v) + dy / 2 < h / 2))
+      const doors = panes.filter(([u, v, , , dy]) => Math.abs(u) < 0.55 && v - dy / 2 < -1.4)
+      assert.equal(doors.length, name === 'Pull-In' ? 0 : 2)
+      assert.ok(panes.every(p => p[2] === panes[0][2]))
+    },
+  }, { get: (o, key) => o[key] ?? (() => {}) })
+  for (const name of Object.keys(lewersPlans)) lewersFront(face, name)
+  assert.equal(seen.length, 3)
 })

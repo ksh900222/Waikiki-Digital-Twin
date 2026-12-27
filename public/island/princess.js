@@ -1,3 +1,4 @@
+import { lewersPlans, lewersFront } from './lewers.js'
 import { walkPlans, walkFront } from './beachWalkDining.js'
 import { targetFront } from './targetCafe.js'
 import { brunch, grind, brunchFront, grindFront } from './kuhioBreakfast.js'
@@ -364,6 +365,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       shop(f, ...args) {
+        if (Object.hasOwn(lewersPlans, args[1])) return lewersFront(f, args[1])
         if (Object.hasOwn(walkPlans, args[1])) return walkFront(f, args[1])
         if (args[1] === 'GNC') return targetFront(f, false)
         if (args[1] === grind) return grindFront(f)

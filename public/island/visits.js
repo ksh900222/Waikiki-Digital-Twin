@@ -1,3 +1,4 @@
+import { lewersViews } from './lewers.js'
 import { walkViews } from './beachWalkDining.js'
 import { targetViews } from './targetCafe.js'
 import { brunch, grind } from './kuhioBreakfast.js'
@@ -34,6 +35,9 @@ const branchLabels = {
   [monarch]: '퍼시픽 모나크 · 프린스 에드워드 쪽',
   [grove]: '울루니우 151 · 2025년 테라스',
   ...Object.fromEntries(Object.entries(units).map(([name, unit]) => [name, '카이울라니 159 · ' + unit[3]])),
+  Carludovica: '루어스 227 · 모자 매장',
+  'Lemuria Crystal Shop': '비치워크 · 원석 매장',
+  'Pull-In': '비치워크 · 의류 매장',
   Taormina: '비치워크 1층 · 1번',
   'Yard House': '비치워크 1층 · 14번',
   Starbucks: '타깃 1층 · 쇼핑몰 쪽',
@@ -137,7 +141,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
-    if (Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
+    if (Object.hasOwn(lewersViews, room.name) || Object.hasOwn(walkViews, room.name) || Object.hasOwn(targetViews, room.name) || room.name === grind || room.name === brunch || room.name === uplift || room.name === nene || room.name === greek || room.name === wash || room.name === suzies || room.name === ocean || room.name === sunGrill || Object.hasOwn(lunchSites, room.name) || Object.hasOwn(units, room.name) || room.name === beachGrill || room.name === 'Kings & Queens' || room.name === 'Dean & Deluca' || room.name.startsWith('ABC Stores ')) viewpoint('entry')
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false

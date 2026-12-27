@@ -1,3 +1,4 @@
+import { lewersPlans, lewersViews, lewersFinishes } from './lewers.js'
 import { uplift, upliftViews, furnish209 } from './kaiulani209.js'
 import { wash, washViews, laundry } from './paradise.js'
 import { suzies, suziesViews, furnish151 } from './kaiulani151.js'
@@ -12,6 +13,7 @@ export const boutiqueViews = {
   [uplift]: upliftViews,
   [wash]: washViews,
   [suzies]: suziesViews,
+  ...lewersViews,
   ...resortViews,
   ...marketViews,
   ...laneViews,
@@ -29,6 +31,7 @@ export const boutiqueFinishes = {
   [uplift]: [0x252528, 0x212127, 0x967f68, 0.13, 0],
   [wash]: [0xf6f3ee, 0xfdfcf6, 0xbdbab0, 0.22, -1],
   [suzies]: [0xede5df, 0xe7e4df, 0xe1cebc, 0.19, -1],
+  ...lewersFinishes,
   ...resortFinishes,
   ...marketFinishes,
   ...laneFinishes,
@@ -54,6 +57,7 @@ const S = [-1, 1],
   navy = 0x192a44,
   linen = 0xfff0cf
 export function boutique(name, f) {
+  if (Object.hasOwn(lewersPlans, name)) return lewersPlans[name](f)
   if (name === uplift) return furnish209(f)
   if (name === wash) return laundry(f)
   if (name === suzies) return furnish151(f)

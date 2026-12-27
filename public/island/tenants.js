@@ -12,6 +12,9 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  Carludovica: ['hat', 8.43, 0x533020, 0x875137, 'pair'],
+  'Lemuria Crystal Shop': ['jewel', 8.36, 0xa48568, 0xad9986, 'right'],
+  'Pull-In': ['surf', 8.98, 0x22201e, 0xaea499, 'pair'],
   Taormina: ['dining', 10.65, 0x88431d, 0x856651, 'back'],
   'Yard House': ['bar', 13.24, 0x37241e, 0x604536, 'right'],
   Starbucks: ['coffee', 9.16, 0x006f50, 0xcccbc3, 'back'],
@@ -240,6 +243,9 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
+    title === 'Carludovica' ? 3.458 :
+    title === 'Lemuria Crystal Shop' ? 4.436 :
+    title === 'Pull-In' ? 6.21 :
     title === 'Taormina' ? 10.56 :
     title === 'Yard House' ? 13.58 :
     title === 'Starbucks' ? 10.24 :
