@@ -1,6 +1,7 @@
 // Open-ocean swells approach the reef in world space. In the last few metres
 // they refract toward the local beach normal and spread into a thin swash.
 import * as T from '../three.module.min.js'
+import { oceanRange } from './oceanRange.js'
 import { toWorld } from '../map.js'
 import { shore as baseShore } from '../shore.js'
 import { texture } from '../geometry.js'
@@ -13,6 +14,7 @@ export function sections(beach, desktop) {
   u.push(840, 1050, 1400, 1950, 2800, 4300, 18000)
   for (let y = -4; y < 235; y += (y < 11 ? 0.275 : y < 36 ? 0.67 : y < 98 ? 1.36 : 2.27) * (desktop ? 1 : 2))
     d.push(y)
+  const nearRows = d.length
   d.push(242, 250, 262, 282, 310, 360, 500, 800, 1300, 2000, 4000, 18000)
   const pos = new Float32Array(u.length * d.length * 3),
     uv = new Float32Array(u.length * d.length * 2)
@@ -43,6 +45,7 @@ export function sections(beach, desktop) {
   g.setAttribute('position', new T.BufferAttribute(pos, 3))
   g.setAttribute('uv', new T.BufferAttribute(uv, 2))
   g.setIndex(new T.BufferAttribute(ix, 1))
+  g.userData.grid = [d.length, nearRows]
   return g
 }
 const shared = `
@@ -202,6 +205,7 @@ export function shore(scene, map, assets, profile) {
   if (!water.material.uniforms?.waves) throw Error('Missing ocean')
   water.geometry.dispose()
   water.geometry = sections(map.beach, profile.name === 'desktop')
+  oceanRange(water, ...water.geometry.userData.grid)
   const shader = water.material
   shader.transparent = true
   shader.forceSinglePass = true

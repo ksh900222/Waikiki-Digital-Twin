@@ -108,14 +108,39 @@ function fitout(f) {
   for (let i = 0; i < 5; i++)
     for (const s of [-1, 1]) f.put('spot', s * (W - 0.84), h - 0.035, -0.94 - i * 1.32, 0.131, 0.031, 0.131, cream)
   if (name === outrigger) {
-    f.host(-1.026, B + 1.64, 2.89)
+    // Outrigger, May 2023 storefront view. A recessed service doorway
+    // behind a green counter, a runner at the sill and three caged lights.
+    const counter = f.island(-1.026, B + 1.64, 0, 2.89, 0x456451, 0xe1cfaf)
+    f.till(-1.026, B + 1.64, 1.042)
+    for (let j = -9; j <= 9; j++) {
+      const x = j * 0.14
+      if (Math.abs(j) < 2) continue
+      for (let i = 0; i < 4; i++)
+        counter.box(x, 0.22 + i * 0.193, 0.395, 0.016, 0.177, 0.018, 0x779077, (j % 2 ? 1 : -1) * 0.67)
+    }
+    counter.put('oval', 0, 0.475, 0.399, 0.214, 0.287, 0.052, 0x98a673)
+    for (let i = -2; i <= 2; i++) counter.box(i * 0.03, 0.682, 0.4, 0.027, 0.139, 0.025, 0x98a673, -i * 0.39)
+    f.box(-0.64, 1.119, B + 0.041, 1.063, 2.238, 0.064, walnut)
+    f.box(-0.64, 1.08, B + 0.083, 0.946, 2.16, 0.026, 0x302922)
+    f.put('metal', -0.283, 0.983, B + 0.121, 0.032, 0.265, 0.047, gold)
+    f.box(0, 0.008, -0.419, 1.62, 0.015, 0.765, 0x37352e)
+    for (const side of [-1, 1]) f.box(side * 0.751, 0.017, -0.419, 0.016, 0.003, 0.72, 0x938563)
     bank(f, 1.39, B + 0.298, 0, 1.796, 3)
     trestle(f, 0, -2.838, 0)
     for (const s of [-1, 1]) {
       bank(f, s * (W - 0.283), -2.986, (-s * Math.PI) / 2, 3.856, s + 2)
-      f.lamp(s * 0.361, -2.872, 0.142, 2.506 + s * 0.113, gold)
     }
-    f.lamp(0, -2.59, 0.166, 2.253, walnut)
+    for (const [x, y, z] of [[-0.306, 2.57, -2.95], [0.297, 2.414, -2.97], [0, 2.239, -2.59]]) {
+      f.bounce(x, y - 0.1, z, 0.39)
+      f.box(x, (h + y) / 2, z, 0.013, h - y, 0.013, walnut)
+      f.put('oval', x, y, z, 0.205, 0.262, 0.205, 0xf7b66b)
+      f.put('spot', x, y, z, 0.144, 0.285, 0.144, cream)
+      for (let j = 0; j < 10; j++) {
+        const a = j * Math.PI / 5
+        f.put('metal', x + 0.107 * Math.sin(a), y, z + 0.107 * Math.cos(a), 0.012, 0.222, 0.012, walnut, 0, 0, a)
+      }
+      for (const sign of [-1, 1]) f.put('tube', x, y + sign * 0.116, z, 0.227, 0.018, 0.227, walnut)
+    }
   } else if (name === beach) {
     f.host(0.967, B + 1.8, 3.297)
     bank(f, -W + 0.285, -3.68, Math.PI / 2, 5.216, 2)
@@ -139,7 +164,7 @@ export const cookiePlans = Object.fromEntries(Object.keys(cookieFronts).map((k) 
 export const cookieFinishes = {
   [beach]: [0xa8d3bf, 0xfff1da, 0xc39463, 0.48, 1],
   [marriott]: [0x9ec6b6, 0xffedd2, 0x996339, 0.55, 1],
-  [outrigger]: [0xb8d8c4, 0xfff0db, 0xb6885d, 0.57, 1],
+  [outrigger]: [0x9daf91, 0xfff0db, 0xb08a66, 0.43, 0],
 }
 export const cookieViews = {
   [beach]: {

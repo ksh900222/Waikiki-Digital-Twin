@@ -54,7 +54,8 @@ try {
       if (water) {
         const target = renderer.getRenderTarget()
         const stats = window.passes
-        if (!target) {
+        // The main image may pass through the depth-based contact shader.
+        if (!target || target.texture.name === 'Contact color') {
           stats.main++
           if (!stats.furniture) {
             stats.furniture = ['Lounger cushion', 'Pool parasol'].map((name) =>

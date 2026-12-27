@@ -238,7 +238,7 @@ export function showrooms(scene, profile, assets) {
     active.delete(room)
   }
   let frame = 0
-  function draw(renderer, camera, update) {
+  function draw(renderer, camera, update, present) {
     const visit = controls.visit
     if (visit) {
       const { room, x, yaw, pitch, z } = visit
@@ -276,7 +276,7 @@ export function showrooms(scene, profile, assets) {
       }
       if (!room.spec.deck && elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
       if (room.returnWindow) lookSide(renderer, insideCamera, room.returnWindow, space, update)
-      renderer.render(space.scene, insideCamera)
+      present(space.scene, insideCamera)
       return true
     }
     frame++

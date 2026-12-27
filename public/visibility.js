@@ -11,7 +11,7 @@ export function visibility(scene, close, compact = false) {
     look = new T.Vector3(),
     direction = new T.Vector3()
   let fov, aspect
-  function add(g, material, items) {
+  function add(g, material, items, detailed = false) {
     const object = new T.InstancedMesh(g, material, items.length)
     object.name = g.name || g.type
     object.frustumCulled = false
@@ -21,6 +21,12 @@ export function visibility(scene, close, compact = false) {
     object.instanceColor.setUsage(T.DynamicDrawUsage)
     object.userData.skipMirror = close
     const bed = g.userData.smallPlants
+    // Small, dense meshes can share a 48 m tile with a visible object
+    // while lying entirely behind the eye. Keep the original range and
+    // broad phase, then test only those expensive instances individually.
+    const refine = detailed && (bed || ['Basalt', 'Lounger cushion', 'Headrest', 'Pool parasol'].includes(g.name))
+    const bounds = refine ? [] : null
+    if (refine && !g.boundingSphere) g.computeBoundingSphere()
     const tile = bed || g.userData.palmLOD ? 10 : compact ? 14 : 48
     const cells = new Map()
     for (const [m, c, distance] of items) {
@@ -43,6 +49,7 @@ export function visibility(scene, close, compact = false) {
       let radius = bed ? 8 : compact ? 12 : 36
       const pos = new T.Vector3()
       for (const [m, c] of cell.items) {
+        if (refine) bounds.push(g.boundingSphere.clone().applyMatrix4(m))
         m.toArray(matrices, i * 16)
         c.toArray(colors, i * 3)
         radius = Math.max(
@@ -55,9 +62,10 @@ export function visibility(scene, close, compact = false) {
       cell.sphere = new T.Sphere(cell.center, radius + (bed ? 7 : compact ? 12 : 30))
       delete cell.items
     }
-    batches.push({ object, cells: [...cells.values()], matrices, colors })
+    batches.push({ object, cells: [...cells.values()], matrices, colors, bounds })
     scene.add(object)
   }
+  const test = new T.Sphere()
   function update(camera) {
     camera.getWorldDirection(direction)
     if (
@@ -74,7 +82,7 @@ export function visibility(scene, close, compact = false) {
     frustum.setFromProjectionMatrix(
       projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     )
-    for (const { object, cells, matrices, colors } of batches) {
+    for (const { object, cells, matrices, colors, bounds } of batches) {
       let count = 0
       for (const { sphere, center, distance, start, end } of cells) {
         const lod = object.geometry.userData.palmLOD
@@ -91,6 +99,18 @@ export function visibility(scene, close, compact = false) {
               ? Math.max(43, sphere.radius - 23)
               : sphere.radius - (close ? 23 : 0))
         if (center.distanceToSquared(origin) > range * range || !frustum.intersectsSphere(sphere)) continue
+        if (bounds) {
+          for (let i = start; i < end; i++) {
+            test.copy(bounds[i])
+            // Six metres of travel, a 3° turn, wind and nearby shadows.
+            test.radius += 10 + 0.062 * origin.distanceTo(test.center)
+            if (!frustum.intersectsSphere(test)) continue
+            object.instanceMatrix.array.set(matrices.subarray(i * 16, i * 16 + 16), count * 16)
+            object.instanceColor.array.set(colors.subarray(i * 3, i * 3 + 3), count * 3)
+            count++
+          }
+          continue
+        }
         object.instanceMatrix.array.set(matrices.subarray(16 * start, 16 * end), count * 16)
         object.instanceColor.array.set(colors.subarray(3 * start, 3 * end), count * 3)
         count += end - start

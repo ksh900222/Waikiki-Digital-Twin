@@ -430,7 +430,7 @@ export function contactPass(renderer, scene, camera, profile, map) {
     updateBeach(view.position)
   }
   return () => {
-    if (stores.draw(renderer, camera, updateView)) return
+    if (stores.draw(renderer, camera, updateView, draw)) return
     world.update(camera)
     updateBeach(camera.position)
     for (const { car, show } of parked) {
