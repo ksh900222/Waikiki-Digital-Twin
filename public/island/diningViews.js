@@ -1,3 +1,4 @@
+import { mosaViews } from './lauulaIce.js'
 import { plazaViews } from './seasideFood.js'
 import { restaurantViews } from './royalDining.js'
 import { royalViews } from './royal353.js'
@@ -36,6 +37,7 @@ export const diningViews = {
   ...breakfastViews,
   [greek]: greekViews,
   [ocean]: oceanViews,
+  ...mosaViews,
   ...plazaViews,
   ...restaurantViews,
   ...royalViews,

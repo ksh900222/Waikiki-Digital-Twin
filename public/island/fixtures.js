@@ -1,3 +1,4 @@
+import { mosa, iceLabels } from './lauulaIce.js'
 import { desi, leo, plazaSigns } from './seasideFood.js'
 import { harumi, scrolls } from './royalDining.js'
 import { avenueViews, avenueAtlas } from './royal345.js'
@@ -336,6 +337,7 @@ export function components(room, assets, dining) {
   if (name === islandBurger) islandBoard(ctx)
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
+  if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
@@ -499,6 +501,7 @@ export function components(room, assets, dining) {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
           ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
+          ...(name === mosa ? { LAUULA: 1 } : {}),
           ...(name === 'Kings & Queens' && kind === 'menu' ? { KINGS_MENU: 1 } : {}),
           ...(name === hys && (kind === 'rug' || kind === 'landscape') ? { HYS: 1 } : {}),
           ...(name === sunGrill && kind === 'floor' ? { TURF: 1 } : {}),
@@ -879,6 +882,18 @@ export function components(room, assets, dining) {
        float slit=min(door.y-abs(projected.x),H-projected.y);
        float beam=smoothstep(-.08,.08,slit)*transmission(projected.x)
         *smoothstep(.0,.12,sun.z)*smoothstep(.0,.15,sun.y)*day;
+       #ifdef LAUULA
+        // Project through the lower edge of the red awning and the two
+        // exterior parasols. Room z=0 is 0.78 m out from the building.
+        float sunHeight=max(.015,sun.y);
+        vec2 edgeHit=p.xz+sun.xz*((2.72-p.y)/sunHeight);
+        beam*=smoothstep(1.02,1.19,edgeHit.y);
+        vec2 shade=p.xz+sun.xz*((2.38-p.y)/sunHeight);
+        for(int i=0;i<2;i++){
+          vec2 delta=abs(shade-vec2(i==0?-2.409:.23,1.857));
+          beam*=smoothstep(1.11,1.26,max(delta.x,delta.y));
+        }
+       #endif
        float opening=exp(p.z*.42);
        if(coast>2.5){
          vec2 roof=p.xz+sun.xz*(max(H-p.y,0.)/max(.01,sun.y));
@@ -943,6 +958,13 @@ export function components(room, assets, dining) {
           vec3(2.7,.14,1.12)/(1.+.19*dot(stage,stage))+
           vec3(.04,1.65,.96)/(1.+.18*dot(bar,bar)));
        #endif
+       #ifdef LAUULA
+        vec3 signDelta=vec3(max(0.,abs(p.x-3.48)-1.34),p.y-.57,p.z+2.51);
+        float spill=1./(1.+3.8*dot(signDelta,signDelta));
+        float booth=smoothstep(1.32,1.74,p.x)*smoothstep(2.42,2.78,-p.z);
+        diffuse*=mix(.17+.59*booth,.69,day);
+        diffuse+=vec3(.34,.59,1.)*spill*(1.-day);
+       #endif
        vec3 rgb=a*ao*diffuse;
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)
         rgb*=joint;
@@ -965,6 +987,10 @@ export function components(room, assets, dining) {
        #endif
        #if defined(PART_stallSign) || defined(PART_logo) || defined(PART_menu) || defined(PART_surf)
         rgb+=a*.51;
+        #if defined(LAUULA) && defined(PART_stallSign)
+         // Only the pale letters light up behind the counter surround.
+         rgb+=smoothstep(.49,.89,a.g)*vec3(.73,1.,1.59)*(1.-day);
+        #endif
        #endif
        #ifdef PART_frost
         rgb=tint*mix(.063,1.42,day)*(.63+.37*tex.y)+.082*shine;

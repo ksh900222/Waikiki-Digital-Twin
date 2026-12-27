@@ -17,6 +17,7 @@ const widths = {
   'Big Island Burgers': 9.1,
   "Desi's Indian Curry": 6.48,
   "Leo's Taverna": 6.48,
+  Mosa: 11.53,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
   'Topped Waikiki': 17.04,
@@ -677,4 +678,16 @@ test('Royal Hawaiian 353 switches between two independent layouts behind the sam
     }))
     assert.ok(panes.slice(0, 2).every(p => Math.abs(p.u) > p.dx / 2 + 0.32))
   }
+})
+
+test('MOSA keeps glass on both sides of the open service slot and the prep bench behind it', async () => {
+  const { mosa, icePane: pane } = await import('../public/island/lauulaIce.js')
+  const { parts, bounds } = sample(mosa, widths[mosa])
+  const dividers = parts.filter((p) => p.x === pane.x && p.kind === 'box' && Math.abs(p.u) === pane.gap)
+  assert.equal(dividers.length, 2)
+  for (const part of dividers) assert.ok(Math.abs(part.z + part.v + pane.door) < part.dz / 2)
+  const blocked = (x, z) => bounds.some(([a, b, w, d]) => Math.abs(x - a) < w && Math.abs(z - b) < d)
+  assert.equal(blocked(pane.x, -pane.door - 0.2), true)
+  assert.equal(blocked(pane.x, -pane.door + 0.45), false)
+  assert.ok(parts.some((p) => p.kind === 'laneMenu' && p.u > pane.gap && p.u < pane.width / 2))
 })

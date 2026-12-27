@@ -1,3 +1,4 @@
+import { mosa } from './lauulaIce.js'
 import { desi, leo } from './seasideFood.js'
 import { italy, harumi } from './royalDining.js'
 import { noa, collective, noaDepth, galleryDepth } from './royal345.js'
@@ -207,6 +208,7 @@ const bays = {
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
   Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
   [ululani]: ['dining', 8.34, 0xb53b7a, 0x978477, 'back'],
+  [mosa]: ['gelato', 8.543, 0xce4964, 0xd0bda9, 'pair'],
   [desi]: ['dining', 23.14, 0x774828, 0x988874, 'pair'],
   [leo]: ['dining', 23.14, 0x774828, 0x988874, 'pair'],
   [burger]: ['dining', 18.91, 0x99602f, 0x95745a, 'pair'],
