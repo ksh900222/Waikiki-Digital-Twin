@@ -151,7 +151,8 @@ export function showrooms(scene, profile, assets) {
   }
   function build(room) {
     const { w, h, n, bounds } = room
-    const space = furnish(room.main || room, assets)
+    // A secondary projection must not overwrite the walkable room's collisions.
+    const space = furnish(room.main ? { ...room.main, returnView: true } : room, assets)
     const surface = new T.Mesh(plane, new T.MeshBasicMaterial())
     // Deep links can render the street before the first exterior pass.
     // Keep the untextured portal out of reflections and street captures.

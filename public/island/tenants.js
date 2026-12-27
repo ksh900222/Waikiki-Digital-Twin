@@ -50,7 +50,7 @@ const bays = {
   'JUST FUN SOCKS': ['sock', 8.8, 0xb1281d, 0xb38b62, 'island'],
   'CHAPEL HATS': ['hat', 8.4, 0x302622, 0xbfa888, 'round'],
   crocs: ['shoe', 9.4, 0x73922b, 0xb0aaa3, 'pair'],
-  'Hawaii’s Gold & Gems': ['jewel', 9, 0x5d3528, 0xd6b894, 'left'],
+  'Hawaii’s Gold & Gems': ['jewel', 11.46, 0x791931, 0xd6b894, 'left'],
   'Kai Fresh': ['juice', 4.5, 0x246463, 0x84563f, 'back'],
   'Hawaiian Casuals': ['corner', 23.55, 0x284e44, 0xd6c4ab, 'pair'],
   ROLEX: ['watch', 9.6, 0x114b33, 0xe6d6b8, 'pair'],
@@ -177,21 +177,23 @@ export function fit(title, tile, w, seed = 0) {
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
   const width =
-    title === 'The Capital Grille'
-      ? 39.1
-      : type === 'corner'
-        ? 41
-        : type === 'steak'
-          ? 24.54
-          : title === 'crocs'
-            ? 9.68
-            : title === 'JUST FUN SOCKS'
-              ? 5.1
-              : title === 'KITH'
-                ? 12.6
-                : title === 'SEIKO'
-                  ? Math.max(w, 6.48)
-                  : w
+    title === 'Hawaii’s Gold & Gems'
+      ? 7.438
+      : title === 'The Capital Grille'
+        ? 39.1
+        : type === 'corner'
+          ? 41
+          : type === 'steak'
+            ? 24.54
+            : title === 'crocs'
+              ? 9.68
+              : title === 'JUST FUN SOCKS'
+                ? 5.1
+                : title === 'KITH'
+                  ? 12.6
+                  : title === 'SEIKO'
+                    ? Math.max(w, 6.48)
+                    : w
   const entry =
     title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {

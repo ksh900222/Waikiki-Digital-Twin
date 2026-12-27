@@ -1,9 +1,10 @@
 import { diningViews } from './diningViews.js'
 import { wellnessViews } from './wellnessViews.js'
 import { chronoViews } from './chronoViews.js'
+import { gemsViews } from './gemsViews.js'
 import { MathUtils } from '../three.module.min.js'
 
-const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews }
+const roomViews = { ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews }
 const slug = (name) =>
   name
     .normalize('NFD')

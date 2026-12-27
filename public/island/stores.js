@@ -1,3 +1,4 @@
+import { furnishGems } from './gems.js'
 import { furnishTudor } from './tudor.js'
 import { wellnessFinishes, furnishWellness } from './wellness.js'
 import { boutiqueFinishes, boutique } from './boutiques.js'
@@ -12,6 +13,7 @@ const ivory = 0xfff1d9,
 export const storeFinishes = {
   ...boutiqueFinishes,
   ...wellnessFinishes,
+  'Hawaii’s Gold & Gems': [0xd6b896, 0xfff3d9, 0xb68e68, 0.71, 0],
   TUDOR: [0xdedee2, 0x26232c, 0xb39d8c, 0.26, 0],
   'CHAPEL HATS': [0x94705c, black, 0x815741, 0.75, 1],
   'O’NEILL': [0xd6c3a9, 0x43362e, 0xb89367, 0.68, 1],
@@ -27,7 +29,7 @@ export const storeFinishes = {
   'Kuhio Gift Outlet': [oak, 0xf7ddaf, 0xb98955, 0.77, 1],
   'Kira x miffy': [0xffe3df, ivory, 0xd5a46a, 0.46, 1],
 }
-export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
+export function furnishStore({ name, returnView, h, spec: { width: w, depth: d } }, f) {
   const { frame, white, ink, gold, till, bounce, rack, rail, showcase, hat, color } = f
   const { box, put } = frame(),
     W = w / 2,
@@ -76,6 +78,7 @@ export function furnishStore({ name, h, spec: { width: w, depth: d } }, f) {
       )
     }
   }
+  if (name === 'Hawaii’s Gold & Gems') return furnishGems({ ...f, W, B, h, returnView, wall, plant })
   if (name === 'TUDOR') return furnishTudor({ ...f, W, B, h, slab, plant, wall })
   if (Object.hasOwn(wellnessFinishes, name)) {
     furnishWellness(name, { ...f, W, B, h, slab, desk, lights, plant, wall })

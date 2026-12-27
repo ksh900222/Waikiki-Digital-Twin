@@ -110,27 +110,21 @@ function counter(g) {
   for (let x = -3.8; x < 4; x += 0.47) g.block(x, 1.69, 0.42)
 }
 function jewelry(g) {
-  interior(g, 1, 0, 4.11, 0.174, 10.88, 3.63, 'Hawaii’s Gold & Gems')
-  g.solid('koa', 0, 5.51, 0.592, 11.18, 0.37, 1.266, walnut)
+  // The Kalākaua shop is already registered. Reuse its room coordinates
+  // so that this perpendicular opening shows the reverse of its cabinet.
+  g.room(0, 3.721, 0.219, 10.88, 2.967, { main: 'Hawaii’s Gold & Gems' }, 1, 0)
+  g.solid('koa', 0, 5.393, 0.592, 11.18, 0.45, 1.266, walnut)
   for (const k of [-1, 0, 1]) {
     const h = g.sub(k * 3.616, 0)
-    h.solid('koa', 0, 2.684, 0.66, 3.58, 0.831, 1.022, teak)
-    h.solid('brass', 0, 3.105, 0.66, 3.59, 0.074, 1.044, bronze)
-    h.pane(0, 3.884, 1.18, 3.49, 1.56)
-    for (const s of [-1, 1]) h.solid('koa', 1.77 * s, 4.017, 1.128, 0.094, 2.83, 0.166, walnut)
-    for (let row = 0; row < 3; row++) {
-      const y = 3.16 + row * 0.561
-      h.solid('koa', 0, y, 0.865, 3.416, 0.04, 0.56, teak)
-      h.solid('glow', 0, y - 0.018, 1.135, 3.399, 0.025, 0.043, 0xffdda3)
-      for (let i = -4; i <= 4; i++) {
-        const x = i * 0.368
-        h.solid('ball', x, y + 0.234, 0.878, 0.266, 0.405, 0.18, (i + row) % 3 ? ivory : iron)
-        for (let j = -4; j <= 4; j++)
-          h.solid(tube, x + j * 0.024, y + 0.193 + j * j * 0.009, 0.981, 0.025, 0.026, 0.026, 0xe8b560)
-      }
+    h.solid('koa', 0, 2.525, 0.39, 3.61, 0.61, 0.39, teak)
+    h.solid('brass', 0, 2.839, 0.39, 3.6, 0.027, 0.41, bronze)
+    h.pane(0, 3.986, 0.396, 3.49, 2.26)
+    for (const s of [-1, 1]) {
+      h.solid('koa', 1.77 * s, 3.716, 0.397, 0.084, 2.97, 0.166, walnut)
+      h.solid('glow', 1.17 * s, 5.152, 0.902, 0.13, 0.039, 0.126, ivory)
     }
-    h.sign(0, 2.842, 1.191, 2.43, 0.257, 'Hawaii’s Gold & Gems', '#582619', '#f7cf73')
-    for (let i = -1; i <= 1; i++) h.block(i, 1, 0.52)
+    h.sign(0, 2.552, 0.592, 2.47, 0.331, 'Hawaii’s Gold & Gems', '#791931', '#ffde89')
+    for (let i = -1; i <= 1; i++) h.block(i, 0.47, 0.4)
   }
 }
 function stone(g, w, h) {
@@ -207,9 +201,43 @@ function passage({ strip }, map) {
   const k = f.sub(-2.52, -11.83, 0.24)
   k.solid('plaster', 0, 2.709, 0, 1.725, 0.883, 0.74, ivory)
   k.solid('plaster', 0, 4.692, 0, 1.889, 0.187, 0.969, ivory)
-  k.display(0, 3.902, 0.25, 1.68, 1.471, 1)
-  k.pane(0, 3.902, 0.392, 1.69, 1.466)
-  for (const s of [-1, 1]) k.box(0.84 * s, 3.89, 0.381, 0.053, 1.54, 0.054, ivory)
+  k.sign(0, 4.68, 0.49, 1.87, 0.18, 'HAIR BRAID · HENNA TATTOO', '#faf8f1', '#322a49')
+  k.box(0, 3.83, -0.29, 1.66, 1.39, 0.08, 0xffdf67)
+  for (let i = -2; i <= 2; i++)
+    for (let j = 0; j < 3; j++) {
+      const x = i * 0.309,
+        y = 3.434 + j * 0.409
+      k.box(x, y, -0.243, 0.263, 0.363, 0.025, 0xffefc7)
+      const shade = (i + j) % 2 ? 0x995534 : 0x392332
+      if (i < 0) {
+        k.solid('ball', x, y + 0.042, -0.216, 0.181, 0.193, 0.04, shade)
+        for (let q = -1; q <= 1; q++)
+          for (let r = 0; r < 6; r++) {
+            k.solid(
+              'ball',
+              x + q * 0.049 + 0.008 * (r % 2),
+              y - 0.027 * r,
+              -0.191,
+              0.034,
+              0.041,
+              0.019,
+              r === 5 ? 0xeb7454 : shade,
+            )
+          }
+      } else {
+        for (let r = 0; r < 8; r++) {
+          const a = (r * PI) / 4
+          k.solid('ball', x + 0.069 * sin(a), y + 0.069 * cos(a), -0.216, 0.032, 0.09, 0.02, shade, -a)
+        }
+        k.solid('ball', x, y, -0.211, 0.036, 0.036, 0.014, shade)
+      }
+    }
+  for (const s of [-1, 1]) {
+    k.box(0.84 * s, 3.89, 0.381, 0.053, 1.54, 0.054, ivory)
+    k.box(0.414 * s, 2.73, 0.381, 0.747, 0.665, 0.042, 0xede9e5)
+    k.box(0.168 * s, 2.93, 0.416, 0.119, 0.027, 0.036, iron)
+  }
+  k.box(0, 3.183, 0, 1.789, 0.07, 0.845, ivory)
   k.block(0, 0, 0.94)
   gardenGate(f.sub(0, -14.145))
 }
@@ -332,8 +360,7 @@ function drive({ strip }, map) {
       lantern(g, -0.472, 3.16, 0.396)
     }
     g.block(0, 0.52, 0.809)
-    if ([-9, -5, 3, 8, 12].includes(j))
-      map.streetTrees.push([...g.at(-0.28, 1.169), true, 8.9 + 2.6 * sin(j)])
+    if ([-9, -5, 3, 8, 12].includes(j)) map.streetTrees.push([...g.at(-0.28, 1.169), true, 8.9 + 2.6 * sin(j)])
   }
   const corner = strip(128.86, -60.85).sub(0, 0, PI / 2)
   doors(corner, 9.71, 3)

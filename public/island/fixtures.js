@@ -19,6 +19,8 @@ for (let i = 0; i < upholstery.attributes.position.count; i++) {
   p.setXYZ(i, inset.x, inset.y, inset.z)
 }
 const loop = new T.TorusGeometry(0.466, 0.034, 5, 20)
+const ring = new T.TorusGeometry(0.46, 0.04, 3, 12)
+const gem = new T.IcosahedronGeometry(0.5)
 const colors = new Map()
 const sides = [-1, 1]
 
@@ -138,6 +140,8 @@ export function components(room, assets, dining) {
     frost: box,
     upholstery,
     loop,
+    ring,
+    gem,
     fabric: box,
     rock: oval,
     cascade: box,
@@ -342,7 +346,7 @@ export function components(room, assets, dining) {
        #ifdef PART_menu
         a=texture2D(labels,vec2(tex.x,.502+.309*tex.y)).rgb;
        #endif
-       #if defined(PART_metal) || defined(PART_loop)
+       #if defined(PART_metal) || defined(PART_loop) || defined(PART_ring) || defined(PART_gem)
         gloss=.55;
        #endif
        vec3 projected=p+sun*((paneOffset-p.z)/max(.01,sun.z));

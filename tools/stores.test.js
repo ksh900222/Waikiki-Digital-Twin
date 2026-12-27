@@ -4,10 +4,12 @@ import { storeFinishes } from '../public/island/stores.js'
 import { furnish } from '../public/island/furnish.js'
 import { wellnessViews } from '../public/island/wellnessViews.js'
 import { chronoViews } from '../public/island/chronoViews.js'
+import { gemsViews } from '../public/island/gemsViews.js'
 import { fit } from '../public/island/tenants.js'
 
 // Actual shop openings along the walkable route.
 const widths = {
+  'Hawaii’s Gold & Gems': 6.72,
   TUDOR: 8.985,
   '123 Body & Feet Relaxation': 3.87,
   'Kawaii Kawaii': 4.22,
@@ -93,13 +95,32 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
           if (z + b > -6.8) assert.ok(Math.abs(x) - a >= 1.25)
         }
       }
+      if (name === 'Hawaii’s Gold & Gems') {
+        const side = { ...room, returnView: true }
+        const window = furnish(side, { showrooms: { controls: { glass } } })
+        try {
+          assert.equal(side.obstacles.length, 3)
+          assert.deepEqual(side.obstacles, room.obstacles.slice(0, 3))
+          assert.ok(room.obstacles.length > side.obstacles.length)
+          for (const [x, , half] of side.obstacles) assert.ok(Math.abs(x + half - width / 2) < 0.01)
+          assert.ok(window.scene.children.every((b) => b.instanceMatrix.array.every(Number.isFinite)))
+        } finally {
+          window.dispose()
+        }
+      }
       if (name === 'SEIKO') {
         assert.ok(room.obstacles.length >= 24)
         for (const [x, z, a, b] of room.obstacles)
           assert.ok(Math.abs(x) >= a + 0.2 || z + b < -2.7, 'Keep the door axis clear of the curved display')
       }
       assert.ok(
-        interiorReach(room.obstacles, width, depth, wellnessViews[name] ?? chronoViews[name]) > depth * 0.62,
+        interiorReach(
+          room.obstacles,
+          width,
+          depth,
+          wellnessViews[name] ?? chronoViews[name] ?? gemsViews[name],
+        ) >
+          depth * 0.62,
         name,
       )
       for (const [x, z, a, b] of room.obstacles)
