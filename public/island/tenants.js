@@ -1,3 +1,4 @@
+import { han } from './han.js'
 import { ihop, rivals, maliaStairs } from './malia.js'
 import { gyu } from './gyu.js'
 import { wave, kahuna, meet, hale, ohiaStairs } from './kuhioBars.js'
@@ -198,6 +199,7 @@ const bays = {
   [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
   [ihop]: ['dining', 15.36, 0xb76539, 0x735945, 'pair'],
   [rivals]: ['bar', 16.93, 0x804131, 0x423334, 'left'],
+  [han]: ['dining', 18.12, 0x917046, 0x77574b, 'pair'],
   [gyu]: ['dining', 9.67, 0x912b1b, 0x5c514c, 'left'],
   [wave]: ['bar', 14.64, 0x553529, 0x73584a, 'pair'],
   [hale]: ['studio', 5.934, 0x634437, 0x786558, 'pair'],

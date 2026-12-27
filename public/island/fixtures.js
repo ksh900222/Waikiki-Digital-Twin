@@ -1,3 +1,4 @@
+import { han } from './han.js'
 import { rivals, sportsScreens } from './malia.js'
 import { gyu, yakinikuMenus } from './gyu.js'
 import { wave, meet, kahuna, hale, barAtlas, kuhioBarViews } from './kuhioBars.js'
@@ -395,6 +396,7 @@ export function components(room, assets, dining) {
     damask: box,
     stallSign: box,
     flashPrint: box,
+    granite: box,
     waveArt: box,
     brick: box,
     gingham: box,
@@ -507,6 +509,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...(name === han ? { LILIA: 1 } : {}),
           ...(name === rivals ? { RIVALS: 1 } : {}),
           ...(name === gyu && kind === 'menu' ? { PLAZA_PRINT: 1 } : {}),
           ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
@@ -679,6 +682,13 @@ export function components(room, assets, dining) {
         float leaf=abs(diamond.x+diamond.y-.5);
         float dotDetail=length(diamond);
         a*=.51+.55*smoothstep(.018,.058,leaf)*smoothstep(.045,.093,dotDetail);
+        #ifdef LILIA
+         vec2 cell=fract(p.xz*1.62)-.5;
+         float r=length(cell),theta=atan(cell.y,cell.x);
+         float rose=smoothstep(.16,.22,r+.082*cos(6.*theta));
+         a=mix(vec3(.21,.082,.049),vec3(.058,.022,.017),rose);
+         a+=vec3(.13,.084,.04)*(1.-smoothstep(.012,.027,abs(r-.32+.047*sin(theta*6.))));
+        #endif
         gloss=.014;
        #endif
        #ifdef PART_flashPrint
@@ -835,6 +845,14 @@ export function components(room, assets, dining) {
        #endif
        #ifdef PART_board
         a*=.68+1.7*texture2D(albedo,vec2(p.x+p.z,p.y)*vec2(.71,.18)).rgb;
+       #endif
+       #ifdef PART_granite
+        vec2 slab=p.xz+p.yy*.77;
+        float fine=texture2D(stone,slab*2.31).r;
+        float fleck=fract(52.982*fract(dot(floor(slab*190.),vec2(.06711,.00584))));
+        a*=.49+1.56*fine;
+        a+=vec3(.26,.245,.22)*smoothstep(.934,1.,fleck);
+        gloss=.29;
        #endif
        #ifdef PART_jade
         vec2 slab=p.xz+p.yy*.4;
@@ -1004,7 +1022,18 @@ export function components(room, assets, dining) {
         diffuse*=.41+.21*day;
         diffuse+=vec3(.29,.47,1.31)/(1.+dot(tvDelta,tvDelta));
        #endif
+       #ifdef LILIA
+        vec3 pendant=p-vec3(-.245,3.074,-2.843);
+        float privateHall=smoothstep(10.19,10.43,-p.z);
+        vec3 cage=vec3(p.x-2.586,p.y-2.06,mod(-p.z-11.0035,2.395)-1.1975);
+        diffuse*=mix(.26,.48,day);
+        diffuse+=vec3(2.84,2.28,1.63)/(1.+.62*dot(pendant,pendant));
+        diffuse+=privateHall*vec3(1.58,1.08,.67)/(1.+1.39*dot(cage,cage));
+       #endif
        vec3 rgb=a*ao*diffuse;
+       #if defined(LILIA) && defined(PART_quartz)
+        rgb=vec3(1.,.91,.76)*(.29+.68*abs(dot(V,norm)))+.11*rgb;
+       #endif
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock) || defined(PART_retailPack)
         rgb*=joint;
        #endif

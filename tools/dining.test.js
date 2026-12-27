@@ -24,6 +24,7 @@ const widths = {
   'Gyu-Kaku': 8.36,
   IHOP: 16.54,
   'Rivals Waikiki': 3.984,
+  'Han no Daidokoro': 9.46,
   Mosa: 11.53,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
@@ -752,4 +753,29 @@ test('Malia keeps the dining windows beyond the stairs and the lounge screens ab
   assert.equal(pub.parts.filter(p => p.kind === 'stallSign').length, 11)
   assert.ok(pub.parts.some(p => p.kind === 'glass' && p.dx > 8))
   assert.ok(diner.parts.some(p => p.kind === 'glass' && p.dz > 1.3))
+})
+
+test('Lilia 104 leaves a clear centre door and separates the seven grills from the host counter', async () => {
+  const { han, hanFront, hanViews } = await import('../public/island/han.js')
+  const { parts, spec } = sample(han, widths[han])
+  let portal
+  const facade = new Proxy({
+    sub: () => facade,
+    room: (...args) => { portal = args },
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  hanFront(facade)
+  assert.equal(portal[5], han)
+  assert.equal(portal[3], spec.width)
+  const [x, gap] = portal[8]
+  assert.equal(x, spec.entry)
+  assert.equal(portal[7].length, 6)
+  assert.ok(portal[7].every(([u, , , width]) => Math.abs(u - x) > gap + width / 2))
+  const tops = parts.filter(p => p.kind === 'granite' && p.dy === 0.078)
+  assert.equal(tops.length, 7)
+  assert.equal(tops.filter(p => p.z < -10).length, 3)
+  for (const { x, z } of tops) {
+    const wires = parts.filter(p => p.kind === 'metal' && p.dy === 0.005 && p.x === x && p.z === z)
+    assert.equal(wires.length, 30)
+  }
+  assert.ok(hanViews[han].grill[2] < -15)
 })

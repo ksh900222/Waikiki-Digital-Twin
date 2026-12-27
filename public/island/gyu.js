@@ -63,7 +63,7 @@ export function lewers307(work) {
   for (const x of [-2.78, 0.09, 2.81]) f.lamp(x, 5.229, 0.87, 2.694)
 }
 
-function roaster(g, x, z) {
+export function roaster(g, x, z) {
   // Flush rim, recessed black fire bowl and two layers of steel wire.
   for (const [r, y, t, tone] of [
     [0.251, 0.804, 0.019, steel],

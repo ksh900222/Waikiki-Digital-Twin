@@ -1,3 +1,4 @@
+import { han, hanFront } from './han.js'
 import { ihop, rivals, breakfastFront, loungeFront } from './malia.js'
 import { gyu, lewers307 } from './gyu.js'
 import { wave, kahuna, meet, hale, waveFront, haleFront, hotelFront } from './kuhioBars.js'
@@ -404,6 +405,7 @@ export function landmarks(work, map) {
       shop(f, ...args) {
         if (args[1] === ihop) return breakfastFront(f)
         if (args[1] === rivals) return loungeFront(f)
+        if (args[1] === han) return hanFront(f)
         if (args[1] === gyu) {
           work.shop(f, args[0], '', -1, args[3])
           return lewers307(work)
