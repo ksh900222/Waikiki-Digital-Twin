@@ -1,3 +1,4 @@
+import { gyu } from './gyu.js'
 import { wave, kahuna, meet, hale, ohiaStairs } from './kuhioBars.js'
 import { mosa } from './lauulaIce.js'
 import { desi, leo } from './seasideFood.js'
@@ -194,6 +195,7 @@ const bays = {
   'Piko Kitchen + Bar': ['bar', 11.5, 0x704626, 0x999283, 'left'],
   [kahuna]: ['bar', 15.68, 0x713847, 0x865541, 'left'],
   [meet]: ['bar', 15.68, 0x723749, 0x815131, 'left'],
+  [gyu]: ['dining', 9.67, 0x912b1b, 0x5c514c, 'left'],
   [wave]: ['bar', 14.64, 0x553529, 0x73584a, 'pair'],
   [hale]: ['studio', 5.934, 0x634437, 0x786558, 'pair'],
   "Kelley O'Neil's": ['bar', 10.4, 0x59322c, 0x544338, 'right'],
@@ -354,7 +356,7 @@ export function fit(title, tile, w, seed = 0) {
                         ? Math.max(w, 6.48)
                         : w
   const entry =
-    title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
+    title === gyu ? -0.57 : title === ross ? -2.5565 : title === 'Ginza Bairin' ? -2.73 : title === 'The Capital Grille' ? -14.455 : type === 'steak' ? 7.83 : title === 'crocs' ? 0.87 : 0
   return {
     type,
     depth,

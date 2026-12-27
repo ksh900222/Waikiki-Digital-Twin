@@ -1,3 +1,4 @@
+import { gyu, yakinikuMenus } from './gyu.js'
 import { wave, meet, kahuna, hale, barAtlas, kuhioBarViews } from './kuhioBars.js'
 import { mosa, iceLabels } from './lauulaIce.js'
 import { desi, leo, plazaSigns } from './seasideFood.js'
@@ -339,6 +340,7 @@ export function components(room, assets, dining) {
   if (name === ululani) iceAtlas(ctx)
   if (Object.hasOwn(hallViews, name)) hallAtlas(ctx)
   if (Object.hasOwn(kuhioBarViews, name)) barAtlas(ctx, name)
+  if (name === gyu) yakinikuMenus(ctx)
   if (name === mosa) iceLabels(ctx)
   if (name === desi || name === leo) plazaSigns(ctx)
   const atlas = new T.CanvasTexture(canvas)
@@ -503,6 +505,7 @@ export function components(room, assets, dining) {
         defines: {
           ['PART_' + kind]: 1,
           ...(Object.hasOwn(laneViews, name) ? { TIKI_PATIO: 1 } : {}),
+          ...(name === gyu && kind === 'menu' ? { PLAZA_PRINT: 1 } : {}),
           ...((name === desi || name === leo) && (kind === 'menu' || kind === 'stallSign') ? { PLAZA_PRINT: 1 } : {}),
           ...(name === hale ? { HALE_NEON: 1 } : {}),
           ...(name === meet || name === kahuna ? { OHIA_BAR: 1 } : {}),

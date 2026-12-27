@@ -1,3 +1,4 @@
+import { gyuViews } from './gyu.js'
 import { kuhioBarViews } from './kuhioBars.js'
 import { mosaViews } from './lauulaIce.js'
 import { plazaViews } from './seasideFood.js'
@@ -38,6 +39,7 @@ export const diningViews = {
   ...breakfastViews,
   [greek]: greekViews,
   [ocean]: oceanViews,
+  ...gyuViews,
   ...kuhioBarViews,
   ...mosaViews,
   ...plazaViews,

@@ -21,6 +21,7 @@ const widths = {
   'Big Kahuna': 4.316,
   "Tiki's Meeting Spot": 4.316,
   'Hale Nui Tattoo Co.': 5.48,
+  'Gyu-Kaku': 8.36,
   Mosa: 11.53,
   'Little Italy': 6.6,
   'Izakaya Harumi': 6.9,
@@ -715,4 +716,22 @@ test('Ohia shares a stepped entry across eras while the studio and pub have sepa
   assert.equal(studio.parts.filter(p => p.kind === 'flashPrint').length, 81)
   assert.ok(Math.abs(studio.spec.width * studio.spec.depth - 32.52) < 0.1)
   assert.equal(sample(wave, widths[wave]).spec.depth, 14.64)
+})
+
+test('307 Lewers aligns its off-centre doorway with the aisle and has twelve inset grills', async () => {
+  const { gyu, lewers307 } = await import('../public/island/gyu.js')
+  const { spec, parts } = sample(gyu, widths[gyu])
+  let portal
+  const facade = new Proxy({
+    sub: () => facade,
+    room: (...args) => { portal = args },
+  }, { get: (target, key) => target[key] ?? (() => {}) })
+  lewers307({ frame: () => facade })
+  assert.equal(portal[5], gyu)
+  assert.equal(portal[3], spec.width)
+  const [x, gap] = portal[8]
+  assert.equal(x, spec.entry)
+  assert.ok(portal[7].every(([u, , , width]) => Math.abs(u - x) > gap + width / 2))
+  assert.equal(parts.filter(p => p.kind === 'tube' && p.dx === 0.502).length, 12)
+  assert.equal(parts.filter(p => p.kind === 'metal' && p.dy === 0.005).length, 12 * 30)
 })

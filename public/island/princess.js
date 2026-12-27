@@ -1,3 +1,4 @@
+import { gyu, lewers307 } from './gyu.js'
 import { wave, kahuna, meet, hale, waveFront, haleFront, hotelFront } from './kuhioBars.js'
 import { mosa, mosaFront } from './lauulaIce.js'
 import { desi, leo, plazaFront } from './seasideFood.js'
@@ -388,6 +389,7 @@ export function landmarks(work, map) {
         return strip(u, v, reverse)
       },
       frame(x, z, a) {
+        if (Math.hypot(x + 234.64, z + 386.51) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
@@ -398,6 +400,10 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === gyu) {
+          work.shop(f, args[0], '', -1, args[3])
+          return lewers307(work)
+        }
         if (args[1] === honolua) return work.shop(f, args[0], '', -1, args[3])
         if (args[1] === 'Beachcomber') return beachPortal(f)
         if (args[1] === 'Hawaiian Asian Cafe') return work.shop(f, args[0], '', -1, args[3])
