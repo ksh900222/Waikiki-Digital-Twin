@@ -1,3 +1,4 @@
+import { hyattDeck } from './hyattDeck.js'
 import { kaiFresh } from './kaiFresh.js'
 import { cookiePlans, cookieFinishes } from './cookies.js'
 import { centralPlans, centralFinishes } from './central.js'
@@ -40,7 +41,8 @@ export const finishes = {
   'natuRe waikiki': [0x685d51, 0x3d2e23, 0x796354, 0.62, 0],
   'Izakaya 855-ALOHA': [0xc5a070, 0xffe4b2, 0x96683c, 0.65, 0],
   Umi: [0xbd976e, 0x977151, 0xa2856a, 0.38, 0],
-  SHOR: [0xfffbed, 0xf7f6ec, 0xebd5b0, 0.08, 1],
+  SHOR: [0xfffbed, 0xf7f6ec, 0xebd5b0, 0.31, 1],
+  SWIM: [0xfffbed, 0xf7f6ec, 0xebd5b0, 0.31, 1],
   'Kuhio Beach Grill': [0xe0caa8, 0xfff1dc, 0xae947c, 0.19, 1],
   'Kamakura Surf + Dine': [0xfff4e4, 0xfdf9f0, 0xbfb9b2, 0.12, 1],
   'Tim Ho Wan': [0xd4b38a, 0x885537, 0xe4d0ac, 0.54, 1],
@@ -524,15 +526,8 @@ const plans = {
     put('tube', 0, 0.414, -6.37, 1.713, 0.804, 1.713, 0x92715a)
     put('tube', 0, 0.835, -6.37, 1.836, 0.075, 1.836, ivory)
   },
-  SHOR: ({ round, table, lightbox, B, box, W, planter }) => {
-    for (const s of sides) {
-      lightbox(s * 1.951, B, 3.698, 0x82c2ee)
-      for (const z of [-2.134, -5.24, -8.481]) round(s * 2.469, z, 0.664, oak, 0xe2b87c, 4)
-      for (let j = 0; j < 13; j++) box(s * (W - 0.078), 0.77 + j * 0.127, -4.884, 0.078, 0.058, 8.779, oak)
-      planter(s * 3.748, -9.645)
-    }
-    table(0, -7.748, oak, ivory)
-  },
+  SHOR: hyattDeck,
+  SWIM: hyattDeck,
   'Kuhio Beach Grill': ({ B, fan, table, box, h, lightbox }) => {
     for (const s of sides) {
       lightbox(s * 2.669, B, 2.767, 0xaaccdc)
@@ -863,7 +858,7 @@ export function furnishDining(room, parts) {
   if (typeof build !== 'function' || !Object.hasOwn(plans, room.name)) return false
   const f = furniture(room, landing(room, parts))
   build(f)
-  trim(f)
+  if (!room.spec.deck) trim(f)
   return true
 }
 

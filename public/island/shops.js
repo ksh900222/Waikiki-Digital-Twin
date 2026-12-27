@@ -153,6 +153,22 @@ function grandSeiko(f, w, top) {
   f.lamp(0, 4.91, 0.92, 5)
 }
 
+// Both restaurant links are wayfinding points for the third floor.
+// Do not project the pool into the street-level glass.
+function deckEntrance(f, title, w, y, opening, top) {
+  f.room(0,y,0.31,w,opening,title,3,0)
+  f.solid('koa',0,y,0.387,w,opening,0.115,0x835130)
+  for(const s of [-1,1]){
+    f.box(s*0.65,y,0.48,1.272,opening-0.08,0.074,0x897d70)
+    f.box(s*1.357,y,0.51,0.097,opening,0.135,0x372922)
+    f.solid('glow',s*1.71,y+0.25,0.547,0.121,0.761,0.096,0xffe8b6)
+    for(let j=0;j<14;j++)f.solid('koa',s*(2.09+j*0.151),y,0.49,0.086,opening,0.14,0xae7951)
+    f.plant(s*3.19,2.23,0.902,1.32,s,true)
+  }
+  f.box(0,top-0.393,0.429,w,0.822,0.556,0x493325)
+  f.sign(0,top-0.393,0.72,4.06,0.592,title+'   ·   3F   ↑','#493325','#fff1cd')
+  f.sign(0,y+1.11,0.56,1.085,0.26,'↑   3','#252522','#fff6cc')
+}
 export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   if (!title || width < 3.1 || h < 3) return work.shop(f, width, title, t, h, style)
   const [x, z] = f.at(0, 0)
@@ -241,6 +257,7 @@ export function storefront(work, f, width, title, t, h = 4.1, style = 0) {
   const metal = japanese || snack ? ink : classic ? brass : lodge ? 0x655746 : 0x373f40
   const door = lodge || width < 6 || title === 'FENDI' ? 0 : ((id % 3) - 1) * w * 0.147
   f.box(0, y, 0.066, w, opening, 0.125, ink)
+  if (title === 'SWIM' || title === 'SHOR') return deckEntrance(f,title,w,y,opening,top)
   if (Object.hasOwn(fronts, title)) return shopFront(f, title, w, y, opening, top)
   // The historic pizza window is recessed behind the street aperture.
   // Keep the central bay clear so its own glass and display remain visible.

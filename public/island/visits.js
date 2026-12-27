@@ -11,6 +11,8 @@ import { MathUtils } from '../three.module.min.js'
 const roomViews = { ...boutiqueViews, ...diningViews, ...wellnessViews, ...chronoViews, ...gemsViews, ...galleryViews }
 // Preserve the original slugs, including the former walk-up window.
 const branchLabels = {
+  SWIM: '하얏트 3층 · 풀사이드 바',
+  SHOR: '하얏트 3층 · 조식 홀',
   'Hawaii Swim Collective': '아웃리거 1층 · 위치 추정',
   'SoHa Living': '아웃리거 안내도 기준',
   'Kai Aloha Supply': '아웃리거 103호',
@@ -99,6 +101,7 @@ export function retailControls(rooms) {
     }
     s.yaw = 0
     s.pitch = -0.08
+    if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
     document.body.classList.add('visiting')
@@ -233,7 +236,7 @@ export function retailControls(rooms) {
         jump(initial)
         if (query.get('inside') === '1') {
           start(initial)
-          if (query.get('look') === 'street') {
+          if (query.get('look') === 'street' && !initial.spec.deck) {
             s.yaw = Math.PI
             visit.setback = true
           } else viewpoint(query.get('look'))

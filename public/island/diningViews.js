@@ -1,7 +1,10 @@
 import { cookieViews } from './cookies.js'
 // Positions in metres on the customer side of the counters. Keep the
 // regular entrance for visitors who do not choose an interior viewpoint.
+import { deckViews } from './hyattPlan.js'
 export const diningViews = {
+  SWIM: deckViews,
+  SHOR: { shor: deckViews.shor, lanai: deckViews.lanai, ...deckViews },
   ...cookieViews,
   'Kai Fresh': {
     entry: ['주문 창구', 0, -0.34, 0, -0.135],

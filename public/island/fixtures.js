@@ -4,6 +4,7 @@ import { pouch, packetLabels, giftWrap } from './packages.js'
 import { env } from '../environment.js'
 
 const box = new T.BoxGeometry()
+const deckTube = new T.CylinderGeometry(0.5, 0.5, 1, 9)
 const tube = new T.CylinderGeometry(0.5, 0.5, 1, 14)
 const oval = new T.SphereGeometry(0.5, 10, 7)
 const cone = new T.CylinderGeometry(0.31, 0.5, 1, 16)
@@ -231,6 +232,19 @@ export function components(room, assets, dining) {
     ctx.font = 'bold 50px system-ui'
     ctx.fillText('←  2F  /  ' + name, 256, 179, 476)
   }
+  if (room.spec.deck) {
+    // Both entrances lead to the same deck. Reserve one atlas band per sign.
+    ctx.fillStyle = '#493023'
+    ctx.fillRect(0, 0, 512, 256)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillStyle = '#73e5e9'
+    ctx.font = 'italic bold 82px Georgia'
+    ctx.fillText('swim', 256, 44)
+    ctx.fillStyle = '#fff4da'
+    ctx.font = '72px Georgia'
+    ctx.fillText('S H O R', 256, 176)
+  }
   const atlas = new T.CanvasTexture(canvas)
   atlas.colorSpace = T.SRGBColorSpace
   atlas.anisotropy = 4
@@ -256,7 +270,7 @@ export function components(room, assets, dining) {
     scale = new T.Vector3()
   const modes = {
     box,
-    tube,
+    tube: room.spec.deck ? deckTube : tube,
     oval,
     rind: oval,
     cone,
@@ -332,7 +346,7 @@ export function components(room, assets, dining) {
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     // Main jambs and meeting stiles are measured in aperture coordinates.
     jamb: { value: new T.Vector4(...(room.trim ?? [0, 1.02, 0.042, 0.073])) },
-    coast: { value: name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' ? 1 : 0 },
+    coast: { value: room.spec.deck ? 3 : name === 'Queensbreak Restaurant' ? 2 : name === 'Momosan Waikiki' ? 1 : 0 },
     paneOffset: { value: room.panels?.[0]?.[2] ?? 0 },
     dims: { value: new T.Vector3(w, h + (room.spec.stairs?.rise ?? 0), d) },
     pools: { value: [] },
@@ -350,7 +364,8 @@ export function components(room, assets, dining) {
   }
   function lighting() {
     const sun = env.sunDir.value
-    sunlight.set(sun.dot(side), sun.y, sun.dot(n))
+    if (room.spec.deck) sunlight.set(sun.dot(n),sun.y,-sun.dot(side))
+    else sunlight.set(sun.dot(side), sun.y, sun.dot(n))
   }
   function finish() {
     // At most four local light pools, shared across all instanced batches.
@@ -430,7 +445,10 @@ export function components(room, assets, dining) {
         float grout=smoothstep(.0,.024,min(min(planks.x,1.-planks.x),min(planks.y,1.-planks.y)*8.));
         vec3 grain=texture2D(albedo,vec2(p.z*.18+offset,p.x*.38)).rgb;
         vec3 marble=texture2D(stone,st*.25).rgb;
-        if(tile>2.5) {
+        if(coast>2.5) {
+          vec2 joints=abs(fract(p.xz*vec2(1.28,1.82)+.5)-.5);
+          a*=(.91+.17*marble)*(.8+.2*smoothstep(.001,.009,min(joints.x,joints.y)));
+        } else if(tile>2.5) {
           // Chevron oak boards in L103. Reverse the grain at each mitre.
           float x=p.x-door.x;
           float slope=mod(floor(x/1.4),2.)*2.-1.;
@@ -569,7 +587,15 @@ export function components(room, assets, dining) {
        float beam=smoothstep(-.08,.08,slit)*transmission(projected.x)
         *smoothstep(.0,.12,sun.z)*smoothstep(.0,.15,sun.y)*day;
        float opening=exp(p.z*.42);
-       if(coast>.5){
+       if(coast>2.5){
+         vec2 roof=p.xz+sun.xz*(max(H-p.y,0.)/max(.01,sun.y));
+         float covered=max(smoothstep(-13.24,-13.,roof.y),1.-smoothstep(-84.35,-84.12,roof.y));
+         covered*=1.-smoothstep(3.35,3.62,roof.x);
+         float pergola=step(abs(roof.y+49.84),7.1)*step(abs(roof.x-.42),5.6);
+         float joist=1.-smoothstep(.065,.107,abs(mod(roof.y+50.414,1.147)-.574));
+         beam=(1.-covered)*(1.-pergola*joist)*day*smoothstep(.0,.16,sun.y);
+         opening=mix(.92,.28,covered);
+       }else if(coast>.5){
          float u=(W-p.x)/max(.001,sun.x);
          vec2 hit=p.zy+u*sun.zy;
          float edge=min(min(-hit.x,dims.z+hit.x),H-.24-hit.y);
@@ -597,6 +623,15 @@ export function components(room, assets, dining) {
        vec3 lamp=mix(vec3(1.,.97,.93),vec3(1.,.73,.49),warmth);
        vec3 diffuse=lamp*power*1.17+opening*day*vec3(.39,.48,.55)
                    +beam*max(0.,dot(norm,sun))*vec3(1.4,1.12,.76);
+       if(coast>2.5){
+         float outside=max(step(3.5,p.x),step(-84.24,p.z)*step(p.z,-13.12));
+         vec2 rail=vec2(W-.127-p.x,mod(p.z+1.507+4.4655,8.931)-4.4655);
+         vec2 post=abs(p.xz-vec2(.42,-49.84))-vec2(5.33,6.929);
+         vec2 rim=max(abs(p.xz-vec2(5.08,-25.8))-vec2(4.28,7.88),vec2(0.));
+         vec3 lantern=vec3(1.,.62,.28)*(.92/(1.+dot(rail,rail))+2.1/(1.+dot(post,post)));
+         vec3 blue=vec3(.022,.12,.31)*exp(-length(rim)-max(p.y,0.));
+         diffuse=mix(diffuse,.24*diffuse+lantern+blue,outside*(1.-day));
+       }
        #if ROOM_LIGHTS
         for (int j=0;j<4;j++) {
           vec3 delta=pools[j].xyz-p;

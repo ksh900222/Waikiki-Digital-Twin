@@ -1,3 +1,4 @@
+import { deckOutlook } from './hyattWater.js'
 import * as T from '../three.module.min.js'
 
 // Approximate view anchors clear of the opaque Alohilani and Kealohilani
@@ -24,6 +25,7 @@ export function coastalView(cam, room, eye, projection) {
 }
 
 export function terrace(scene, room, space, phone, projection) {
+  if(room.spec.deck) return deckOutlook(scene,space,phone)
   if (!Object.hasOwn(edges, room.name)) return
   const { depth, width } = room.spec
   const target = new T.WebGLRenderTarget(phone ? 640 : 1152, phone ? 256 : 448, {

@@ -1,3 +1,4 @@
+import { isDeck, deckWidth, deckDepth } from './hyattPlan.js'
 import { beach, marriott, outrigger } from './cookies.js'
 import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
@@ -125,7 +126,8 @@ const bays = {
   QUIKSILVER: ['surf', 10.9, 0x212325, 0xad8966, 'right'],
   Zigu: ['sushi', 10.6, 0x312321, 0x90573b, 'left'],
   Arancino: ['dining', 10, 0x8b3426, 0xb89364, 'pair'],
-  SHOR: ['dining', 11, 0xb3875a, 0xe1d6c0, 'pair'],
+  SWIM: ['bar', deckDepth, 0x16849b, 0xe1d6c0, 'pair'],
+  SHOR: ['dining', deckDepth, 0xb3875a, 0xe1d6c0, 'pair'],
   'Kirin Restaurant': ['dining', 11.2, 0x822622, 0xb46936, 'back'],
   'Kuhio Beach Grill': ['dining', 11, 0x89614a, 0xb59274, 'pair'],
   'Kai Poke': ['grill', 7.6, 0x409aa7, 0xb19769, 'left'],
@@ -237,8 +239,9 @@ export function fit(title, tile, w, seed = 0) {
     id,
     dark,
     pale,
-    width: title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
-    entry: title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
+    deck: isDeck(title),
+    width: isDeck(title) ? deckWidth : title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
+    entry: isDeck(title) ? -5.64 : title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
     stairs: entries[title],
     split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),

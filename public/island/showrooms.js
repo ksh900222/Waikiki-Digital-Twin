@@ -193,6 +193,7 @@ export function showrooms(scene, profile, assets) {
       const { space, coast, mirror } = active.get(room) || build(room)
       space.lighting()
       insideCamera.fov = camera.aspect < 0.86 ? 83 : 68
+      insideCamera.far = room.spec.deck ? 180 : 60
       insideCamera.aspect = camera.aspect
       insideCamera.updateProjectionMatrix()
       const elevation = (visit.level || 0) * (room.h + flight.slab) + floorAt(room.spec.stairs, z)
@@ -217,7 +218,7 @@ export function showrooms(scene, profile, assets) {
         space.upstairs.visible =
           room.name === 'H&M' || elevation > 0 || x >= edge || (z >= -flight.start && frustum.intersectsBox(openingBounds))
       }
-      if (elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
+      if (!room.spec.deck && elevation < room.h) lookOut(renderer, insideCamera, visit, space, update)
       renderer.render(space.scene, insideCamera)
       return true
     }
@@ -255,7 +256,7 @@ export function showrooms(scene, profile, assets) {
       const cost = range * (1 + (Math.abs(x) / w) * 0.3)
       room.range = range
       room.priority = cost + (room.name ? 0 : 1.7) - (active.get(room)?.surface.visible ? 2 : 0)
-      visible.push(room)
+      if (!room.spec.deck) visible.push(room)
       const facing = -forward.dot(n)
       if (room.name && room.spec.type !== 'lobby' && y > 0 && y < h + 0.3 && d < 8 && facing > 0.24) {
         const hit = Math.abs(x + (d * forward.dot(side)) / facing)
@@ -272,7 +273,7 @@ export function showrooms(scene, profile, assets) {
     const keep = new Set(visible.slice(0, phone ? 7 : 12))
     for (const [r, item] of active) {
       item.surface.visible = keep.has(r)
-      if (!item.surface.visible && (active.size > (phone ? 10 : 17) || frame - item.last > 90)) cleanup(r, item)
+      if (!item.surface.visible && (r.spec.deck || active.size > (phone ? 10 : 17) || frame - item.last > 90)) cleanup(r, item)
     }
     const previous = renderer.getRenderTarget()
     // Restore pending shadows; rendering an unlit subscene mustn't consume the

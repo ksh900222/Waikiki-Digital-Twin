@@ -20,6 +20,16 @@ export function furnish(room, assets) {
   const paletteRoom = finishes[name] ?? storeFinishes[name]
   const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, paletteRoom)
   const { put, box } = frame()
+  const till = (x, z, y = 1) => {
+    box(x, y + 0.134, z, 0.066, 0.27, 0.094, ink)
+    box(x, y + 0.31, z, 0.413, 0.286, 0.059, ink, 0, -0.18)
+    box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
+    box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
+  }
+  if (room.spec.deck) {
+    furnishDining(room, {frame,white,ink,gold,wood,till,bounce})
+    return finish()
+  }
   const W = w / 2,
     wall = paletteRoom?.[0] ?? (dark ? 0x95644a : 0xf2e9d8)
   const color = (k) => palette[(k * 7 + id) % palette.length]
@@ -67,12 +77,6 @@ export function furnish(room, assets) {
     const span = (w - opening) / 2 - s * entry
     if (span > 0.001) box(entry + s * (opening + span) * 0.5, h * 0.5, 0.034, span, h + 0.03, 0.068, wall)
     box(entry + s * opening * 0.5, h * 0.5, 0.012, 0.072, h, 0.074, ink)
-  }
-  const till = (x, z, y = 1) => {
-    box(x, y + 0.134, z, 0.066, 0.27, 0.094, ink)
-    box(x, y + 0.31, z, 0.413, 0.286, 0.059, ink, 0, -0.18)
-    box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
-    box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
   }
   if (storeFinishes[name]) {
     furnishStore(room, { frame, white, ink, gold, wood, till, bounce, rack, rail, showcase, hat, color })

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { finishes, furnishDining } from '../public/island/dining.js'
 import { fit } from '../public/island/tenants.js'
 import { diningViews } from '../public/island/diningViews.js'
+import { pool, spa } from '../public/island/hyattPlan.js'
+import { deckCamera } from '../public/island/hyattWater.js'
 import { edges, coastalView } from '../public/island/terrace.js'
 import { projection } from '../public/island/showrooms.js'
 import { PerspectiveCamera, Vector3 } from '../public/three.module.min.js'
@@ -64,6 +66,7 @@ const widths = {
   'Kai Poke': 8.75,
   'Tanaka of Tokyo': 8.75,
   'Kuhio Beach Grill': 8.549999999999999,
+  SWIM: 8.526666666666666,
   SHOR: 8.526666666666666,
   "Kelley O'Neil's": 8.389999999999999,
   Hideout: 8.309999999999999,
@@ -262,4 +265,27 @@ test('Kai Fresh has a full-width service counter but only the fruit display is s
   assert.ok(shield.u - shield.dx / 2 > -0.5 && shield.u + shield.dx / 2 < spec.width / 2)
   assert.equal(parts.filter((p) => p.kind === 'rind').length, 3)
   for (const [, , z] of Object.values(diningViews['Kai Fresh'])) assert.ok(z > -1.44)
+})
+
+test('Both Hyatt arrivals share one layout and keep visitors outside both basins', () => {
+  const swim = sample('SWIM', widths.SWIM)
+  const shor = sample('SHOR', widths.SHOR)
+  assert.deepEqual(shor.bounds, swim.bounds)
+  for (const { x, z } of [pool, spa]) {
+    assert.ok(swim.bounds.some(([a, b, w, h]) => Math.abs(a - x) < w && Math.abs(b - z) < h))
+  }
+})
+
+test('Hyatt exterior camera follows deck motion in metres and preserves viewing angle', () => {
+  const cam = new PerspectiveCamera()
+  const eye = new PerspectiveCamera(66, 0.58)
+  eye.position.set(1, 1.57, -8)
+  deckCamera(cam, eye)
+  const start = cam.position.clone()
+  const forward = cam.getWorldDirection(new Vector3())
+  eye.position.z -= 72
+  deckCamera(cam, eye)
+  assert.ok(cam.position.distanceTo(start.addScaledVector(forward, 72)) < 1e-6)
+  assert.equal(cam.aspect, eye.aspect)
+  assert.equal(cam.fov, eye.fov)
 })
