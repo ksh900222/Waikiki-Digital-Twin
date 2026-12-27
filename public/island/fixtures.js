@@ -10,7 +10,7 @@ const sides = [-1, 1]
 
 // One batch per primitive, in tenant-local metres. A small procedural atlas
 // holds the lettering and the floor occlusion mask, never a view of the room.
-export function components(room, assets) {
+export function components(room, assets, dining) {
   const {
     w: opening,
     h,
@@ -99,6 +99,8 @@ export function components(room, assets) {
     metal: box,
     board: box,
     floor: box,
+    lining: box,
+    frost: box,
     glass: box,
   }
   function frame(ox = 0, oz = 0, a = 0) {
@@ -124,6 +126,10 @@ export function components(room, assets) {
     }
   }
   const sunlight = new T.Vector3()
+  const lights = []
+  function bounce(x, y, z, power) {
+    lights.push(new T.Vector4(x, y, z, power))
+  }
   const uniforms = {
     sun: { value: sunlight },
     day: env.light,
@@ -132,28 +138,36 @@ export function components(room, assets) {
     labels: { value: atlas },
     door: { value: new T.Vector2(room.spec.entry, opening * 0.5) },
     dims: { value: new T.Vector3(w, h, d) },
+    pools: { value: [] },
     tile: {
-      value:
-        name === 'KITH'
+      value: dining
+        ? dining[4]
+        : name === 'KITH'
           ? 2
           : pale || ['Hala Tree Cafe', 'Honolulu Coffee', 'Kai Coffee', 'Cafe Nene'].includes(name)
             ? 1
             : 0,
     },
     reflections: assets.showrooms.controls.glass,
-    warmth: { value: dark ? 1 : pale ? 0.22 : 0.65 },
+    warmth: { value: dining ? dining[3] : dark ? 1 : pale ? 0.22 : 0.65 },
   }
   function lighting() {
     const sun = env.sunDir.value
     sunlight.set(sun.dot(side), sun.y, sun.dot(n))
   }
   function finish() {
+    // At most four local light pools, shared across all instanced batches.
+    if (lights.length)
+      uniforms.pools.value = Array.from(
+        { length: 4 },
+        (_, i) => lights[Math.floor(i * Math.max(lights.length / 4, 1))] ?? new T.Vector4(0, 0, 0, 0),
+      )
     for (const [kind, group] of groups) {
       const material = new T.ShaderMaterial({
         uniforms,
         transparent: kind === 'glass',
         depthWrite: kind !== 'glass',
-        defines: { ['PART_' + kind]: 1 },
+        defines: { ['PART_' + kind]: 1, ROOM_LIGHTS: lights.length ? 1 : 0 },
         vertexShader: `
       varying vec3 p,N,tint;
       varying vec2 tex;
@@ -170,6 +184,9 @@ export function components(room, assets) {
       varying vec2 tex;
       uniform sampler2D albedo,stone,labels;
       uniform float day,tile,warmth,reflections;
+      #if ROOM_LIGHTS
+      uniform vec4 pools[4];
+      #endif
       uniform vec3 dims,sun; uniform vec2 door;
       void main(){
        vec3 norm=normalize(N);
@@ -195,6 +212,15 @@ export function components(room, assets) {
         vec2 uv=vec2(p.x/dims.x+.5,.5+p.z/dims.z*.5);
         a*=.19+.81*texture2D(labels,clamp(uv,vec2(.003),vec2(.997,.493))).r;
         gloss=.19;
+       #endif
+       #ifdef PART_lining
+        vec2 st=vec2(abs(norm.x)>.5?p.z:p.x,p.y);
+        vec3 grain=texture2D(albedo,st*vec2(.31,.75)).rgb;
+        vec3 stucco=texture2D(stone,st*.731).rgb;
+        float board=1.-smoothstep(.0,.014,abs(fract(st.x*1.14+.5)-.5));
+        a*=mix(.81+.65*stucco,(.62+1.52*grain)*(1.-.31*board),smoothstep(.94,.99,1.-p.y*.045));
+        a*=.77+.23*smoothstep(.0,.34,min(dims.z+p.z+abs(norm.z),W-abs(p.x)+abs(norm.x)));
+        gloss=.017;
        #endif
        #ifdef PART_stock
         float stripe=mod(floor(tex.y*11.),3.);
@@ -233,6 +259,14 @@ export function components(room, assets) {
        vec3 lamp=mix(vec3(1.,.97,.93),vec3(1.,.73,.49),warmth);
        vec3 diffuse=lamp*power*1.17+opening*day*vec3(.39,.48,.55)
                    +beam*max(0.,dot(norm,sun))*vec3(1.4,1.12,.76);
+       #if ROOM_LIGHTS
+        for (int j=0;j<4;j++) {
+          vec3 delta=pools[j].xyz-p;
+          float dist2=max(.045,dot(delta,delta));
+          float attenuation=smoothstep(.0,.31,delta.y)*pools[j].w/(.14+dist2);
+          diffuse+=vec3(1.,.68,.38)*attenuation*max(0.,dot(norm,delta)*inversesqrt(dist2));
+        }
+       #endif
        float joint=1.-.37*exp(-min(min(tex.x,1.-tex.x),min(tex.y,1.-tex.y))*60.);
        vec3 rgb=a*ao*diffuse;
        #if defined(PART_box) || defined(PART_board) || defined(PART_stock)
@@ -243,12 +277,22 @@ export function components(room, assets) {
        vec2 mirror=vec2(abs(hit.x)-W*.58,mod(-hit.z,2.)-1.);
        float shine=exp(-3.1*dot(mirror,mirror))*smoothstep(.0,.12,R.y);
        rgb+=gloss*(shine*lamp+.6*opening*day*max(R.z,0.)+pow(max(0.,dot(R,sun)),50.)*beam);
+       #if ROOM_LIGHTS && defined(PART_floor)
+        for(int i=0;i<4;i++){
+          vec3 offset=pools[i].xyz-p;
+          float highlight=pow(max(dot(R,normalize(offset)),0.),110.);
+          rgb+=vec3(1.,.7,.38)*highlight*pools[i].w*.133;
+        }
+       #endif
        float opacity=1.;
        #if defined(PART_light) || defined(PART_spot)
         rgb=a*3.;
        #endif
        #if defined(PART_logo) || defined(PART_menu)
         rgb+=a*.51;
+       #endif
+       #ifdef PART_frost
+        rgb=tint*mix(.063,1.42,day)*(.63+.37*tex.y)+.082*shine;
        #endif
        #ifdef PART_glass
         // Reflect only rays that return through the opening. The ceiling
@@ -291,5 +335,5 @@ export function components(room, assets) {
       },
     }
   }
-  return { frame, finish, ink, gold, white, wood, sides }
+  return { frame, finish, ink, gold, white, wood, sides, bounce }
 }

@@ -1,6 +1,15 @@
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  'Aloha Greek': ['dining', 9.65, 0xf0c434, 0xc4c2bc, 'right'],
+  Shingen: ['sushi', 8.4, 0x8c4626, 0x826445, 'pair'],
+  'Tempura Kiki': ['sushi', 9.75, 0xb88846, 0x898279, 'back'],
+  'Izakaya 855-ALOHA': ['sushi', 8.4, 0x4a3023, 0x96683c, 'island'],
+  'Heavenly Island Lifestyle': ['dining', 8.2, 0x4a3023, 0x54483c, 'right'],
+  'Aloha Hot Dog & Banh Mi': ['grill', 8.85, 0x9a2820, 0xc0a486, 'front'],
+  'Ribs & Broth': ['dining', 8, 0x4a3023, 0x75726d, 'back'],
+  'Camado Ramen Tavern': ['sushi', 9.5, 0x284244, 0x524942, 'pair'],
+  'natuRe waikiki': ['dining', 9.2, 0x252328, 0x796354, 'left'],
   'Cafe Nene': ['coffee', 5.34, 0x84341f, 0xb6a995, 'front'],
   'Halekulani Bakery': ['sweet', 8.74, 0x45382e, 0xc3976a, 'right'],
   Banán: ['gelato', 4.16, 0x4b342b, 0xbfa794, 'front'],

@@ -1,3 +1,4 @@
+import { furnishDining, finishes } from './dining.js'
 import { cafeInterior, isCafePlan } from './cafes.js'
 import { components } from './fixtures.js'
 
@@ -12,10 +13,11 @@ export function furnish(room, assets) {
     name,
     spec: { type, width: w, entry, depth: d, accent, floor, id, layout, dark },
   } = room
-  const { frame, finish, ink, white, gold, wood, sides } = components(room, assets)
+  const { frame, finish, ink, white, gold, wood, sides, bounce } = components(room, assets, finishes[name])
   const { put, box } = frame()
+  const paletteRoom = finishes[name]
   const W = w / 2,
-    wall = dark ? 0x95644a : 0xf2e9d8
+    wall = paletteRoom?.[0] ?? (dark ? 0x95644a : 0xf2e9d8)
   const color = (k) => palette[(k * 7 + id) % palette.length]
   const back = -d + 0.04,
     cap = Math.min(h - 0.18, 2.31)
@@ -30,13 +32,14 @@ export function furnish(room, assets) {
   const socks = type === 'sock'
   const circular = type === 'hat'
   const bright = 0xffe9c0
-  put('floor', 0, -0.04, -d / 2, w + 0.2, 0.08, d + 0.1, floor)
-  box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, dark ? 0x5b4235 : white)
-  box(0, h * 0.5, -d - 0.04, w + 0.2, h + 0.03, 0.08, wall)
+  put('floor', 0, -0.04, -d / 2, w + 0.2, 0.08, d + 0.1, paletteRoom?.[2] ?? floor)
+  box(0, h + 0.042, -d / 2, w + 0.2, 0.084, d + 0.1, paletteRoom?.[1] ?? (dark ? 0x5b4235 : white))
+  const line = paletteRoom ? (...args) => put('lining', ...args) : box
+  line(0, h * 0.5, -d - 0.04, w + 0.2, h + 0.03, 0.08, wall)
   for (const s of sides) {
-    box(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
+    line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)
-    box(s * (W - 0.132), h - 0.142, -d / 2, 0.264, 0.284, d, socks || dark ? accent : white)
+    box(s * (W - 0.132), h - 0.142, -d / 2, 0.264, 0.284, d, paletteRoom?.[1] ?? (socks || dark ? accent : white))
     put('light', s * (W - 0.186), h - 0.286, -d / 2, 0.028, 0.01, d, bright)
     for (let z = -1; z > -d; z -= 2) {
       const x = s * W * 0.58
@@ -60,6 +63,7 @@ export function furnish(room, assets) {
     box(x, y + 0.312, z + 0.034, 0.374, 0.245, 0.008, 0x425863, 0, -0.18)
     box(x, y + 0.052, z, 0.26, 0.08, 0.138, ink)
   }
+  if (furnishDining(room, { frame, white, ink, gold, wood, till, bounce })) return finish()
   if (isCafePlan(name)) {
     cafeInterior(room, { frame, wood, white, ink, gold, till, seat, cafe, pendant, rack })
     return finish()
@@ -459,15 +463,6 @@ export function furnish(room, assets) {
         rack(frame(side * (W - 0.24), z, (-side * Math.PI) / 2), len, 4, 'bar')
       }
       for (let p = 0; p < len; p += 1.55) pendant(x, -p - 1.66)
-      if (name === 'Basalt') {
-        for (let z = -2; z > counterZ + 1; z -= 0.866) {
-          const x = side * (W - Math.min(1.29, w * 0.24) - 0.756)
-          frame(x, z).foot(0.43, 0.43)
-          put('tube', x, 0.454, z, 0.063, 0.878, 0.063, ink)
-          put('tube', x, 0.2, z, 0.347, 0.053, 0.347, wood)
-          put('tube', x, 0.889, z, 0.425, 0.086, 0.425, wood)
-        }
-      }
       if (type === 'gelato') {
         const bench = frame(-side * (W - 0.28), z)
         bench.foot(0.5, len)
@@ -603,38 +598,6 @@ export function furnish(room, assets) {
         const g = frame(s * (W - 0.256), -d * 0.41, (-s * Math.PI) / 2)
         rack(g, d * 0.53, 4, 'bar')
       }
-  }
-  if (
-    name === 'Zigu' ||
-    name === 'Basalt' ||
-    name === 'Hideout'
-  ) {
-    for (const s of sides)
-      for (let j = 0; j < 4; j++) {
-        const z = -1.51 - j * 1.862
-        const x = (W - 0.228) * s
-        put('board', x, 0.468, z, 0.448, 0.936, 1.141, wood)
-        for (let k = 0; k < 15; k++)
-          put(
-            'oval',
-            x + 0.126 * Math.cos(k * 2.21),
-            1.243 + 0.158 * Math.sin(k),
-            z + 0.457 * Math.sin(k),
-            0.123,
-            0.736,
-            0.124,
-            k % 2 ? 0x66853e : 0x2d5032,
-            0.765,
-            0,
-            k * 2.39,
-          )
-      }
-  }
-  if (name === 'Zigu') {
-    box(-1.049, 0.497, -4.44, 0.79, 0.58, 5.918, ink)
-    box(-1.439, 0.893, -4.44, 0.148, 0.667, 5.918, ink)
-    frame(-1.049, -4.44).foot(0.872, 5.918)
-    for (let j = 0; j < 3; j++) cafe(-0.136, -2.13 - j * 2.015, false)
   }
   if (name === 'Häagen-Dazs') {
     for (let j = 0; j < 4; j++) {
