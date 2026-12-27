@@ -59,3 +59,9 @@ export function design({ id, n, h }) {
     (n < 5 ? [ARCADE, SCREEN, BANDS][id % 3] : [LANAI, BANDS, SLAB, LANAI, SCREEN, OFFICE][id % 6])
   )
 }
+
+// Use the two built floors on the Lewers corner for the shell, streamed
+// detail and occlusion edges. Keeping the old third level leaves floating rails.
+export function retailEnvelope(b) {
+  return b.id === 435773742 ? { ...b, h: 6.98, n: 2 } : b
+}

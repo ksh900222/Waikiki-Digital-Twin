@@ -1,3 +1,4 @@
+import { outlet, pantry, siam, bac, corner72, outletEntry, pantryEntry } from './lew408.js'
 import { coffeeShop, villageShop, lewersShop } from './arcadeShops.js'
 import { nail, sole, ice, inkShop, mac, studioStairs, grillStairs } from './kuhio2229.js'
 import { aloh, tapas } from './cooper.js'
@@ -40,6 +41,11 @@ import { entries } from './laylow.js'
 // Approximate customer areas in metres, limited to the sales floor. Addresses
 // identify the frontage, not a survey of partitions or staff-only areas.
 const bays = {
+  [outlet]: ['gift', 8.54, 0x396245, 0xc7b396, 'pair'],
+  [pantry]: ['market', 7.23, 0x233f72, 0xe6dcca, 'pair'],
+  [corner72]: ['market', 14.47, 0x13376d, 0xc9bca6, 'pair'],
+  [siam]: ['dining', 8.64, 0x815336, 0x947356, 'pair'],
+  [bac]: ['bar', 7.91, 0x5b3045, 0x684535, 'pair'],
   [coffeeShop]: ['coffee', 9.02, 0x075b63, 0xb6a38a, 'pair'],
   [villageShop]: ['market', 8.82, 0x7a553e, 0xe6daca, 'pair'],
   [lewersShop]: ['grill', 10.12, 0x7f4635, 0x7b5d4e, 'pair'],
@@ -332,7 +338,7 @@ export function fit(title, tile, w, seed = 0) {
   layout ??= ['left', 'right', 'pair', 'back'][id % 4]
   // Hy's published plan spans 409 by 346 drawing units and the door
   // axis is 335 units from the west end. The metric scale is estimated.
-  const width = title === inkShop ? 6.4 : title === ice ? 10.62 :
+  const width = title === pantry ? 4.856 : title === corner72 ? 10.35 : title === inkShop ? 6.4 : title === ice ? 10.62 :
     title === bario || title === noodle ? 36 :
     title === rivals ? 6.68 :
     title === meet || title === kahuna ? 9.36 :
@@ -402,7 +408,7 @@ export function fit(title, tile, w, seed = 0) {
     deck: isDeck(title),
     width: title === 'Kings & Queens' ? 18.8 : title === 'alo' ? 11.64 : isDeck(title) ? deckWidth : title === 'Kai Aloha Supply' ? 13.14 : title === 'Mikawon' ? 9.59 : width,
     entry: title === 'alo' ? 1.71 : isDeck(title) ? -5.64 : title === 'Kai Aloha Supply' ? 3.77 : title === 'Mikawon' ? 1.051 : entry,
-    stairs: title === inkShop ? studioStairs : title === mac ? grillStairs : maliaStairs[title] ?? (title === meet || title === kahuna ? ohiaStairs : title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title]),
+    stairs: title === outlet ? outletEntry : title === pantry ? pantryEntry : title === inkShop ? studioStairs : title === mac ? grillStairs : maliaStairs[title] ?? (title === meet || title === kahuna ? ohiaStairs : title === honolua ? courtRoute : title === aroma ? cafeRoute : title === earls ? approach : entries[title]),
     split: title === 'H&M' || title === 'FENDI' || title === 'BALENCIAGA' || title === 'MONCLER',
     featured: Object.hasOwn(bays, title),
   }

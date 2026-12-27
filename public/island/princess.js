@@ -1,3 +1,4 @@
+import { outlet, pantry, siam, bac, outletFront, pantryFront, lewersCorner } from './lew408.js'
 import { kioskFronts, cafeBlocked } from './arcadeShops.js'
 import { nail, sole, ice, macFront, kuhioFront } from './kuhio2229.js'
 import { cooperFront, cafeFront, shuttered, cooperBay, nature, tapas, zigu } from './cooper.js'
@@ -405,6 +406,7 @@ export function landmarks(work, map) {
         if (Math.hypot(x + 138.84, z + 458.98) < 0.1) return { box() {} }
         if (Math.hypot(x + 116.26, z + 288.54) < 0.1 || Math.hypot(x + 96.05, z + 275.85) < 0.1) return { box() {} }
         if (Math.hypot(x + 128.87, z + 243.95) < 0.1) return { box() {} }
+        if (Math.hypot(x + 146.9, z + 511) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
         if (regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
@@ -415,6 +417,10 @@ export function landmarks(work, map) {
         return work.frame(x, z, a)
       },
       shop(f, ...args) {
+        if (args[1] === outlet) return outletFront(f)
+        if (args[1] === pantry) return pantryFront(f)
+        if (args[1] === siam || args[1] === bac) return
+        if (args[1] === 'ABC' && Math.hypot(f.at(0, 0)[0] + 158.9, f.at(0, 0)[1] + 513.2) < 0.15) return lewersCorner(f)
         if (Object.hasOwn(kioskFronts, args[1])) return kioskFronts[args[1]](f)
         if (args[1] === nail) return macFront(f)
         if (args[1] === sole) return kuhioFront(f)

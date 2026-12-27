@@ -315,7 +315,7 @@ export function showrooms(scene, profile, assets) {
       room.priority = cost + (room.name ? 0 : 1.7) - (active.get(room)?.surface.visible ? 2 : 0)
       if (!room.spec.deck) visible.push(room)
       const facing = -forward.dot(n)
-      // Only the Seaside upper rooms have public selectable balcony windows.
+      // Only selected upper rooms have public selectable balcony windows.
       const hitY = y + (d * forward.y) / Math.max(facing, 0.24)
       const inLevel = upperTenant(room.name) ? hitY > 0 && hitY < h : y > 0 && y < h + 0.3
       if (room.name && room.spec.type !== 'lobby' && inLevel && d < 8 && facing > 0.24) {

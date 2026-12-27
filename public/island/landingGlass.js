@@ -21,10 +21,11 @@ export function landingGlass(entry, space, phone, projection) {
   const resolution = phone ? 160 : 288
   const target = new T.WebGLRenderTarget(2 * resolution, resolution, { colorSpace: T.SRGBColorSpace })
   const gap = entry.gap ?? 0.772
+  const center = entry.gapCenter ?? 0
   const height = entry.height ?? 2.18
   const shape = new T.PlaneGeometry(entry.width, height, 3, 1)
   for (let i = 0; i < 8; i++) {
-    const x = [-entry.width / 2, -gap, gap, entry.width / 2][i % 4]
+    const x = [-entry.width / 2, center - gap, center + gap, entry.width / 2][i % 4]
     shape.attributes.position.setX(i, x)
     shape.attributes.uv.setX(i, 0.5 + x / entry.width)
   }

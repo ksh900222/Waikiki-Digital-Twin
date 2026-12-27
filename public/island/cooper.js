@@ -1,3 +1,4 @@
+import { upper408 } from './lew408.js'
 import { Batch } from '../geometry.js'
 // Cooper Commercial Property, 413 Seaside. The lower-level existing plan
 // (https://static1.squarespace.com/static/5432d112e4b0cf865eae6e2b/t/552de664e4b00fcead374ec3/1429071460233/413-Seaside-Exist-Floor-Plans-Lower.pdf)
@@ -7,7 +8,7 @@ export const aloh = 'ALOH Health Bar & Cafe',
   zigu = 'Zigu',
   nature = 'natuRe waikiki',
   tapas = 'Tapas Restaurant & Lanai Bar'
-export const upperTenant = (name) => name === nature || name === tapas
+export const upperTenant = (name) => name === nature || name === tapas || upper408(name)
 export const cooperViews = {
   [aloh]: {
     entry: ['알로하 카페 주문대', -0.28, -0.46, 0.03, 0.024],

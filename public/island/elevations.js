@@ -1,5 +1,5 @@
 import * as T from '../three.module.min.js'
-import { design, replaced, retailIds, PRINCESS, AINAHAU, OFFICE, BANDS, ARCADE } from './design.js'
+import { design, retailEnvelope, replaced, retailIds, PRINCESS, AINAHAU, OFFICE, BANDS, ARCADE } from './design.js'
 import { buildings } from '../city.js'
 
 // A procedural ground-floor pier can stick through an independent shop
@@ -62,7 +62,7 @@ export function elevations(scene, map, kit, assets, profile) {
     for (const source of map.buildings) {
       // Gables above the eaves are modelled separately on Kuhio.
       const b = source.id === 435899648 ? { ...source, h: 3.57 }
-        : source.id === 435899647 ? { ...source, h: 3.84 } : source
+        : source.id === 435899647 ? { ...source, h: 3.84 } : retailEnvelope(source)
       if (b.id === 49428531 || b.id === 49428572) continue
       if (retailIds.has(b.id) || replaced(b)) continue
       kind = design(b)

@@ -1,4 +1,4 @@
-import { design, replaced, retailIds } from '../public/island/design.js'
+import { design, retailEnvelope, replaced, retailIds } from '../public/island/design.js'
 // Pre-index OSM geometry, not photos. Shared with both the simulator and CI tests.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -24,7 +24,7 @@ function add(type, x, z, ...args) {
   counts[type] = (counts[type] || 0) + 1
 }
 const barriers = []
-for (const { id, p, holes, h, n } of map.buildings) {
+for (const { id, p, holes, h, n } of map.buildings.map(retailEnvelope)) {
   if (!p.length || replaced({ id, h }) || (id === 1112613120 && h === 40)) continue
   const classic = id === 61759072 || (id === 49427658 && n === 7)
   for (let i = 0; i < p.length; i++) {
