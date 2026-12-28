@@ -37,6 +37,7 @@ export function shore(scene, map, assets, profile) {
     true,
   )
   const ground = land.add(scene, { map: assets.sand }, false)
+  map.sandMaterial = ground.material
   map.lighting.attach(ground)
   ground.material.normalMap = assets.normal
   ground.material.normalScale.set(0.54, 0.54)

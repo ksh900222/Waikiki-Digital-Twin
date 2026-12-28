@@ -1,4 +1,5 @@
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
+import { poolDeck, westBeach, spanHeight, spaRings, sandHeight } from './helumoaPlan.js'
 import { pinkTerrace, lawnEdge, onRoyalBeach } from './royalShorePlan.js'
 import { galleryApron } from './hyattCorner.js'
 import { flag, flagNormal, caustics } from './water.js'
@@ -139,6 +140,15 @@ export function shoreline(scene, map, assets) {
     water.flat(ring, 2.186, cx === -35 ? 0x146490 : 0x238c9c)
     resortPools.push(ring)
   }
+  const lagoon = map.pools.find((p) => contains(p, -300, 14))
+  if (lagoon) {
+    const pools = [lagoon, ...spaRings]
+    terraceStone.flat(poolDeck, 2.2, 0xffebd2, pools, 5.1)
+    for (const ring of pools) {
+      water.flat(ring, 2.187, ring === lagoon ? 0x11769c : 0x4eaaac)
+      resortPools.push(ring)
+    }
+  }
   pavers.flat(world(passage), 2.183, 0xf4e6cd, [], 3.65)
   skirt(stone, passage, 1.9, 2.182, 0xb59b7a)
   terraceStone.flat(pinkTerrace, 2.2, 0xffe8d3, [lawnEdge], 5.5)
@@ -152,9 +162,21 @@ export function shoreline(scene, map, assets) {
   map.lighting.attach(lanai)
   skirt(stone, patio, 0.1, 2.2, 0xa69881)
   map.openGround = diningRoom
+  // Extend the dry part of the sand to the end of the breakwater.
+  const apron = new Batch()
+  for (let x = -286; x <= -249; x++) {
+    for (let z = 35; z <= 56; z++) {
+      const i = apron.p.length / 3
+      apron.point(x, sandHeight(x, z), z, 0xfff4e6, x / 4, z / 4)
+      if (x > -286 && z > 35) apron.idx.push(i - 23, i - 22, i, i - 23, i, i - 1)
+    }
+  }
+  scene.add(new T.Mesh(apron.geometry(), map.sandMaterial))
   const floor = map.floor
   map.floor = (x, z) => {
     const [u, v] = local(x, z)
+    if (westBeach(x, z) && contains(poolDeck, x, z)) return 2.03 + (spanHeight(x, z) ?? 0)
+    if (x >= -286 && x <= -249 && z >= 35 && z <= 56) return Math.max(floor(x, z), sandHeight(x, z))
     if (onRoyalBeach(x, z) && contains(pinkTerrace, x, z)) return 2.03
     if (u < -29 && u > -100 && v > 88 && v < 158) {
       if (contains(passage, u, v)) return 2.013
@@ -248,16 +270,18 @@ export function shoreline(scene, map, assets) {
   }
   const blocked = map.blocked
   map.managedCoast = managedCoast
-  map.royalBeach = onRoyalBeach
+  map.royalBeach = (x, z) => onRoyalBeach(x, z) || westBeach(x, z)
   map.blocked = (x, z) =>
     blocked(x, z) ||
     contains(shorelinePool, x, z) ||
-    (x < -85 && resortPools.some((ring) => contains(ring, x, z)))
+    (x < -85 &&
+      (!westBeach(x, z) || spanHeight(x, z) === null) &&
+      resortPools.some((ring) => contains(ring, x, z)))
   // Keep water and the paved garden clear of procedural beach furniture.
   const sand = map.distance
   map.beachFurniture = (x, z) => {
     const [u, v] = local(x, z)
-    if (managedCoast(u, v) || onRoyalBeach(x, z)) return false
+    if (managedCoast(u, v) || map.royalBeach(x, z)) return false
     if (u > -32 && u < 13 && v > 106 && contains(deck, x, z)) return false
     return !(u > 34 && u < 311 && v > 27 && (sand(x, z) < -14 || (u > 109 && u < 278)))
   }

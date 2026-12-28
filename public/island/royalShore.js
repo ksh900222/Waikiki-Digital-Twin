@@ -23,7 +23,7 @@ function pleats() {
   g.name = 'Folded parasol'
   return g
 }
-const folded = pleats()
+export const folded = pleats()
 function sandRow(f, canopy, lounger) {
   seats.forEach((x, i) => {
     const g = f.sub(x, wallZ(x) + 2.18, x < -187 ? 0.094 : -0.009)

@@ -1,4 +1,5 @@
 import { BoxGeometry, Vector3 } from '../three.module.min.js'
+import { helumoa } from './helumoa.js'
 import { royalShore } from './royalShore.js'
 import { resortGardens } from './resortGardens.js'
 import { beachRentals } from './rentals.js'
@@ -370,6 +371,7 @@ export function beachfront(work, map) {
   const slingChair = (g, y, c, frame) => lounger(g, y, c, frame, true)
   resortGardens(f, map, canopy, slingChair)
   royalShore(work, map, canopy, slingChair)
+  helumoa(work,map,canopy,slingChair)
   watch(f.sub(...rescue), 2, white)
   // Stagger the two Tower Wing rows and leave the rescue steps accessible.
   for (let i = 0; i < 6; i++) {

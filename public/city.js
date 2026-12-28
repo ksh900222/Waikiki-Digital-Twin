@@ -281,7 +281,9 @@ export function buildings(scene, map, kit, assets, profile) {
     put('pole', x, 8.85, z, 0.56, 13.7, 0.56, 0xfffdf0)
     put('box', x, 15.8, z, 3.85, 0.6, 3.85, 0xffffff, 0.785)
   }
-  for (const [x, z, h, w, angle, title, bg] of [[-245, 36, 6.4, 18, 0.16, 'THE ROYAL HAWAIIAN', '#9b5852']]) {
+  // The detailed island version has a continuous glazed ballroom here.
+  if (!map.royalBeach) {
+    const [x, z, h, w, angle, title, bg] = [-245, 36, 6.4, 18, 0.16, 'THE ROYAL HAWAIIAN', '#9b5852']
     const sign = paint(1024, 96, (c, w, h) => {
       c.fillStyle = bg
       c.fillRect(0, 0, w, h)
