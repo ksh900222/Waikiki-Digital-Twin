@@ -1,4 +1,5 @@
 import { BoxGeometry, Vector3 } from '../three.module.min.js'
+import { royalShore } from './royalShore.js'
 import { resortGardens } from './resortGardens.js'
 import { beachRentals } from './rentals.js'
 import { rescue } from './rentalPlan.js'
@@ -366,13 +367,21 @@ export function beachfront(work, map) {
   hotelFronts(f)
   dukes(f, map)
   beachRentals(f, map)
-  resortGardens(f, map, canopy, (g, y, c, frame) => lounger(g, y, c, frame, true))
+  const slingChair = (g, y, c, frame) => lounger(g, y, c, frame, true)
+  resortGardens(f, map, canopy, slingChair)
+  royalShore(work, map, canopy, slingChair)
   watch(f.sub(...rescue), 2, white)
-  // Short row along the Tower Wing, clear of the rescue steps.
+  // Stagger the two Tower Wing rows and leave the rescue steps accessible.
   for (let i = 0; i < 6; i++) {
     const row = f.sub(30.54 + i * 3.287, 111.212 - i * 0.265, 0.082)
     canopy(row, 2, 0x428eb1, 0.74)
-    for (const s of [-1, 1]) lounger(row.sub(s * 0.68, 0.55), 2, 0xdbebea, white, true)
+    for (const s of [-1, 1]) slingChair(row.sub(s * 0.68, 0.55), 2, 0xdbebea, white)
+    if (i < 5) {
+      const second = row.sub(1.58, 3.92)
+      const y = map.floor(...second.at(0, 0))
+      canopy(second, y, 0x5baac4, 0.79)
+      for (const side of [-1, 1]) slingChair(second.sub(side * 0.73, 0.36), y, 0x9ed2da, white)
+    }
   }
   fence(
     f,

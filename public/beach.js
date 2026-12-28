@@ -107,7 +107,7 @@ export function vegetation(map, kit, assets, profile) {
   const spots = []
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)
-    if (!custom && map.managedCoast?.(u, v)) return
+    if (!custom && (map.managedCoast?.(u, v) || map.royalBeach?.(x, z))) return
     if (!custom && map.beachFurniture && u > 16 && u < 310 && v > 32) return
     if (!custom && map.openGround && u > -32 && u <= 16 && v > 95 && v < 134) return
     if (!custom && !map.clearOfRoad(x, z)) return
@@ -296,7 +296,7 @@ export function beach(scene, map, kit, profile) {
     shade(x, z, hue, turn)
     if (u < -34 || (u > 170 && u < 220)) {
       const [a, b] = toWorld(u + 1.4, d - 5.1)
-      if (!map.blocked(a, b)) shade(a, b, hue, turn)
+      if (!map.blocked(a, b) && !map.royalBeach?.(a, b)) shade(a, b, hue, turn)
     }
   }
   canopies.add(scene)
@@ -308,6 +308,8 @@ export function beach(scene, map, kit, profile) {
     [225, 255, -0.83],
   ]) {
     for (let i = -3; i <= 3; i++) {
+      const color = pick([0xf4e9d0, 0xf78e36, 0xef5160, 0x2f9ca4, 0xf8c833])
+      if (map.royalBeach?.(x, z)) continue
       put(
         'ball',
         x + i * 0.49 * cos(a),
@@ -316,7 +318,7 @@ export function beach(scene, map, kit, profile) {
         0.51,
         2.65,
         0.15,
-        pick([0xf4e9d0, 0xf78e36, 0xef5160, 0x2f9ca4, 0xf8c833]),
+        color,
         a,
         0.26,
         i * 0.062,

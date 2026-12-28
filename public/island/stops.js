@@ -1,4 +1,4 @@
-import { avenue } from '../avenue.js'
+import { avenue,local } from '../avenue.js'
 // Street coordinates, sight lines and the nearest destination in the original tour.
 export const stops = [
   ['hyatt-abc', '하얏트 · ABC Stores 17 카이울라니 쪽', 155.61, -70.64, 160.47, -65.12, 5.35, 'biki'],
@@ -17,6 +17,11 @@ export const stops = [
   ['aloha-beach', '알로하 비치 서비스 · 카누', 18.6, 118.78, 11.5, 111.04, 3.72, 'portico'],
   ['dukes-garden', '듀크스 · 바닷가 테이블과 화단', -14.49, 121.26, 4, 113.5, 4.87, 'portico'],
   ['dukes-west', '듀크스 · 서쪽 테라스', -14.49, 121.26, -27, 119.9, 4.53, 'portico'],
+  ['mai-tai-bar','마이타이 바 · 카운터',...local(-185.02,27.81),...local(-185.8,20.74),4.35,'portico'],
+  ['mai-tai','로열 하와이안 · 마이타이 바',...local(-203,28),...local(-186,13),5.26,'portico'],
+  ['royal-lawn','로열 하와이안 · 해변 잔디 정원',...local(-214,31),...local(-190,18),5.48,'portico'],
+  ['pink-beach','로열 하와이안 · 분홍 파라솔 해변',...local(-168,40),...local(-201,34),5.81,'portico'],
+  ['tower-sand','모아나 · 타워 윙 해변',45,122,14,108,5.98,'portico'],
   ['royal-pool', '로열 하와이안 · 말룰라니 풀', -59.38, 143.32, -66, 127, 6, 'portico'],
   ['outrigger-pool', '아웃리거 · 풀 데크', -33, 132, -35, 107, 6.89, 'portico'],
   ['hotel-path', '로열 하와이안과 아웃리거 사이 해변길', -45.65, 138.05, -46.65, 128, 4.34, 'portico'],

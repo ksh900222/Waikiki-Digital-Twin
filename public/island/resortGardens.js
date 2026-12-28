@@ -33,7 +33,7 @@ function spray(colors) {
 }
 const hedge = spray([0x394922, 0x556825, 0x719534, 0xa0af3b, 0xbdd34d, 0xd6db65])
 const ti = spray([0x502b31, 0x742038, 0x912239, 0xb43252, 0xd54560, 0xe46c67])
-function planter(f, path, high = false) {
+export function planter(f, path, high = false) {
   for (let j = 1; j < path.length; j++) {
     const a = path[j - 1],
       b = path[j],
@@ -66,12 +66,12 @@ function planter(f, path, high = false) {
     }
   }
 }
-function rail(f, w, y) {
+export function rail(f, w, y) {
   for (const h of [0.12, 0.93, 1.02]) f.box(0, y + h, 0, w, 0.045, 0.047, iron)
   const n = Math.ceil(w / 0.185)
   for (let i = 0; i <= n; i++) f.box(w * (i / n - 0.5), y + 0.52, 0, 0.021, 0.94, 0.021, iron, 0, 0, 0, 70)
 }
-function lantern(f, x, z) {
+export function lantern(f, x, z) {
   f.pole(x, 3.21, z, 0.078, 2.28, iron)
   f.pole(x, 4.25, z, 0.199, 0.22, iron)
   f.solid('glow', x, 4.51, z, 0.143, 0.324, 0.143, 0xffbd67)
@@ -90,7 +90,7 @@ function curtain() {
   }
   return cloth(b, 'tied-linen')
 }
-const linen = curtain()
+export const linen = curtain()
 function pavilion(g, lounger) {
   g.box(0, 4.62, 0, 3.57, 0.17, 3.25, ivory)
   g.box(0, 4.48, 0, 3.52, 0.15, 3.21, 0xe9ddca)

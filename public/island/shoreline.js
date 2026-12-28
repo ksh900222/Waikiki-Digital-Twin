@@ -1,4 +1,5 @@
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
+import { pinkTerrace, lawnEdge, onRoyalBeach } from './royalShorePlan.js'
 import { galleryApron } from './hyattCorner.js'
 import { flag, flagNormal, caustics } from './water.js'
 import { diningFloor, diningRoom, patio, upper, veranda } from './dukesPlan.js'
@@ -140,6 +141,8 @@ export function shoreline(scene, map, assets) {
   }
   pavers.flat(world(passage), 2.183, 0xf4e6cd, [], 3.65)
   skirt(stone, passage, 1.9, 2.182, 0xb59b7a)
+  terraceStone.flat(pinkTerrace, 2.2, 0xffe8d3, [lawnEdge], 5.5)
+  grass.flat(lawnEdge, 2.206, 0x87a849, [], 1.98)
   const lanai = terraceStone.add(
     scene,
     { map: flag, normalMap: flagNormal, normalScale: new T.Vector2(0.85, 0.85) },
@@ -152,6 +155,7 @@ export function shoreline(scene, map, assets) {
   const floor = map.floor
   map.floor = (x, z) => {
     const [u, v] = local(x, z)
+    if (onRoyalBeach(x, z) && contains(pinkTerrace, x, z)) return 2.03
     if (u < -29 && u > -100 && v > 88 && v < 158) {
       if (contains(passage, u, v)) return 2.013
       if (contains(royalDeck, u, v) || contains(outriggerDeck, u, v)) return 2.03
@@ -244,6 +248,7 @@ export function shoreline(scene, map, assets) {
   }
   const blocked = map.blocked
   map.managedCoast = managedCoast
+  map.royalBeach = onRoyalBeach
   map.blocked = (x, z) =>
     blocked(x, z) ||
     contains(shorelinePool, x, z) ||
@@ -252,7 +257,7 @@ export function shoreline(scene, map, assets) {
   const sand = map.distance
   map.beachFurniture = (x, z) => {
     const [u, v] = local(x, z)
-    if (managedCoast(u, v)) return false
+    if (managedCoast(u, v) || onRoyalBeach(x, z)) return false
     if (u > -32 && u < 13 && v > 106 && contains(deck, x, z)) return false
     return !(u > 34 && u < 311 && v > 27 && (sand(x, z) < -14 || (u > 109 && u < 278)))
   }
