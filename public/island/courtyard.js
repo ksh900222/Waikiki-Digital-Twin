@@ -132,11 +132,12 @@ export function courtyardFinish(m) {
         outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.91,1.19,.645)*glow*glow;
       }
       // Warm pools under the joists and thatch on the Outrigger lanai.
-      if(courtPower>.001 && courtP.y<6.14 && courtP.z>94.8 && courtP.z<115. && courtP.x> -32. && courtP.x< -4.){
+      if(courtP.y<6.14 && courtP.z>94.8 && courtP.z<115. && courtP.x> -32. && courtP.x< -4.){
         vec2 d=mod(courtP.xz-vec2(-29.65,96.39)+vec2(2.45,1.195),vec2(4.9,2.39))-vec2(2.45,1.195);
         float pool=1.-smoothstep(.05,2.92,length(d));
         float edge=1.-smoothstep(111.8,115.,courtP.z);
-        outgoingLight+=courtPower*diffuseColor.rgb*vec3(1.14,.634,.29)*(.31+pool*.54)*edge;
+        float bounce=mix(.36,1.,courtPower);
+        outgoingLight+=bounce*diffuseColor.rgb*vec3(1.14,.634,.29)*(.31+pool*.54)*edge;
       }
       // Light from the small display strip, confined to the cooler cabinet.
       if(courtPower>.001 && courtP.z>126. && courtP.z<131. && courtP.y<4.6 && abs(courtP.x+24.)<4.){

@@ -12,6 +12,7 @@ const [flag, normal, light] = await Promise.all(
     texture(await new T.TextureLoader().loadAsync('island/' + name + '.jpg'), i > 0),
   ),
 )
+export { flag, normal as flagNormal }
 flag.anisotropy = 8
 const height = 2.274
 export function basin(scene, map, assets, profile) {
@@ -141,20 +142,55 @@ export function basin(scene, map, assets, profile) {
      vec3 V=normalize(cameraPosition-P);
      vec3 N=normalize(vec3(rip.x*.105,1.,rip.y*.105));
      float facing=clamp(dot(V,N),0.,1.);
-     float depth=smoothstep(-axes.x,.5*axes.x,poolUV.x);
-     vec2 q=poolUV+rip*.16;
+     // Trace the refracted eye ray in pool metres, parameterized by vertical
+     // drop. Depths are visual estimates, not surveyed swimming information.
+     vec3 ray=refract(-V,N,1./1.333);
+     vec2 drift=vec2(ray.x+ray.z,ray.z-ray.x)*.70710678/max(.1,-ray.y);
+     vec2 originUV=poolUV/axes, delta=drift/axes;
+     float aa=max(.000001,dot(delta,delta)),bb=dot(originUV,delta);
+     float sideHit=max(0.,(sqrt(max(0.,bb*bb+aa*(1.-dot(originUV,originUV))))-bb)/aa);
+     // Flat shallow shelf, inclined bed beyond the rope, then a deep end.
+     float bedHit=clamp((1.06+.112*(poolUV.x+5.54))/(1.-.112*drift.x),1.06,2.12);
+     float drop=min(sideHit,bedHit);
+     float stairs=0.,tread=1.;
+     vec2 stepOrigin=poolUV+vec2(axes.x+.4,0.);
+     if(poolUV.x < -6.){
+       // Intersect the curved stair nosings as well as the horizontal treads.
+       for(int i=0;i<5;i++){
+         float d=.18+.176*float(i);
+         float r=.82+.41*float(i);
+         vec2 pos=(stepOrigin+drift*d)*vec2(1.1,.77);
+         float margin=r-length(pos);
+         if(margin>=0. && d<drop){
+           drop=d;
+           stairs=1.;
+           tread=.23+.77*smoothstep(.023,.068,margin);
+         }
+       }
+     }
+     vec2 q=poolUV+drift*drop;
+     float path=drop/max(.1,-ray.y);
+     float wall=step(sideHit,drop);
      float radius=length(q/axes);
-     float curb=length((q+vec2(axes.x+.4,0.))*vec2(1.1,.77));
-     float stairs=1.-smoothstep(2.4,2.5,curb);
-     float tread=smoothstep(.025,.13,fract(curb*2.5));
-     float ca=texture2D(caustics,q*.17+t*.016).r+texture2D(caustics,q.yx*.231-t*.022).r;
+     float depth=smoothstep(.82,2.44,path);
+     vec2 surface=mix(q,vec2(atan(q.y/axes.y,q.x/axes.x+.000001)*7.91,drop),wall);
+     vec2 grid=surface*vec2(6.,6.);
+     vec2 seam=abs(fract(grid)-.5);
+     vec2 fade=1.-smoothstep(vec2(.16),vec2(.54),fwidth(grid));
+     float grout=max(dot(smoothstep(vec2(.441),vec2(.494),seam)*fade,vec2(.5)),0.);
+     float tileBand=wall*(1.-smoothstep(.19,.245,drop));
+     float ca=texture2D(caustics,surface*.17+t*.016).r+texture2D(caustics,surface.yx*.231-t*.022).r;
+     float occlusion=(1.-.28*smoothstep(.94,1.,radius)*(1.-wall))*(1.-wall*.29);
+     float lining=occlusion*(1.-.34*grout)*(1.-.47*tileBand);
      vec3 col=vec3(0.);
      // Lamp power is uniform across the draw. Only twilight needs both beds.
      if(bulbs<1.){
-       vec3 bed=mix(vec3(.06,.73,.79),vec3(.008,.405,.568),depth);
+       vec3 bed=mix(vec3(.13,.715,.786),vec3(.007,.235,.402),depth);
        bed=mix(bed,vec3(.42,.86,.82)*(.25+.75*tread),stairs*.86);
-       bed*=.67+ca*1.33;
-       bed*=1.-.35*smoothstep(.93,1.,radius);
+       bed*=.76+ca*mix(1.06,.70,depth);
+       bed*=lining;
+       bed+=vec3(.001,.038,.071)*depth;
+       bed*=1.-.21*smoothstep(.94,1.,radius)*smoothstep(.7,1.22,drop);
        col=bed*(outgoingLight*.72+vec3(.09,.19,.24));
      }
      if(bulbs>0.){
@@ -165,7 +201,7 @@ export function basin(scene, map, assets, profile) {
          float side=float(i)*2.-1.;
          vec2 lamp=vec2(5.88*side,q.y<0.?-4.64:4.64);
          vec2 offset=lamp-q;
-         float dist2=dot(offset,offset);
+         float dist2=dot(offset,offset)+wall*pow(abs(drop-.51),2.);
          spot+=.044/(.014+dist2);
          float cone=max(0.,dot(offset,normalize(lamp/(axes*axes))));
          beam+=exp(-.19*dist2)*(.25+.75*cone*cone/(.18+dist2));
@@ -175,7 +211,7 @@ export function basin(scene, map, assets, profile) {
        // pool floor and larger cones of light below the waterline.
        float overhead=smoothstep(.56,.98,facing);
        blue+=overhead*vec3(.026,.217,.207);
-       blue*=.96+.094*ca-.32*smoothstep(.87,1.,radius);
+       blue*=(.96+.16*ca-.27*depth)*mix(1.,lining,.74);
        blue+=vec3(.024,.146,.51)*beam*(1.+1.85*overhead)+vec3(.58,.79,1.38)*spot;
        blue=mix(blue,blue*.69+vec3(.13,.26,.27)*tread,stairs*.77);
        col=mix(col,blue,bulbs);

@@ -1,3 +1,4 @@
+import { hyattMarket, marketFloor } from './hyattCorner.js'
 import { loco, maliaCornerViews } from './royal358.js'
 import { arcViews, upstairsWalk, poke, hoku, art, lovely, koa, kaiwa } from './beachArc.js'
 import { mahina, alle, whalers, subway, kaioluViews } from './kaiolu.js'
@@ -168,7 +169,7 @@ const branchLabels = {
   'Starbucks Royal Hawaiian': '로열 하와이안 센터 1층 A-104',
   'Starbucks A102': '메리어트 해변 쪽',
   'Starbucks Marriott Lobby': '메리어트 로비',
-  'ABC Stores 17': '하얏트 136호',
+  'ABC Stores 17': '하얏트 136호 · 카이울라니 맞은편',
   'ABC Stores 35': '레몬 로드',
   'ABC Stores 52': '코아 애비뉴',
   [beachGrill]: '쿠히오 비치 · 2476 Kalākaua 1층',
@@ -242,6 +243,7 @@ export function retailControls(rooms) {
   }
   function start(room) {
     if (!room) return
+    const chamfer = room.main?.name === hyattMarket
     room = room.main || room
     if (room.atHit) room.activate()
     nav.stop()
@@ -271,6 +273,7 @@ export function retailControls(rooms) {
       const along = (s.x - room.point.x) * room.side.x + (s.z - room.point.z) * room.side.z
       if (along < 0) visit.x = -arcViews[art].entry[1]
     }
+    if (chamfer) viewpoint("kaiulani")
     if (room.spec.deck) viewpoint(room.name === 'SWIM' ? 'entry' : 'shor')
     enter.textContent = room.name.replace(/ +/g, ' ') + ' · 거리로 나가기'
     enter.hidden = false
@@ -588,7 +591,7 @@ export function retailControls(rooms) {
       const { spec } = visit.room
       const free = (a, b) =>
         (spec.type !== 'corner' || (a < 13.75 - (b * 6) / 23 && a > -13.73 && (b > -13.08 || a > 6.55))) &&
-        Math.abs(a) < spec.width * 0.5 - 0.23 &&
+        (visit.room.name === hyattMarket ? marketFloor(a,b) : Math.abs(a) < spec.width * 0.5 - 0.23) &&
         b > -spec.depth + 0.29 &&
         b < -0.21 &&
         clearFloor(visit.room, a, b, visit.level)

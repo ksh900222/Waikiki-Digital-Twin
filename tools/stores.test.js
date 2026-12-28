@@ -1,3 +1,4 @@
+import { hyattMarket, marketFloor, cornerOrigin } from '../public/island/hyattCorner.js'
 import { promenade, changFront, tees, abc, chang } from '../public/island/plazaWest.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -86,7 +87,7 @@ const widths = {
   'Kuhio Gift Outlet': 8.9,
   'Kira x miffy': 8.44,
 }
-function interiorReach(obstacles, w, d, views = {}, entry = 0) {
+function interiorReach(obstacles, w, d, views = {}, entry = 0, inside = (x) => Math.abs(x) <= w / 2 - 0.23) {
   const pending = new Set(Object.values(views))
   const free = (x, z) =>
     !obstacles.some(([a, b, dx, dz]) => Math.abs(a - x) < dx + 0.2 && Math.abs(b - z) < dz + 0.2)
@@ -98,7 +99,7 @@ function interiorReach(obstacles, w, d, views = {}, entry = 0) {
       key = u + ',' + v,
       x = entry + u * 0.12,
       z = -0.37 - v * 0.12
-    if (visited.has(key) || Math.abs(x) > w / 2 - 0.23 || v < 0 || -z > d - 0.29) continue
+    if (visited.has(key) || !inside(x,z) || v < 0 || -z > d - 0.29) continue
     visited.add(key)
     if (!free(x, z)) continue
     for (const spot of pending) {
@@ -174,12 +175,15 @@ test('retail interiors keep a walkable route past the window displays', (t) => {
           depth,
           wellnessViews[name] ?? chronoViews[name] ?? gemsViews[name] ?? boutiqueViews[name],
           spec.entry,
+          name === hyattMarket ? marketFloor : undefined,
         ) >
           depth * 0.62,
         name,
       )
       for (const [x, z, a, b] of room.obstacles)
-        assert.ok(Math.abs(x) + a <= width / 2 + 0.001 && z + b <= 0.001 && z - b >= -depth - 0.001, name)
+        assert.ok((name === hyattMarket
+          ? marketFloor(x-a+.23,z+b-.23) && marketFloor(x+a-.23,z+b-.23)
+          : Math.abs(x) + a <= width / 2 + 0.001) && z + b <= 0.001 && z - b >= -depth - 0.001, name)
       for (const batch of model.scene.children) {
         // Catch a missing dimension that shifts the colour into a scale slot.
         const matrix = batch.instanceMatrix.array
@@ -224,9 +228,16 @@ test('ABC markets keep branch-specific glazing and orient the Koa entrance to th
     const name = marketBranch(x, z)
     assert.equal(name, 'ABC Stores ' + number)
     const calls = []
-    const front = {sub() {return this}, room(...args) {calls.push(args)}, solid() {}, box() {}, beam() {}, sign() {}, pole() {}, plant() {}}
+    const front = {sub() {return this}, room(...args) {calls.push(args)}, solid() {}, box() {}, beam() {}, sign() {}, pole() {}, plant() {}, lamp() {}}
     marketFront(front, name, widths[name] + 0.14, 4.1)
-    assert.equal(calls.length, 1)
+    assert.equal(calls.length, number === 17 ? 2 : 1)
+    if (number === 17) {
+      assert.deepEqual(calls[1][5], {main:name, returnOrigin:cornerOrigin})
+      const {x,z,angle}=cornerOrigin
+      assert.ok(!marketFloor(x,z))
+      assert.ok(marketFloor(x-Math.sin(angle),z-Math.cos(angle)))
+      assert.ok(calls[1][7].every(([u,,,w]) => Math.abs(u)-w/2 > 3.26))
+    }
     const [, , , w, , title, , glass, [centre, radius]] = calls[0]
     assert.equal(title, name)
     assert.equal(w, widths[name])

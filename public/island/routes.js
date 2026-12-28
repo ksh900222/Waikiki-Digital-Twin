@@ -13,6 +13,7 @@ places.splice(
   2,
   0,
   ['pool', '셰러턴 프린세스 카이울라니 수영장', ...circuit[0], 0, ...poolPoint(-7, 0), 3.82],
+  ['pool-depth', '셰러턴 · 물속 계단과 깊은 쪽', ...poolPoint(-10.74, 1), 0, ...poolPoint(-7.42, 0.49), 2.216],
   ['pool-plan', '셰러턴 수영장 수직 항공뷰', centre[0], centre[1] + 0.34, 24, ...centre, 2.274],
   ...roomPlaces,
   ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],

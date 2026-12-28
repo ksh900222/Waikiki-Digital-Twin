@@ -1,3 +1,4 @@
+import { Batch } from '../geometry.js'
 import { umbrella } from './thatch.js'
 import { entry, veranda, tread, rise, upper } from './dukesPlan.js'
 const { PI, cos, sin } = Math
@@ -10,7 +11,7 @@ const colors = [0x1681ad, 0xc73426, 0xe2b223, 0x92af30]
 
 function outdoorTable(g, n) {
   g.pole(0, 2.936, 0, 1.13, 0.065, bronze)
-  g.pole(0, 2.975, 0, 1.078, 0.022, 0xab927c)
+  g.pole(0, 2.975, 0, 1.078, 0.022, 0xbdaea0)
   g.pole(0, 2.565, 0, 0.079, 0.733, bronze)
   g.pole(0, 2.23, 0, 0.516, 0.058, bronze)
   g.pole(0.05, 3.073, -0.014, 0.092, 0.17, n % 2 ? 0xffc650 : 0xd75c26)
@@ -19,17 +20,32 @@ function outdoorTable(g, n) {
   for (let i = 0; i < 4; i++) {
     const a = g.sub(0, 0, (i * PI) / 2 + 0.09 * sin(i + n))
     const color = colors[(i + n) % 4]
-    a.box(0, 2.641, 0.851, 0.455, 0.046, 0.409, color)
-    a.box(0, 2.925, 1.067, 0.448, 0.267, 0.037, color, -0.105)
+    a.box(0, 2.641, 0.851, 0.464, 0.021, 0.409, color)
+    a.box(0, 2.925, 1.067, 0.448, 0.267, 0.018, color, -0.105)
     for (const x of [-0.235, 0.235]) {
-      a.box(x, 2.435, 0.68, 0.033, 0.479, 0.034, bronze)
+      a.beam([x, 2.216, 0.593], [x, 2.808, 0.721], 0.025, bronze)
+      a.beam([x, 2.791, 0.692], [x, 2.831, 1.065], 0.025, bronze)
       a.box(x, 2.659, 1.034, 0.033, 0.912, 0.034, bronze, -0.105)
-      a.box(x, 2.805, 0.87, 0.036, 0.042, 0.432, bronze)
     }
     a.box(0, 3.071, 1.083, 0.501, 0.034, 0.034, bronze)
     a.block(0, 0.879, 0.315)
   }
 }
+// One flat five-petal print per chair instead of five rounded solids.
+function upholstery() {
+  const shape = new Batch()
+  shape.point(0, 0, 0, 0xffd382)
+  for (let j = 0; j < 30; j++) {
+    const a = j * PI / 15
+    const radius = [0.5, 0.46, 0.35, 0.17, 0.35, 0.46][j % 6]
+    shape.point(radius * cos(a), radius * sin(a), 0, cream)
+    shape.idx.push(0, j + 1, ((j + 1) % 30) + 1)
+  }
+  const mesh = shape.geometry()
+  mesh.name = 'Duke’s · upholstery'
+  return mesh
+}
+const print = upholstery()
 function setting(g) {
   g.solid('koa', 0, upper + 0.754, 0, 1.34, 0.071, 0.835, wood)
   g.pole(0, upper + 0.36, 0, 0.133, 0.73, dark)
@@ -44,7 +60,10 @@ function setting(g) {
         c.box(0.196 * k, upper + 0.22, -0.176, 0.042, 0.45, 0.045, dark)
         c.box(0.196 * k, upper + 0.491, 0.199, 0.044, 0.98, 0.044, wood)
       }
-      for (const k of [-1, 0, 1]) c.box(k * 0.091, upper + 0.75, 0.199, 0.044, 0.418, 0.034, wood)
+      // Red and lagoon-blue flower-print backs on the dining chairs.
+      c.box(0, upper + 0.726, 0.199, 0.366, 0.342, 0.042, x < 0 ? 0xb43935 : 0x297f8a)
+      c.solid(print, 0, upper + 0.729, 0.222, 0.226, 0.226, 1, cream, 0, 0, 0, 29)
+      c.box(0, upper + 0.501, 0, 0.433, 0.065, 0.412, 0x432f27)
       c.box(0, upper + 0.95, 0.199, 0.435, 0.091, 0.047, honey)
       seat.box(x, upper + 0.807, 0.245, 0.212, 0.03, 0.092, cream, 0, 0, 0.07 * s)
       seat.pole(x + 0.157, upper + 0.872, 0.133, 0.082, 0.154, 0xc4d5cb)
@@ -228,7 +247,8 @@ function dining(f) {
 }
 function railing(g, w, n) {
   g.box(0, 2.612, 0, w, 0.86, 0.28, cream)
-  g.box(0, 3.958, 0, w, 0.11, 0.159, honey)
+  g.solid('koa', 0, 3.958, 0, w, 0.092, 0.177, honey)
+  for (let i = 0; i < 5; i++) g.box(0, 3.157 + i * 0.154, 0.062, w, 0.012, 0.012, 0xbebbb2)
   for (let i = 0; i <= n; i++) {
     const x = w * (i / n - 0.5)
     g.box(x, 3.49, 0, 0.082, 0.94, 0.082, dark)
@@ -279,29 +299,67 @@ function front(f) {
       gate.block(s * 1.235, (i + 0.5) * tread, 0.172)
     }
   }
-  gate.solid('koa', 0, 5.404, 0.03, 3.27, 0.479, 0.166, honey)
-  for (const s of [-1, 1]) gate.solid('ball', 1.57 * s, 5.404, 0.024, 0.579, 0.478, 0.171, honey)
-  gate.sign(0, 5.401, 0.119, 1.649, 0.436, "DUKE'S", '#d89950', '#04657b')
+  // The closer April 2026 image shows a squared tail, a rounded nose,
+  // a dark stringer and raised turquoise lettering on the surfboard.
+  gate.solid('koa', -0.229, 5.421, 0.091, 3.084, 0.531, 0.192, 0xe8b768)
+  for (let i = 0; i < 16; i++) {
+    const t = (i + 0.5) / 16
+    const height = 0.531 * Math.sqrt(1 - t * t)
+    gate.solid('koa', 1.31 + t * 0.601, 5.421, 0.091, 0.04, height, 0.192, 0xe8b768)
+  }
+  gate.box(0.052, 5.42, 0.191, 3.662, 0.017, 0.008, 0x9c6836)
+  gate.sign(0, 5.421, 0.205, 1.544, 0.429, "DUKE’S", '#dfaa60', '#007894', 'bold SIZE Arial')
+  for (const side of [-1, 1]) {
+    gate.beam([1.306*side, 5.655, 0.08], [1.306*side, 5.888, 0.08], 0.027, bronze)
+    gate.plant(side*1.629, 2.938, 0.814, 1.257, side+6, true)
+    gate.plant(side*1.608, 2.259, 1.461, 0.972, side+3)
+    gate.pole(side*1.613, 2.408, 1.451, 0.379, 0.439, bronze)
+    gate.block(side*1.61, 1.45, 0.217)
+  }
   gate.lamp(0, 5.244, 0.131, 5.2)
   railing(f.sub(-22.54, veranda), 17.854, 12)
   railing(f.sub(-7.688, veranda), 6.648, 5)
   for (const x of [-29.71, -26.27, -22.83, -19.39, -15.95, -8.99, -5.87]) {
     const g = f.sub(x, 111.49)
     g.pole(0, 4.182, 0, 0.097, 2.293, honey)
-    g.solid(umbrella, 0, 5.26, 0, 1.165, 1, 1.165, 0xc69a62, 0, 0, x, 98)
+    g.solid(umbrella, 0, 5.26, 0, 1.165, 1, 1.165, x % 2 < -0.9 ? 0xa89982 : 0x928672, 0, 0, x, 98)
     g.block(0, 0, 0.194)
+  }
+  // Slatted uniform and towel station, three waiting chairs and
+  // downturned canvas braces visible in the beach panorama.
+  const stand = f.sub(-16.45, 113.49, 0.13)
+  stand.box(0, 2.691, 0, 0.767, 0.981, 0.633, dark)
+  for (let i = -5; i <= 5; i++)
+    stand.solid('koa', i * 0.07, 2.707, 0.33, 0.063, 0.946, 0.046, i % 2 ? wood : honey)
+  stand.solid('koa', 0, 3.197, 0, 0.814, 0.059, 0.701, honey)
+  for (let j = 0; j < 4; j++)
+    stand.box(0.124, 3.25 + 0.062 * j, 0, 0.39, 0.058, 0.379, j % 2 ? 0x209991 : 0x087679)
+  stand.block(0, 0, 0.5)
+  for (let j = 0; j < 3; j++) {
+    const seat = f.sub(-17.55 - j * 0.825, 113.478, 0.11)
+    seat.box(0, 2.638, 0, 0.712, 0.128, 0.625, 0x36251a)
+    seat.box(0, 2.981, -0.283, 0.713, 0.671, 0.123, 0x2e231e, 0.12)
+    seat.box(0, 2.736, 0, 0.636, 0.102, 0.558, [0x2b84b2, 0x98ac39, 0xb23637][j])
+    for (const side of [-1, 1]) {
+      seat.box(side * 0.331, 2.649, 0, 0.071, 0.866, 0.58, 0x382c25)
+      seat.solid('koa', side * 0.331, 3.095, 0, 0.1, 0.046, 0.624, honey)
+    }
+    seat.block(0, 0, 0.409)
   }
   const fascia = f.sub(-17.95, 111.91)
   fascia.box(0, 6.073, 0, 27.44, 0.529, 0.364, cream)
   fascia.box(0, 7.145, -1.13, 27.441, 2.25, 0.224, 0x48392c)
   for (let i = -6; i <= 6; i++) {
     const g = fascia.sub(i * 2.1, 0)
+    if (i % 2 === 0) {
+      for (const s of [-1, 1]) g.beam([s * 0.121, 6.24, 0.186], [s * 0.55, 8.21, 0.842], 0.063, wood)
+    }
     g.box(-1.04, 6.715, 0, 0.076, 0.98, 0.078, 0x497679)
     g.box(0, 7.157, 0, 2.105, 0.078, 0.085, 0x477475)
     for (let k = -3; k <= 3; k++)
       g.box(k * 0.269, 6.741, 0, 0.039, 1.048, 0.049, 0x5c8887, 0, k < 0 ? -0.61 : 0.61)
-    g.box(0, 7.813, 0.113, 2.079, 1.14, 0.064, 0x393437, 0.097)
-    g.box(0, 8.378, 0.195, 2.091, 0.109, 0.093, 0xae2736)
+    g.box(0, 7.813, 0.438, 2.079, 1.14, 0.064, 0x393437, 0.37)
+    g.box(0, 8.35, 0.644, 2.091, 0.109, 0.093, 0xae2736)
   }
 }
 export function dukes(f, map) {

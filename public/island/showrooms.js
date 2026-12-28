@@ -58,12 +58,13 @@ export function showrooms(scene, profile, assets) {
       const target = new T.WebGLRenderTarget(phone ? 512 : 896, phone ? 384 : 640, { colorSpace: T.SRGBColorSpace })
       sideView = { ...glazing(target, phone, projection), target }
     }
-    const { x, z, direction = 1 } = room.returnOrigin
+    const { x, z, direction = 1, angle = direction * Math.PI / 2 } = room.returnOrigin
+    const c=Math.cos(angle),s=Math.sin(angle),dx=camera.position.x-x,dz=camera.position.z-z
     sideCamera.projectionMatrix.copy(camera.projectionMatrix)
     sideCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
-    sideCamera.position.set(direction * (z - camera.position.z), camera.position.y, direction * (camera.position.x - x))
+    sideCamera.position.set(c*dx-s*dz, camera.position.y, s*dx+c*dz)
     sideCamera.quaternion.copy(camera.quaternion)
-    sideCamera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP, -direction * Math.PI / 2)
+    sideCamera.rotateOnWorldAxis(T.Object3D.DEFAULT_UP, -angle)
     lookOut(renderer, sideCamera, { room, x: sideCamera.position.x, z: sideCamera.position.z }, space, update, sideView)
   }
   // Reverse the off-axis projection when a visitor looks back through the
@@ -74,7 +75,7 @@ export function showrooms(scene, profile, assets) {
     const windowMesh = secondary?.outside ?? outside
     if (secondary) {
       windowMesh.position.set(room.returnOrigin.x, h / 2, room.returnOrigin.z)
-      windowMesh.rotation.y = -(room.returnOrigin.direction ?? 1) * Math.PI / 2
+      windowMesh.rotation.y = (room.returnOrigin.angle ?? (room.returnOrigin.direction ?? 1) * Math.PI / 2) - Math.PI
     } else windowMesh.position.set(spec.entry, h / 2, 0)
     windowMesh.scale.set(w, h, 1)
     space.scene.add(windowMesh)
@@ -414,7 +415,7 @@ export function showrooms(scene, profile, assets) {
         item.right = right
         item.target.texture.repeat.set(w / span, 1)
         item.target.texture.offset.set((-w * 0.5 - left) / span, 0)
-        projection(lens, x - (right + left) / 2, y, d, span, h, spec.type === 'corner' ? 45 : r.main ? Math.max(spec.width, spec.depth) : spec.depth)
+        projection(lens, x - (right + left) / 2, y, d, span, h, spec.type === 'corner' || r.returnOrigin?.angle ? 45 : r.main ? Math.max(spec.width, spec.depth) : spec.depth)
         lens.rotation.y = 0
         if (r.main) {
           // A single L-shaped sales floor has two non-orthogonal apertures.
@@ -427,12 +428,17 @@ export function showrooms(scene, profile, assets) {
         space.lighting()
         item.mirror?.draw(renderer, lens, controls.glass.value)
         item.coast?.draw(renderer, lens, update)
-        // Through a corner shop the opposite window shows the perpendicular
+        // Through a corner shop the opposite window shows the adjoining
         // street. Only capture it when the eye is on its indoor side.
         const sideOpening = r.returnWindow?.returnOrigin
-        if (sideOpening && (sideOpening.direction === -1 ? lens.position.x > sideOpening.x + 0.04 : (r.name === ice || r.name === loco) && lens.position.x < sideOpening.x - 0.04)) {
+        const angled = sideOpening?.angle
+        const insideSide = angled
+          ? (lens.position.x - sideOpening.x) * Math.sin(angled) +
+            (lens.position.z - sideOpening.z) * Math.cos(angled) < -0.04
+          : sideOpening && (sideOpening.direction === -1 ? lens.position.x > sideOpening.x + 0.04 : (r.name === ice || r.name === loco) && lens.position.x < sideOpening.x - 0.04)
+        if (insideSide) {
           lookSide(renderer, lens, r.returnWindow, space, update)
-        } else if ((r.returnOrigin?.direction === -1 || r.main?.name === ice || r.main?.name === loco) && lens.position.z < -0.04) {
+        } else if ((r.returnOrigin?.angle || r.returnOrigin?.direction === -1 || r.main?.name === ice || r.main?.name === loco) && lens.position.z < -0.04) {
           lookOut(renderer, lens, { room: r.main, x: lens.position.x, z: lens.position.z }, space, update)
         }
         renderer.setRenderTarget(item.target)

@@ -1,6 +1,7 @@
 import { avenue } from '../avenue.js'
 // Street coordinates, sight lines and the nearest destination in the original tour.
 export const stops = [
+  ['hyatt-abc', '하얏트 · ABC Stores 17 카이울라니 쪽', 155.61, -70.64, 160.47, -65.12, 5.35, 'biki'],
   ['tiki', '셰러턴 · 정원과 수영장', 84.6, -33.6, 84.3, -51, 5.03, 'biki'],
   ['garden', '셰러턴 · 풀사이드와 스플래시 바', 98.25, -40.42, 84, -58, 8.15, 'biki'],
   ['passage', '카이울라니 · 카이 프레시 입구', 84.38, -11.95, 84.6, -34, 5.27, 'biki'],
@@ -36,7 +37,7 @@ export const stops = [
 ]
 const original = new Map(stops.map(([id, , , , , , , nearby]) => [id, nearby]))
 export function comparison(key) {
-  if (['pool', 'pool-plan', 'pool-view', 'pool-corner', 'lanai', 'lanai-seat', 'princess'].includes(key))
+  if (['pool', 'pool-depth', 'pool-plan', 'pool-view', 'pool-corner', 'lanai', 'lanai-seat', 'princess'].includes(key))
     return 'biki'
   return original.get(key) || key
 }

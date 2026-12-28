@@ -31,16 +31,20 @@ export function reflectedView(projection, cam, room, eye, left, right, bottom, t
   cam.position.set(eye.x, eye.y, offset + near)
   cam.rotation.y = 0
   if (room.returnOrigin) {
-    const { x, z, direction = 1 } = room.returnOrigin
-    cam.rotation.y = direction * Math.PI / 2
-    cam.position.set(x + direction * cam.position.z, eye.y, z - direction * eye.x)
+    const { x, z, direction = 1, angle = (direction * Math.PI) / 2 } = room.returnOrigin
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    cam.rotation.y = angle
+    cam.position.set(x + c * eye.x + s * cam.position.z, eye.y, z - s * eye.x + c * cam.position.z)
   }
   cam.updateMatrixWorld()
 }
 
 export function glazing(street, phone, projection) {
   street.depthTexture = new T.DepthTexture(street.width, street.height)
-  const target = new T.WebGLRenderTarget(phone ? 384 : 768, phone ? 256 : 512, { colorSpace: T.SRGBColorSpace })
+  const target = new T.WebGLRenderTarget(phone ? 384 : 768, phone ? 256 : 512, {
+    colorSpace: T.SRGBColorSpace,
+  })
   const lens = new T.PerspectiveCamera()
   const panelBounds = Array.from({ length: 24 }, () => new T.Vector4())
   const uniforms = {

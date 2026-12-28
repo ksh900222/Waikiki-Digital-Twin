@@ -189,3 +189,20 @@ test('345 Royal Hawaiian opens both suites onto the avenue and reflects the corn
     assert.ok(cam.getWorldDirection(new Vector3()).x > 0.9999)
   }
 })
+
+test('Hyatt 136 corner glass reflects the same sales floor at the mapped street angle', async () => {
+  const { cornerOrigin } = await import('../public/island/hyattCorner.js')
+  const { x, z, angle } = cornerOrigin
+  const n = new Vector3(Math.sin(angle), 0, Math.cos(angle))
+  const tangent = new Vector3(n.z, 0, -n.x)
+  const side = { w: 8.94, h: 3.11, spec: { entry: 0, depth: 13.45 }, returnOrigin: cornerOrigin,
+    panels: [[3.88, 0, 0.063, 1.11, 3.11]] }
+  const cam = new PerspectiveCamera()
+  for (const visitor of [new Vector3(8.36, 1.57, -5.18), new Vector3(1.5, 1.57, -3.73)]) {
+    const rel = visitor.clone().sub(new Vector3(x, 0, z))
+    const eye = new Vector3(rel.dot(tangent), visitor.y, rel.dot(n))
+    reflectedView(projection, cam, side, eye, 0, side.w, 0, side.h)
+    const expected = visitor.clone().addScaledVector(n, 2 * (0.063 - eye.z))
+    assert.ok(cam.position.distanceTo(expected) < 1e-7)
+  }
+})

@@ -1,3 +1,4 @@
+import { hyattBay } from './hyattCorner.js'
 import { loco, sliceWindow, maliaShop, maliaBay } from './royal358.js'
 import { poke, hoku, art, lovely, koa, kaiwa, arcFront } from './beachArc.js'
 import { mahina, alle, whalers, subway, replacedBay, streetFront } from './kaiolu.js'
@@ -411,7 +412,7 @@ export function landmarks(work, map) {
         if (Math.hypot(x + 128.87, z + 243.95) < 0.1) return { box() {} }
         if (Math.hypot(x + 146.9, z + 511) < 0.1) return { box() {} }
         if (gableBay(x, z) || avenueBay(x, z)) return { box() {} }
-        if (regencyBay(x, z)) return { box() {} }
+        if (hyattBay(x, z) || regencyBay(x, z)) return { box() {} }
         if (Math.hypot(x + 370, z + 308.32) < 0.1) return { box() {} }
         // The two empty bays bordering Dior get procedural awnings upstream.
         // Leave the random sequence intact for every other building.

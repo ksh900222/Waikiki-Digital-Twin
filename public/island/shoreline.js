@@ -1,3 +1,4 @@
+import { flag, flagNormal } from './water.js'
 import { diningFloor, diningRoom, patio, upper, veranda } from './dukesPlan.js'
 import * as T from '../three.module.min.js'
 import { avenue, local } from '../avenue.js'
@@ -107,12 +108,22 @@ export function shoreline(scene, map, assets) {
       [-31.58, veranda],
     ]),
     upper + 0.005,
-    0xc2a378,
+    0xf6dabb,
     [],
     3.3,
   )
   const deck = world(patio)
-  pavers.flat(deck, 2.2, 0xe3d2b5, [], 2.25)
+  // Irregular stone flags below the six risers, continuous through the
+  // palm wells. Reuse the courtyard texture pair with a finer repeat.
+  const terraceStone = new Batch()
+  terraceStone.flat(deck, 2.2, 0xfff9ed, [], 4.65)
+  const lanai = terraceStone.add(
+    scene,
+    { map: flag, normalMap: flagNormal, normalScale: new T.Vector2(0.85, 0.85) },
+    false,
+  )
+  lanai.name = 'Duke’s · beach flagstone'
+  map.lighting.attach(lanai)
   skirt(stone, patio, 0.1, 2.2, 0xa69881)
   map.openGround = diningRoom
   const floor = map.floor

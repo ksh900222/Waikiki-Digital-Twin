@@ -1,8 +1,8 @@
+import { cornerFront, cornerInterior, marketSign, hyattMarket as tower } from './hyattCorner.js'
 // Google Maps visitor photographs for Lemon Rd #35, Koa Ave #52 and
 // Hyatt #136 (#17). The aisle pitches and back-room boundaries are inferred.
 import { cooler, shelf } from './central.js'
-const tower = 'ABC Stores 17',
-  lemon = 'ABC Stores 35',
+const lemon = 'ABC Stores 35',
   koa = 'ABC Stores 52'
 export function marketBranch(x, z) {
   for (const [a, b, key] of [
@@ -23,7 +23,8 @@ export const marketFinishes = {
 }
 export const marketViews = {
   [tower]: {
-    entry: ['하얏트 모퉁이 입구', -1.23, -0.48, 0.21, -0.114],
+    kaiulani: ['카이울라니 맞은편 입구', 8.36, -5.18, -0.81, -0.102],
+    entry: ['코아 애비뉴 입구', -1.23, -0.48, 0.21, -0.114],
     shirts: ['알로하 셔츠', 1.5, -3.73, 1.63, -0.163],
     nuts: ['견과류 디스펜서', -1.78, -5.17, -1.61, -0.15],
     chilled: ['음료 냉장고', 1.42, -10.95, -0.31, -0.11],
@@ -82,11 +83,11 @@ export function marketFront(f, name, width, height) {
   g.box(0, top + 0.021, 0.428, width, 0.089, 0.48, isTower ? oak : navy)
   const bg = isTower ? '#382920' : '#173564'
   if (isTower) {
+    cornerFront(g, h)
     g.box(0, top - 0.422, 0.57, 6.18, 0.594, 0.18, dark)
     g.sign(0, top - 0.423, 0.67, 2.37, 0.29, 'ABC Store', bg, '#ffe5ad')
     for (const s of [-1, 1]) {
-      g.box(s * 3.83, top - 0.39, 0.55, 0.969, 0.684, 0.25, oak)
-      g.sign(s * 3.83, top - 0.34, 0.689, 0.919, 0.49, 'ABC', bg, '#ffdb83')
+      marketSign(g, s * 3.83, top - 0.39, 0.55)
       g.plant(s * 3.9, 2.23, 0.99, 1.49, s, true)
     }
     // Brick paving follows a shallow arc around the corner.
@@ -302,13 +303,14 @@ export function furnishMarket(name, f) {
     rack(g, 0.787, 3, 'market')
   }
   if (name === tower) {
+    cornerInterior(f, shirts)
     checkout(0.19, -2.34, 1.864)
     shirts(frame(3.28, -3.61, R), 2.39)
     dispensers(f)
     cooler(f, 0, B + 0.49, 0, 6.37, 7)
     for (const u of [-2.89, 0, 2.83]) run(u, -8.36, 3.65, Math.round(u + 3))
     rack(frame(-4.14, -2.17, R), 3.39, 5, 'market')
-    rack(frame(4.16, -8.18, -R), 5.96, 5, 'market')
+
     chilledFood(f, -1.94, -10.976, 3.16)
   } else if (name === lemon) {
     checkout(-0.649, -1.38, 2.01)

@@ -1,3 +1,4 @@
+import { hyattMarket } from './hyattCorner.js'
 import { loco, maliaSales } from './royal358.js'
 import { arcRooms } from './beachArc.js'
 import { mahina, kaioluRooms, swimClub } from './kaiolu.js'
@@ -95,7 +96,7 @@ export function furnish(room, assets) {
   for (const s of sides) {
     // The double-sided display closes this side of the room.
     if (s === -1 && name === noa) continue
-    if (s === 1 && (name === loco || name === ice || name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
+    if (s === 1 && (name === hyattMarket || name === loco || name === ice || name === 'Hawaii’s Gold & Gems' || name === uplift || name === islandBurger)) continue
     line(s * (W + 0.044), h * 0.5, -d / 2, 0.088, h + 0.05, d + 0.2, wall)
     box(s * (W - 0.024), 0.092, -d / 2, 0.048, 0.184, d, ink)
     box(s * (W - 0.132), h - 0.142, -covered / 2, 0.264, 0.284, covered, paletteRoom?.[1] ?? (socks || dark ? accent : white))
