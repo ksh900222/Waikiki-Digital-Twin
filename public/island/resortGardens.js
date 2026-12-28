@@ -31,8 +31,8 @@ function spray(colors) {
   }
   return cloth(b, 'coastal-foliage')
 }
-const hedge = spray([0x394922, 0x556825, 0x719534, 0xa0af3b, 0xbdd34d, 0xd6db65])
-const ti = spray([0x502b31, 0x742038, 0x912239, 0xb43252, 0xd54560, 0xe46c67])
+export const hedge = spray([0x394922, 0x556825, 0x719534, 0xa0af3b, 0xbdd34d, 0xd6db65])
+export const ti = spray([0x502b31, 0x742038, 0x912239, 0xb43252, 0xd54560, 0xe46c67])
 export function planter(f, path, high = false) {
   for (let j = 1; j < path.length; j++) {
     const a = path[j - 1],

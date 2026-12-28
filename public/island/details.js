@@ -457,6 +457,8 @@ export function buildTile(scene, map, assets, rows, compact) {
     seed = (x * 91393 + z * 883043) >>> 0
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
+    // Fixed stucco arcades face the west arrival court instead of striped awnings.
+    if (type === 'shop' && x > -266 && x < -237 && z > -16 && z < -11) continue
     if (type === 'shop' && !args[3] && !hyattBay(x, z) && !maliaBay(x, z) && !replacedBay(x, z) && Math.hypot(x + 146.9, z + 511) > 0.1 && !cooperBay(x, z) && !marineBay(x, z) && Math.hypot(x + 410.61, z + 274.64) > 0.1 && !gableBay(x, z) && !avenueBay(x, z) && !emptyBay(x, z) && !hallBay(x, z) && !regencyBay(x, z) && !lunchBay(x, z) && !kaiulaniBay(x, z)) {
       const [u, v] = local(x, z)
       if (!(u > 110 && u < 136 && v < -54 && v > -140)) shop(args[0], args[2])

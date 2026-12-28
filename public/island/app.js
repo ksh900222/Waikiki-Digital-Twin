@@ -1,3 +1,4 @@
+import { parking as royalParking } from './royalCourtPlan.js'
 import { cooperRoofs } from './cooper.js'
 import { eggs } from './saratoga.js'
 import { studioRows } from './ohana.js'
@@ -94,6 +95,7 @@ export function roads(scene, map, kit, assets) {
   )
   // Append these last to preserve the vehicle identities on existing streets.
   for (const [x, z, a] of oceanParking()) park(x, 2.244, z, a)
+  for (const [x, z, a] of royalParking) park(x, 2.265, z, a)
 }
 function decorate(m, key, patch) {
   const base = m.onBeforeCompile,

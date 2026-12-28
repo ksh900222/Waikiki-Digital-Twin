@@ -50,6 +50,7 @@ import { beachGrill, kuhioBeachShop } from './kuhioGrill.js'
 import { streetscape, borders } from './kalakaua.js'
 import { veranda } from './veranda.js'
 import { fittings } from './lanai.js'
+import { royalCourt } from './royalCourt.js'
 import { oceanfront } from './oceanfront.js'
 import { district } from './district.js'
 import { resort } from './resort.js'
@@ -565,6 +566,7 @@ export function landmarks(work, map) {
   bar(strip(59.74, -49).sub(0, 0, PI / 2))
   resort(work, map)
   oceanfront(work, map)
+  royalCourt(work,map)
   const desk = strip(101.26, -45.273).sub(0, 0, -1.304)
   desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)
   desk.sign(0, 2.918, 0.547, 2.4, 0.38, 'POOL  DESK', '#325152')

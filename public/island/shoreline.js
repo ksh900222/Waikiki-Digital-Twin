@@ -1,4 +1,5 @@
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
+import { court, courtGround } from './royalCourtPlan.js'
 import { poolDeck, westBeach, spanHeight, spaRings, sandHeight } from './helumoaPlan.js'
 import { pinkTerrace, lawnEdge, onRoyalBeach } from './royalShorePlan.js'
 import { galleryApron } from './hyattCorner.js'
@@ -118,6 +119,7 @@ export function shoreline(scene, map, assets) {
     [],
     3.3,
   )
+  courtGround(map, grass, pavers, stone)
   const deck = world(patio)
   // Irregular stone flags below the six risers, continuous through the
   // palm wells. Reuse the courtyard texture pair with a finer repeat.
@@ -175,6 +177,7 @@ export function shoreline(scene, map, assets) {
   const floor = map.floor
   map.floor = (x, z) => {
     const [u, v] = local(x, z)
+    if (map.inRoyalCourt(x, z) && contains(court, x, z)) return 2.103
     if (westBeach(x, z) && contains(poolDeck, x, z)) return 2.03 + (spanHeight(x, z) ?? 0)
     if (x >= -286 && x <= -249 && z >= 35 && z <= 56) return Math.max(floor(x, z), sandHeight(x, z))
     if (onRoyalBeach(x, z) && contains(pinkTerrace, x, z)) return 2.03
