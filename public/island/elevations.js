@@ -44,6 +44,7 @@ export function elevations(scene, map, kit, assets, profile) {
   const edges = new Map()
   let kind
   const tones = new Map([
+    [146843467, 0xf3beb6],
     [152432226, 0xf9f8ef],
     [311287598, 0xe5d8be],
     [1112613120, 0xfbfbf4],

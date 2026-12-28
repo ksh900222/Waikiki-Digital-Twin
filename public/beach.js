@@ -107,6 +107,7 @@ export function vegetation(map, kit, assets, profile) {
   const spots = []
   function plant(x, z, palm = true, h = 7 + rand() * 8, custom = false) {
     const [u, v] = local(x, z)
+    if (!custom && map.managedCoast?.(u, v)) return
     if (!custom && map.beachFurniture && u > 16 && u < 310 && v > 32) return
     if (!custom && map.openGround && u > -32 && u <= 16 && v > 95 && v < 134) return
     if (!custom && !map.clearOfRoad(x, z)) return

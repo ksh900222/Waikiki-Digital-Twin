@@ -1,3 +1,5 @@
+import { BoxGeometry, Vector3 } from '../three.module.min.js'
+import { resortGardens } from './resortGardens.js'
 import { beachRentals } from './rentals.js'
 import { rescue } from './rentalPlan.js'
 import { dukes } from './dukes.js'
@@ -14,22 +16,46 @@ const white = 0xfffcf1,
   metal = 0x454443,
   blue = 0x1858b6
 
-function canopy(g, y, color = white, size = 0.9) {
+function canopy(g, y, color = white, size = 0.9, frame = oak) {
   g.solid(parasol, 0, y + 2.746, 0, size, 1, size, color, 0, 0, 0, 148)
-  g.solid('pole', 0, y + 1.37, 0, 0.064, 2.75, 0.064, oak, 0, 0, 0, 148)
-  g.pole(0, y + 0.07, 0, 0.459, 0.161, white)
+  g.solid('pole', 0, y + 1.37, 0, 0.064, 2.75, 0.064, frame, 0, 0, 0, 148)
+  g.pole(0, y + 0.07, 0, 0.459, 0.161, frame === oak ? white : frame)
   g.shade(0, 0, 2.45 * size, 0.34)
   g.block(0, 0, 0.263)
 }
-function lounger(g, y, c = white) {
+// Repeated sling cushions need only the rounded silhouette at beach scale.
+const sling = new BoxGeometry(1, 1, 1, 3, 3, 3)
+const pos = sling.attributes.position
+for (let i = 0; i < pos.count; i++) {
+  const v = new Vector3().fromBufferAttribute(pos, i)
+  const inner = v.clone().clampScalar(-0.405, 0.405)
+  v.sub(inner).normalize().multiplyScalar(0.095).add(inner)
+  pos.setXYZ(i, v.x, v.y, v.z)
+}
+sling.computeVertexNormals()
+function lounger(g, y, c = white, frame = white, compact = false) {
+  const cushion = compact ? sling : pad
   for (const x of [-0.333, 0.333]) {
-    g.box(x, y + 0.255, 0, 0.057, 0.062, 1.87, white)
-    for (const z of [-0.69, 0.69]) g.box(x, y + 0.122, z, 0.051, 0.248, 0.051, white)
-    g.beam([x, y + 0.25, -0.3], [x, y + 0.736, -0.885], 0.053, white, 'box')
+    g.box(x, y + 0.255, 0, 0.057, 0.062, 1.87, frame)
+    for (const z of [-0.69, 0.69]) g.box(x, y + 0.122, z, 0.051, 0.248, 0.051, frame)
+    g.beam([x, y + 0.25, -0.3], [x, y + 0.736, -0.885], 0.053, frame, 'box')
   }
-  g.solid(pad, 0, y + 0.332, 0.346, 0.68, 0.088, 1.243, c)
-  g.solid(pad, 0, y + 0.553, -0.589, 0.68, 0.094, 0.789, c, 0.69)
-  g.solid(pillow, 0, y + 0.73, -0.728, 0.55, 0.128, 0.268, white, 0.69)
+  g.solid(cushion, 0, y + 0.332, 0.346, 0.68, 0.088, 1.243, c, 0, 0, 0, compact ? 90 : 0)
+  g.solid(cushion, 0, y + 0.553, -0.589, 0.68, 0.094, 0.789, c, 0.69, 0, 0, compact ? 90 : 0)
+  g.solid(
+    compact ? sling : pillow,
+    0,
+    y + 0.73,
+    -0.728,
+    0.55,
+    0.128,
+    0.268,
+    white,
+    0.69,
+    0,
+    0,
+    compact ? 60 : 0,
+  )
   for (const z of [-0.54, 0.44]) g.block(0, z, 0.542)
   g.shade(0, 0, 1.31, 0.45)
 }
@@ -340,12 +366,13 @@ export function beachfront(work, map) {
   hotelFronts(f)
   dukes(f, map)
   beachRentals(f, map)
+  resortGardens(f, map, canopy, (g, y, c, frame) => lounger(g, y, c, frame, true))
   watch(f.sub(...rescue), 2, white)
   // Short row along the Tower Wing, clear of the rescue steps.
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 6; i++) {
     const row = f.sub(30.54 + i * 3.287, 111.212 - i * 0.265, 0.082)
     canopy(row, 2, 0x428eb1, 0.74)
-    for (const s of [-1, 1]) lounger(row.sub(s * 0.68, 0.55), 2, 0xdbebea)
+    for (const s of [-1, 1]) lounger(row.sub(s * 0.68, 0.55), 2, 0xdbebea, white, true)
   }
   fence(
     f,

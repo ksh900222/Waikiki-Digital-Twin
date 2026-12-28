@@ -1,4 +1,5 @@
-import { flag, flagNormal } from './water.js'
+import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
+import { flag, flagNormal, caustics } from './water.js'
 import { diningFloor, diningRoom, patio, upper, veranda } from './dukesPlan.js'
 import * as T from '../three.module.min.js'
 import { avenue, local } from '../avenue.js'
@@ -117,6 +118,25 @@ export function shoreline(scene, map, assets) {
   // palm wells. Reuse the courtyard texture pair with a finer repeat.
   const terraceStone = new Batch()
   terraceStone.flat(deck, 2.2, 0xfff9ed, [], 4.65)
+  // Reuse the mapped pool rings for holes, edging, water and collision.
+  const resortPools = []
+  for (const [outline, cx, cz, tone] of [
+    [outriggerDeck, -35, 119, 0xf3e3cc],
+    [royalDeck, -60, 127, 0xffefda],
+  ]) {
+    const ring = map.pools.find((p) => contains(p, ...avenue(cx, cz)))
+    if (!ring) continue
+    const uv = ring.slice(0, -1).map((p) => local(...p))
+    const apron = enlarge(uv, 0.255)
+    terraceStone.flat(world(outline), 2.2, tone, [world(apron)], 5.8)
+    skirt(stone, outline, 1.93, 2.196, 0xc4ae8c)
+    stone.flat(world(apron), 2.215, 0xffffff, [ring], 3.1)
+    skirt(stone, uv, 2.15, 2.216, 0x33759a)
+    water.flat(ring, 2.186, cx === -35 ? 0x146490 : 0x238c9c)
+    resortPools.push(ring)
+  }
+  pavers.flat(world(passage), 2.183, 0xf4e6cd, [], 3.65)
+  skirt(stone, passage, 1.9, 2.182, 0xb59b7a)
   const lanai = terraceStone.add(
     scene,
     { map: flag, normalMap: flagNormal, normalScale: new T.Vector2(0.85, 0.85) },
@@ -129,6 +149,10 @@ export function shoreline(scene, map, assets) {
   const floor = map.floor
   map.floor = (x, z) => {
     const [u, v] = local(x, z)
+    if (u < -29 && u > -100 && v > 88 && v < 158) {
+      if (contains(passage, u, v)) return 2.013
+      if (contains(royalDeck, u, v) || contains(outriggerDeck, u, v)) return 2.03
+    }
     if (u < -32 || u > 13 || v < 94 || v > 130) return floor(x, z)
     const y = diningFloor(u, v)
     return y ? y - 0.17 : contains(deck, x, z) ? 2 : floor(x, z)
@@ -182,12 +206,15 @@ export function shoreline(scene, map, assets) {
   towerLanai(scene)
   const surface = water.add(scene, {}, false)
   surface.name = 'Moana pool'
+  surface.userData.resortPools = resortPools.length
   surface.material.onBeforeCompile = (s) => {
+    s.uniforms.rippleField = { value: caustics }
+    s.uniforms.poolCentre = { value: new T.Vector2(...avenue(-35, 118.9)) }
     s.uniforms.normalField = { value: assets.water }
     s.uniforms.waveTime = env.clock
     s.uniforms.duskPower = env.lamps
     s.fragmentShader =
-      'uniform sampler2D normalField; uniform float waveTime,duskPower;\n' +
+      'uniform sampler2D normalField, rippleField; uniform vec2 poolCentre; uniform float waveTime,duskPower;\n' +
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
@@ -196,6 +223,13 @@ export function shoreline(scene, map, assets) {
     vec3 N=normalize(vec3(slope.x*.28,1.,slope.y*.28));
     float f=pow(1.-clamp(dot(N,normalize(cameraPosition-world)),0.,1.),4.);
     outgoingLight=outgoingLight*(.86+slope.y*.5)+vec3(.01,.075,.095)+f*vec3(.43,.58,.7)*(1.-duskPower);
+    vec2 bed=world.xz+slope*.135;
+    float sun=texture2D(rippleField,bed*.17+waveTime*.016).r+texture2D(rippleField,bed.yx*.231-waveTime*.022).r;
+    float r=length(bed-poolCentre);
+    float ring=1.-smoothstep(.024,.072,abs(r-2.18));
+    float depth=smoothstep(2.4,5.3,r);
+    outgoingLight*=.62+.38*sun+.26*depth;
+    outgoingLight+=vec3(.046,.24,.26)*(sun*sun*.46+ring*.6+.17*depth)*(1.-duskPower);
     outgoingLight+=vec3(.008,.23,.43)*duskPower;
     #include <opaque_fragment>`,
       )
@@ -206,11 +240,16 @@ export function shoreline(scene, map, assets) {
     if (b.id === 49428572) b.p = world(station)
   }
   const blocked = map.blocked
-  map.blocked = (x, z) => blocked(x, z) || contains(shorelinePool, x, z)
+  map.managedCoast = managedCoast
+  map.blocked = (x, z) =>
+    blocked(x, z) ||
+    contains(shorelinePool, x, z) ||
+    (x < -85 && resortPools.some((ring) => contains(ring, x, z)))
   // Keep water and the paved garden clear of procedural beach furniture.
   const sand = map.distance
   map.beachFurniture = (x, z) => {
     const [u, v] = local(x, z)
+    if (managedCoast(u, v)) return false
     if (u > -32 && u < 13 && v > 106 && contains(deck, x, z)) return false
     return !(u > 34 && u < 311 && v > 27 && (sand(x, z) < -14 || (u > 109 && u < 278)))
   }

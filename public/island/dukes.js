@@ -1,3 +1,4 @@
+import { deckTables } from './resortPlan.js'
 import { Batch } from '../geometry.js'
 import { umbrella } from './thatch.js'
 import { entry, veranda, tread, rise, upper } from './dukesPlan.js'
@@ -365,31 +366,15 @@ function front(f) {
 export function dukes(f, map) {
   dining(f)
   front(f)
-  const tables = [
-    [-27.65, 116],
-    [-24.48, 116.63],
-    [-21.09, 116.54],
-    [-17.63, 116.82],
-    [-27.1, 119.53],
-    [-23.54, 119.9],
-    [-20.12, 120.32],
-    [-16.73, 120.15],
-    [-26.63, 123.37],
-    [-23.25, 123.45],
-    [-19.78, 123.4],
-    [-7.24, 114.62],
-    [-3.87, 114.25],
-    [-0.58, 113.42],
-  ]
-  tables.forEach(([u, v], i) => outdoorTable(f.sub(u, v, i * 0.57), i))
+  deckTables.forEach(([u, v], i) => outdoorTable(f.sub(u, v, i * 0.57), i))
   for (const [x, z, h] of [
     [-15.12, 113.45, 10.2],
     [-8.62, 113.38, 11.2],
     [-26.34, 113.51, 9.34],
     [-27.93, 126.53, 11.21],
     [-19.93, 125, 9.37],
-    [-9.01, 119.91, 12.42],
-    [-2.629, 116.17, 10.64],
+    [-8.14, 120.11, 12.42],
+    [-2.629, 117.16, 10.64],
     [3.35, 113.21, 11.58],
   ]) {
     map.streetTrees.push([...f.at(x, z), true, h])

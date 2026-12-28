@@ -149,6 +149,7 @@ export function buildTile(scene, map, assets, rows, compact) {
   function wall(w, span, h, n, classic, style, kind) {
     // The two courtyard walls have continuous, permanently resident scalloped slabs.
     const [u, v] = local(cx, cz)
+    if (kind === SLAB && h === 55 && u > -95 && u < -52 && v > 110 && v < 125) return
     if (kind === AINAHAU && u > 54 && u < 57 && v < -31 && v > -102) return
     if (kind === PRINCESS && Math.abs(v + 65.73) < 0.25 && u > 59 && u < 126) return
     const dy = (h - 4.1) / (n - 1),

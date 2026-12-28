@@ -15,6 +15,11 @@ export const stops = [
   ['aqua-glass', '아쿠아라니 · 선글라스 진열장', -23.3, 131.22, -24.56, 128, 3.61, 'portico'],
   ['aqualani', '아쿠아라니 · 해변 대여소', -19.88, 137.38, -23.83, 128.65, 3.511, 'portico'],
   ['aloha-beach', '알로하 비치 서비스 · 카누', 18.6, 118.78, 11.5, 111.04, 3.72, 'portico'],
+  ['dukes-garden', '듀크스 · 바닷가 테이블과 화단', -14.49, 121.26, 4, 113.5, 4.87, 'portico'],
+  ['dukes-west', '듀크스 · 서쪽 테라스', -14.49, 121.26, -27, 119.9, 4.53, 'portico'],
+  ['royal-pool', '로열 하와이안 · 말룰라니 풀', -59.38, 143.32, -66, 127, 6, 'portico'],
+  ['outrigger-pool', '아웃리거 · 풀 데크', -33, 132, -35, 107, 6.89, 'portico'],
+  ['hotel-path', '로열 하와이안과 아웃리거 사이 해변길', -45.65, 138.05, -46.65, 128, 4.34, 'portico'],
   ['dukes-patio', '듀크스 · 해변 테라스', -14.49, 121.26, -14.09, 111.26, 5.22, 'portico'],
   ['dukes-glass', '듀크스 · 유리 난간', -12.42, 113.98, -16.61, 111.9, 3.5, 'portico'],
   ['dukes-room', '듀크스 · 베어풋 바', -12.35, 101.07, -21.1, 99.4, 4.08, 'portico'],
@@ -37,6 +42,7 @@ export const stops = [
 ]
 const original = new Map(stops.map(([id, , , , , , , nearby]) => [id, nearby]))
 export function comparison(key) {
+  if (key === 'coast-plan') return 'portico'
   if (['pool', 'pool-depth', 'pool-plan', 'pool-view', 'pool-corner', 'lanai', 'lanai-seat', 'princess'].includes(key))
     return 'biki'
   return original.get(key) || key

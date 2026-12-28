@@ -203,21 +203,6 @@ export function beachRentals(f, map) {
   aloha(f.sub(...hut))
   canoe(f.sub(...boats[0]), cream, blue)
   canoe(f.sub(...boats[1]), gold, red)
-  // Leave the break by the board stand open for beach access.
-  for (const [u, v, a, n] of [
-    [-11.23, 122.48, 0.473, 16],
-    [-1.136, 117.436, 0.461, 11],
-  ]) {
-    const bed = f.sub(u, v, a)
-    const w = 0.61 * n
-    bed.box(0, 2.269, 0, w, 0.548, 0.831, cream)
-    for (let j = 0; j < n; j++) {
-      const x = (j - (n - 1) / 2) * 0.61
-      bed.plant(x, 2.513, 0, 0.851 + 0.241 * sin(3.4 * j), j + 2, true)
-      bed.plant(x, 2.494, 0.313, 0.566 + 0.171 * cos(j * 2.83), j + 7)
-      bed.block(x, 0, 0.489)
-    }
-  }
   for (const [x, z] of [
     [-18.29, 128.51],
     [15.39, 119.26],

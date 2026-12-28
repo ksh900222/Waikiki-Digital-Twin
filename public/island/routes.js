@@ -16,6 +16,7 @@ places.splice(
   ['pool-depth', '셰러턴 · 물속 계단과 깊은 쪽', ...poolPoint(-10.74, 1), 0, ...poolPoint(-7.42, 0.49), 2.216],
   ['pool-plan', '셰러턴 수영장 수직 항공뷰', centre[0], centre[1] + 0.34, 24, ...centre, 2.274],
   ...roomPlaces,
+  ['coast-plan', '듀크스와 양옆 호텔 해안 항공뷰', ...avenue(-36, 135), 92, ...avenue(-36, 119), 2.2],
   ['princess', '카이울라니 상가와 수영장 입구', ...avenue(53, -11.21), 0, ...avenue(65, -16.2), 4.07],
   ...destinations,
 )

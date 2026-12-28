@@ -12,7 +12,7 @@ const [flag, normal, light] = await Promise.all(
     texture(await new T.TextureLoader().loadAsync('island/' + name + '.jpg'), i > 0),
   ),
 )
-export { flag, normal as flagNormal }
+export { flag, normal as flagNormal, light as caustics }
 flag.anisotropy = 8
 const height = 2.274
 export function basin(scene, map, assets, profile) {
