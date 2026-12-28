@@ -140,6 +140,9 @@ test('District stops have clear ground and usable original tour destinations', a
   const { comparison, destinations } = await import('../public/island/stops.js')
   const { places } = await import('../public/navigation.js')
   const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  map.streets = JSON.parse(read('assets/streets.json'))
+  const { sheratonFootprint } = await import('../public/island/sheratonPlan.js')
+  sheratonFootprint(map)
   // shoreline() opens the ground-floor dining room on the island route.
   map.openGround = (await import('../public/island/dukesPlan.js')).diningRoom
   assert.equal(new Set(places.map(([id]) => id)).size, places.length)
@@ -198,4 +201,22 @@ test('The 8x resort walk reaches the swash in under 16 seconds and stops on dry 
   for (let i = 0; i < 160 && nav.s.tour; i++) nav.tick(0.1)
   const { x, z, tour } = nav.s
   assert.ok(!tour && map.distance(x, z) > -6 && map.distance(x, z) < 0)
+})
+
+test('Sheraton cutback clears the lily pond and retains one outward-facing Kahala entrance', async () => {
+  const { sheratonFootprint, lilyPond, plaza, landingRise } = await import('../public/island/sheratonPlan.js')
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  map.streets = JSON.parse(read('assets/streets.json'))
+  sheratonFootprint(map)
+  for (const [x, z] of lilyPond) {
+    assert.ok(contains(plaza, x, z))
+    assert.equal(map.roof(x, z), 0)
+  }
+  const stores = map.streets.fronts.filter((row) => row[4] === 'Kahala')
+  assert.equal(stores.length, 1)
+  const [[x, z, a]] = stores
+  assert.ok(map.roof(x - Math.sin(a), z - Math.cos(a)) > 0)
+  assert.equal(map.roof(x + Math.sin(a), z + Math.cos(a)), 0)
+  assert.equal(landingRise(-312, -17), 0.42)
+  assert.equal(landingRise(-312, -13), 0)
 })

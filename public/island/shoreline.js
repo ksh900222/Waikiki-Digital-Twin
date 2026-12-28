@@ -1,3 +1,4 @@
+import { plaza, lilyPond, landingRise } from './sheratonPlan.js'
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
 import { court, courtGround } from './royalCourtPlan.js'
 import { poolDeck, westBeach, spanHeight, spaRings, sandHeight } from './helumoaPlan.js'
@@ -155,6 +156,9 @@ export function shoreline(scene, map, assets) {
   skirt(stone, passage, 1.9, 2.182, 0xb59b7a)
   terraceStone.flat(pinkTerrace, 2.2, 0xffe8d3, [lawnEdge], 5.5)
   grass.flat(lawnEdge, 2.206, 0x87a849, [], 1.98)
+  terraceStone.flat(plaza, 2.255, 0xffecd6, [lilyPond], 5.45)
+  water.flat(lilyPond, 2.186, 0x133f32)
+  resortPools.push(lilyPond)
   const lanai = terraceStone.add(
     scene,
     { map: flag, normalMap: flagNormal, normalScale: new T.Vector2(0.85, 0.85) },
@@ -179,6 +183,7 @@ export function shoreline(scene, map, assets) {
     const [u, v] = local(x, z)
     if (map.inRoyalCourt(x, z) && contains(court, x, z)) return 2.103
     if (westBeach(x, z) && contains(poolDeck, x, z)) return 2.03 + (spanHeight(x, z) ?? 0)
+    if (x < -284 && z < -4 && contains(plaza, x, z)) return 2.08 + landingRise(x, z)
     if (x >= -286 && x <= -249 && z >= 35 && z <= 56) return Math.max(floor(x, z), sandHeight(x, z))
     if (onRoyalBeach(x, z) && contains(pinkTerrace, x, z)) return 2.03
     if (u < -29 && u > -100 && v > 88 && v < 158) {
@@ -254,6 +259,12 @@ export function shoreline(scene, map, assets) {
     vec2 slope=texture2D(normalField,world.xz*.42+waveTime*.012).rg-.5;
     vec3 N=normalize(vec3(slope.x*.28,1.,slope.y*.28));
     float f=pow(1.-clamp(dot(N,normalize(cameraPosition-world)),0.,1.),4.);
+    if(world.x < -290. && world.z < -36.){
+      // Sheltered garden water reflects foliage and warm gallery lights.
+      float skyGap=smoothstep(.4,.75,texture2D(rippleField,world.xz*.058+slope*.035).r);
+      outgoingLight=vec3(.009,.039,.029)+mix(vec3(.031,.061,.022),vec3(.22,.32,.35),skyGap)*(.17+f)*(1.-duskPower);
+      outgoingLight+=vec3(.63,.32,.09)*pow(max(0.,cos((world.x-world.z)*.86+slope.y*2.)),12.)*duskPower*(.12+f);
+    }else{
     outgoingLight=outgoingLight*(.86+slope.y*.5)+vec3(.01,.075,.095)+f*vec3(.43,.58,.7)*(1.-duskPower);
     vec2 bed=world.xz+slope*.135;
     float sun=texture2D(rippleField,bed*.17+waveTime*.016).r+texture2D(rippleField,bed.yx*.231-waveTime*.022).r;
@@ -263,6 +274,7 @@ export function shoreline(scene, map, assets) {
     outgoingLight*=.62+.38*sun+.26*depth;
     outgoingLight+=vec3(.046,.24,.26)*(sun*sun*.46+ring*.6+.17*depth)*(1.-duskPower);
     outgoingLight+=vec3(.008,.23,.43)*duskPower;
+    }
     #include <opaque_fragment>`,
       )
   }

@@ -1,3 +1,4 @@
+import { sheratonCourt } from './sheratonCourt.js'
 import { hyattBay } from './hyattCorner.js'
 import { loco, sliceWindow, maliaShop, maliaBay } from './royal358.js'
 import { poke, hoku, art, lovely, koa, kaiwa, arcFront } from './beachArc.js'
@@ -566,6 +567,7 @@ export function landmarks(work, map) {
   bar(strip(59.74, -49).sub(0, 0, PI / 2))
   resort(work, map)
   oceanfront(work, map)
+  sheratonCourt(work,map)
   royalCourt(work,map)
   const desk = strip(101.26, -45.273).sub(0, 0, -1.304)
   desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)

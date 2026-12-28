@@ -17,6 +17,8 @@ export const stops = [
   ['aloha-beach', '알로하 비치 서비스 · 카누', 18.6, 118.78, 11.5, 111.04, 3.72, 'portico'],
   ['dukes-garden', '듀크스 · 바닷가 테이블과 화단', -14.49, 121.26, 4, 113.5, 4.87, 'portico'],
   ['dukes-west', '듀크스 · 서쪽 테라스', -14.49, 121.26, -27, 119.9, 4.53, 'portico'],
+  ['sheraton-pond', '쉐라톤 와이키키 · 수련 연못', ...local(-294,-38), ...local(-306,-48), 2.53, 'portico'],
+  ['sheraton-steps', '쉐라톤 와이키키 · 수영장 입구', ...local(-311,-10), ...local(-311,-24), 4.93, 'portico'],
   ['royal-court', '로열 하와이안 · 서측 정원과 아치 현관', ...local(-261,-47), ...local(-236,-44), 7.87, 'portico'],
   ['royal-valet', '로열 하와이안 · 발레 데스크', ...local(-252,-46.25), ...local(-235,-44), 6.03, 'portico'],
   ['royal-link', '쉐라톤에서 로열 하와이안으로', ...local(-276,-48.4), ...local(-236,-44), 8.12, 'portico'],

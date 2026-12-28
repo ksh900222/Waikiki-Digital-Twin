@@ -1,3 +1,4 @@
+import { sheratonFootprint } from './sheratonPlan.js'
 import { parking as royalParking } from './royalCourtPlan.js'
 import { cooperRoofs } from './cooper.js'
 import { eggs } from './saratoga.js'
@@ -108,6 +109,7 @@ function decorate(m, key, patch) {
 }
 export function buildings(scene, map, kit, assets, profile) {
   profile.persistent = persistent
+  sheratonFootprint(map)
   map.streets.fronts = laneRows(hallRows(courtRows(beachRows(reserve151(lunchFronts(map.streets.fronts))))))
   map.streets.fronts = beachRowsNorth(plaza102(seasideRows(map.streets.fronts)))
   map.streets.fronts = studioRows(walkRows(map.streets.fronts), eggs)
