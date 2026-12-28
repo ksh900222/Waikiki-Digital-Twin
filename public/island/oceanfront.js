@@ -1,5 +1,6 @@
 // The Surfrider's ocean-side end walls, veranda and garden face the strand.
 // The two annexes have different floor heights and window rhythms.
+import { galleryAxis } from './hyattCorner.js'
 import { beachfront } from './beachfront.js'
 import { inscription } from '../finishes.js'
 import { interior } from './shops.js'
@@ -193,14 +194,25 @@ function annex({ strip }, map) {
     for (let j = 0; j < 8; j++) face.box(0, 6.582 + j * 3.218, 0.178, 4.792, 0.671, 0.176, putty)
   }
 }
-function hyatt({ strip }) {
-  const podium = strip(152.78, -41.42).sub(0, 0, -PI / 2 + 0.138)
+function hyatt({ strip, frame }) {
+  const podium = frame(...galleryAxis)
+  // Close the two returns between the projecting gallery and the masonry.
+  for (const side of [-1, 1]) {
+    podium.solid('shell', side * 18.79, 4.05, 0.54, 0.25, 3.76, 1.38, 0xe6c598)
+    podium.solid('shell', side * 18.79, 7.55, 0.46, 0.25, 2.89, 1.22, 0xe9d4b0)
+    podium.solid('shell', side * 18.57, 4.128, 2.335, 0.365, 3.92, 0.48, 0xd9b68c)
+    podium.block(side * 18.57, 2.335, 0.367)
+  }
+  // The render-only glass is forward of the building collision polygon.
+  for (let i = -23; i <= 23; i++) podium.block(i * 0.8, 0.92, 0.43)
   for (let i = -2; i <= 2; i++) {
     const f = podium.sub(i * 7.482, 0)
     interior(f, [7, 1, 3, 0, 5][i + 2], 0, 3.968, 0.932, 7.465, 3.412)
     f.solid('shell', 0, 5.957, 1.365, 7.493, 0.497, 2.815, 0xe6c598)
-    f.solid('shell', -3.61, 4.128, 2.335, 0.365, 3.92, 0.48, 0xd9b68c)
-    f.block(-3.61, 2.335, 0.367)
+    if (i > -2) {
+      f.solid('shell', -3.61, 4.128, 2.335, 0.365, 3.92, 0.48, 0xd9b68c)
+      f.block(-3.61, 2.335, 0.367)
+    }
     for (let k = -2; k <= 2; k++) f.solid('brass', 1.485 * k, 3.942, 1.224, 0.037, 3.428, 0.051, bronze)
     f.solid('glow', 0, 5.674, 2.357, 6.972, 0.064, 0.092, 0xffd494)
     f.plant(-3.079, 2.234, 2.693, 1.39, i, true)

@@ -1,4 +1,5 @@
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
+import { galleryApron } from './hyattCorner.js'
 import { flag, flagNormal, caustics } from './water.js'
 import { diningFloor, diningRoom, patio, upper, veranda } from './dukesPlan.js'
 import * as T from '../three.module.min.js'
@@ -101,6 +102,8 @@ export function shoreline(scene, map, assets) {
     stone = new Batch(),
     grass = new Batch(),
     water = new Batch()
+  // Meet the existing sidewalk just below its paving to avoid coplanar seams.
+  pavers.flat(galleryApron, 2.222, 0xede3d4, [], 5.6)
   pavers.flat(
     world([
       [-31.58, 95.05],

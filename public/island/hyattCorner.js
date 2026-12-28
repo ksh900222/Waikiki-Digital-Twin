@@ -13,7 +13,8 @@ export function marketFloor(x, z) {
   return x > -half + 0.23 && x < edge - 0.23 && (x - half) * s + z * c < -0.23
 }
 export function hyattBay(x, z) {
-  return Math.hypot(x - 161, z - 22.8) < 0.09
+  // Suppress the default lintel and awning where the gallery meets ABC.
+  return Math.hypot(x - 161, z - 22.8) < 0.09 || Math.hypot(x - 151.43, z - 24.99) < 0.09
 }
 function emblem(ctx) {
   ctx.translate(170, 0)
@@ -129,3 +130,16 @@ export function cornerInterior({ frame, h, B, rack }, shirts) {
     )
   frame(5.1, -2.19).foot(1.04, 1.04)
 }
+
+// Endpoints of the long podium wall between the two chamfers of 49289160.
+// Derive the bearing in world axes so the five bays cannot fan off the wall.
+const koaEnd = [154.6, 22.5], beachEnd = [122.9, 47.4]
+export const galleryAxis = [
+  (koaEnd[0] + beachEnd[0]) / 2,
+  (koaEnd[1] + beachEnd[1]) / 2,
+  Math.atan2(koaEnd[1] - beachEnd[1], beachEnd[0] - koaEnd[0]),
+]
+export const galleryApron = [
+  [162, 20.8], [155.2, 22.98], [123, 47.97], [121, 55.1],
+  [114.2, 46.4], [122.4, 38], [143.1, 18.6], [156, 8.4], [162, 13.1],
+]
