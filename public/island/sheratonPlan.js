@@ -60,6 +60,8 @@ export function sheratonFootprint(map) {
   const [[x, z], [u, v]] = gallery.slice(-2)
   map.streets.fronts = map.streets.fronts.flatMap((row) => {
     const [a, b, turn, width, name] = row
+    // The curved roof at the driveway is an open drop-off, not storefronts.
+    if (a > -300 && a < -283 && b > -160 && b < -112 && !name) return []
     if (a < -290 || a > -288 || b < -65 || b > -39 || turn !== 1.6204 || width !== 8.06) return [row]
     return name === 'Kahala' ? [[(x + u) / 2, (z + v) / 2, Math.atan2(z - v, u - x), ...row.slice(3)]] : []
   })

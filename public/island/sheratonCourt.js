@@ -1,3 +1,4 @@
+import { sheratonLobby } from './sheratonLobby.js'
 import { Batch, lambert } from '../geometry.js'
 import { DoubleSide } from '../three.module.min.js'
 import { env } from '../environment.js'
@@ -120,20 +121,19 @@ function arcade(g, w, depth, raised, label) {
   g.solid('koa', 0, top - 0.218, 0.5 * depth, w + 0.16, 0.069, depth, 0xb87543)
   g.box(0, top - 0.18, depth + 0.125, w + 0.29, 0.105, 0.097, koa)
   const bays = Math.max(1, Math.round(w / 5))
-  for (let j = 0; j < bays; j++) {
+  for (let j = 0; !raised && j < bays; j++) {
     const x = ((j + 0.5) / bays - 0.5) * w,
       bw = w / bays
     // Recessed glazing and a shallow illuminated display behind each pane.
     const h = top - y - 0.48
-    g.box(x, y + h / 2, 0.31, bw, h, 0.085, raised ? 0x764327 : 0x213332)
+    g.box(x, y + h / 2, 0.31, bw, h, 0.085, 0x213332)
     g.pane(x, y + h / 2, 0.79, bw - 0.14, h)
     g.solid('koa', x, y + 0.35, 0.53, bw - 0.24, 0.7, 0.43, koa)
     g.box(x, y + 0.71, 0.54, bw - 0.21, 0.047, 0.46, cream)
     for (const s of [-1, 1]) {
       const u = x + s * bw * 0.25
       g.box(u, y + h * 0.63, 0.42, bw * 0.34, h * 0.56, 0.072, 0x281f1a)
-      if (raised) g.solid('glow', u, y + h * 0.63, 0.47, bw * 0.31, h * 0.54, 0.04, 0xd48645)
-      else g.box(u, y + h * 0.63, 0.47, bw * 0.31, h * 0.54, 0.04, 0x314448)
+      g.box(u, y + h * 0.63, 0.47, bw * 0.31, h * 0.54, 0.04, 0x314448)
       g.pole(u, top - 0.72, 0.59, 0.024, 0.56, bronze)
       g.solid('glow', u, top - 1, 0.59, 0.218, 0.32, 0.22, 0xffcb76)
       g.box(u, top - 1.17, 0.59, 0.23, 0.032, 0.23, koa)
@@ -148,8 +148,8 @@ function arcade(g, w, depth, raised, label) {
   }
   for (let j = 0; j <= bays; j++) {
     const x = (j / bays - 0.5) * w
-    g.box(x, (top + y) / 2, 0.71, 0.19, top - y, 0.28, bronze)
     if (raised ? j > 0 && j < bays : j === bays) continue
+    if (!raised) g.box(x, (top + y) / 2, 0.71, 0.19, top - y, 0.28, bronze)
     g.pole(x, (top + 2.25) / 2, depth - 0.54, 0.472, top - 2.25, cream)
     g.pole(x, 2.514, depth - 0.54, 0.53, 0.52, 0xad8662)
     g.block(x, depth - 0.54, 0.31)
@@ -169,7 +169,10 @@ function arcade(g, w, depth, raised, label) {
 function poolEntrance(f) {
   const g = f.sub(...poolEntry)
   arcade(g, 10.84, 5.67, true, 'SHERATON WAIKIKI')
-  for (let i = -10; i <= 10; i++) g.block(i * 0.52, 0.66, 0.37)
+  for (const x of [-3, 0, 3]) {
+    g.lamp(x, 5.45, 3, 5)
+    for (const z of [1.7, 4.4]) g.solid('glow', x, 5.76, z, .16, .03, .16, 0xffe2a8)
+  }
   g.box(0, 2.44, 2.59, 10.9, 0.48, 5.84, 0xd3b595)
   for (let i = 0; i < 3; i++) {
     const z = 5.72 + i * 0.38,
@@ -212,6 +215,7 @@ export function sheratonCourt(work, map) {
   }
   arcade(span(f, podium[1], podium[4]), 5.26, 2.3, false, 'baskin robbins')
   poolEntrance(f)
+  sheratonLobby(f,map)
   for (const [x, z, h] of [
     [-298, -39, 10.8],
     [-291.4, -47, 9],

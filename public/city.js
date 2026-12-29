@@ -118,7 +118,8 @@ export function buildings(scene, map, kit, assets, profile) {
           angle = -Math.atan2(v - c, u - a)
         const columns = Math.max(1, Math.round(w / (classic ? 3.25 : 4.1)))
         const bottom = Math.min(6.1, top)
-        const open = map.openGround && id === 49427773 && ring === p && h > 40 && i === 0
+        const open = (map.openGround && id === 49427773 && ring === p && h > 40 && i === 0) ||
+          (ring === p && map.openLobbyEdge?.(b, i))
         if (!open)
           walls[2].quad([a, 1.91, c], [u, 1.91, v], [u, bottom, v], [a, bottom, c], col, columns / 8, 0.125)
         if (top > bottom)

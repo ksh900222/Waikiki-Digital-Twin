@@ -455,6 +455,9 @@ export function buildTile(scene, map, assets, rows, compact) {
     cz = z
     a = angle
     seed = (x * 91393 + z * 883043) >>> 0
+    // The original tile still carries opaque shops under Sheraton's curved canopy.
+    if (type === 'shop' && x > -300 && x < -283 && z > -160 && z < -112) continue
+    if (type === 'shop' && x > -290 && x < -288 && z > -65 && z < -39) continue
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
     // Fixed stucco arcades face the west arrival court instead of striped awnings.

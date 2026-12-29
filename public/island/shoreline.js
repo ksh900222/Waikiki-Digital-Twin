@@ -1,3 +1,4 @@
+import { inLobby, level, lobbyGround } from './sheratonLobbyPlan.js'
 import { plaza, lilyPond, landingRise } from './sheratonPlan.js'
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
 import { court, courtGround } from './royalCourtPlan.js'
@@ -159,6 +160,27 @@ export function shoreline(scene, map, assets) {
   terraceStone.flat(plaza, 2.255, 0xffecd6, [lilyPond], 5.45)
   water.flat(lilyPond, 2.186, 0x133f32)
   resortPools.push(lilyPond)
+  map.openGround = diningRoom
+  const lobby = new Batch()
+  lobbyGround(map, lobby)
+  const marble = lobby.add(scene, { map: assets.concrete }, false)
+  // Limestone joints and reflected pools of light under the covered arcade.
+  marble.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      vec3 sitePos=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;
+      vec2 grid=mat2(.894,.447,-.447,.894)*sitePos.xz/vec2(.88,.63);
+      vec2 grout=abs(fract(grid)-.5);
+      float groutEdge=smoothstep(.48,.5,max(grout.x,grout.y));
+      float tile=fract(sin(dot(floor(grid),vec2(72.2,8.11)))*3958.);
+      vec3 limestone=vec3(.48,.374,.253)*(.69+.2*tile-.16*groutEdge);
+      vec2 reflection=sitePos.xz+(sitePos.xz-cameraPosition.xz)*1.62;
+      vec2 pool=fract(reflection/vec2(3.8,4.2))-.5;
+      float lamp=exp(-dot(pool,pool)*48.);
+      outgoingLight=outgoingLight*.49+limestone*(.73+.35*lamp)+vec3(.135,.091,.04)*lamp;
+      #include <opaque_fragment>`)
+  }
+  marble.name = 'Sheraton lobby limestone'
+  map.lighting.attach(marble)
   const lanai = terraceStone.add(
     scene,
     { map: flag, normalMap: flagNormal, normalScale: new T.Vector2(0.85, 0.85) },
@@ -167,7 +189,6 @@ export function shoreline(scene, map, assets) {
   lanai.name = 'Duke’s · beach flagstone'
   map.lighting.attach(lanai)
   skirt(stone, patio, 0.1, 2.2, 0xa69881)
-  map.openGround = diningRoom
   // Extend the dry part of the sand to the end of the breakwater.
   const apron = new Batch()
   for (let x = -286; x <= -249; x++) {
@@ -181,6 +202,7 @@ export function shoreline(scene, map, assets) {
   const floor = map.floor
   map.floor = (x, z) => {
     const [u, v] = local(x, z)
+    if (inLobby(x, z)) return level(z) - 0.18
     if (map.inRoyalCourt(x, z) && contains(court, x, z)) return 2.103
     if (westBeach(x, z) && contains(poolDeck, x, z)) return 2.03 + (spanHeight(x, z) ?? 0)
     if (x < -284 && z < -4 && contains(plaza, x, z)) return 2.08 + landingRise(x, z)

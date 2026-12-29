@@ -1,3 +1,4 @@
+import { lobbyWalk } from './sheratonLobbyPlan.js'
 import { destinations } from './stops.js'
 import { roomPlaces, onBalcony } from './balconies.js'
 import { avenue } from '../avenue.js'
@@ -160,6 +161,9 @@ export function controller(map, update) {
   const balcony = onBalcony(nav, update)
   nav.tour = () => {
     if (balcony.tour()) return
+    if (!routes[s.place] && ['sheraton-steps', 'sheraton-lobby', 'sheraton-drive'].includes(s.place)) {
+      routes[s.place] = guide(s.place === 'sheraton-drive' ? [...lobbyWalk].reverse() : lobbyWalk, map)
+    }
     if (s.tour || s.air || !routes[s.place]) return tour()
     const path = routes[s.place]
     if (path.length < 2) return
@@ -211,7 +215,14 @@ export function controller(map, update) {
     s.x = p.x + (q.x - p.x) * f
     s.z = p.z + (q.z - p.z) * f
     s.y = s.place === 'to-sea' ? map.floor(s.x, s.z) + 1.76 : 3.85
-    if (s.place === 'surf' || s.place === 'wash') {
+    if (s.place === 'sheraton-steps' || s.place === 'sheraton-lobby' || s.place === 'sheraton-drive') {
+      const direction = s.place === 'sheraton-drive' ? -1 : 1
+      const desk = Math.exp(-(((s.z + 57) / 6) ** 2))
+      const turtle = Math.exp(-(((s.z + 96) / 5) ** 2))
+      s.y = map.floor(s.x, s.z) + 1.76
+      s.yaw = Math.atan2(far.x - back.x, back.z - far.z) + direction * (0.55 * turtle - 0.96 * desk)
+      s.pitch = 0.035 - 0.08 * turtle
+    } else if (s.place === 'surf' || s.place === 'wash') {
       s.y = map.floor(s.x, s.z) + 1.76
       const glance =
         s.place === 'wash' ? 1.09 + 0.31 * Math.cos(dist / 11) : 0.196 + 0.21 * Math.sin(dist / 9)

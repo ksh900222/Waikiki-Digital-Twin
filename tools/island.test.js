@@ -145,6 +145,8 @@ test('District stops have clear ground and usable original tour destinations', a
   sheratonFootprint(map)
   // shoreline() opens the ground-floor dining room on the island route.
   map.openGround = (await import('../public/island/dukesPlan.js')).diningRoom
+  const { openLobby } = await import('../public/island/sheratonLobbyPlan.js')
+  openLobby(map)
   assert.equal(new Set(places.map(([id]) => id)).size, places.length)
   for (const [id, , x, z, y, u, v] of destinations) {
     assert.equal(y, 0)
@@ -219,4 +221,29 @@ test('Sheraton cutback clears the lily pond and retains one outward-facing Kahal
   assert.equal(map.roof(x + Math.sin(a), z + Math.cos(a)), 0)
   assert.equal(landingRise(-312, -17), 0.42)
   assert.equal(landingRise(-312, -13), 0)
+})
+
+test('Sheraton lobby connects the pool steps to Don Ho Lane in both directions', async () => {
+  const { openLobby, lobbyWalk } = await import('../public/island/sheratonLobbyPlan.js')
+  const { sheratonFootprint } = await import('../public/island/sheratonPlan.js')
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  map.streets = JSON.parse(read('assets/streets.json'))
+  sheratonFootprint(map)
+  openLobby(map)
+  assert.ok(map.blocked(-330, -40), 'tower outside the lobby stays solid')
+  const nav = controller(map, () => {})
+  for (const [id, [x, z]] of [
+    ['sheraton-steps', lobbyWalk.at(-1)],
+    ['sheraton-drive', lobbyWalk[0]],
+    ['sheraton-lobby', lobbyWalk.at(-1)],
+  ]) {
+    nav.go(id)
+    nav.tour()
+    nav.s.pace = 8
+    for (let i = 0; i < 400 && nav.s.tour; i++) {
+      nav.tick(0.05)
+      assert.ok(!map.blocked(nav.s.x, nav.s.z))
+    }
+    assert.ok(!nav.s.tour && Math.hypot(nav.s.x - x, nav.s.z - z) <= 0.5, id)
+  }
 })
