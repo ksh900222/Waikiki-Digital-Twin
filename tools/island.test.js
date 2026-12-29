@@ -236,14 +236,20 @@ test('Sheraton lobby connects the pool steps to Don Ho Lane in both directions',
     ['sheraton-steps', lobbyWalk.at(-1)],
     ['sheraton-drive', lobbyWalk[0]],
     ['sheraton-lobby', lobbyWalk.at(-1)],
+    ['sheraton-exit', lobbyWalk.at(-1)],
   ]) {
     nav.go(id)
     nav.tour()
     nav.s.pace = 8
+    let passedScreen = false
     for (let i = 0; i < 400 && nav.s.tour; i++) {
+      if (nav.s.z < -130 && nav.s.z > -143) {
+        assert.ok(nav.s.x < -300, 'walk behind the valet piers')
+        passedScreen = true
+      }
       nav.tick(0.05)
       assert.ok(!map.blocked(nav.s.x, nav.s.z))
     }
-    assert.ok(!nav.s.tour && Math.hypot(nav.s.x - x, nav.s.z - z) <= 0.5, id)
+    assert.ok(passedScreen && !nav.s.tour && Math.hypot(nav.s.x - x, nav.s.z - z) <= 0.5, id)
   }
 })

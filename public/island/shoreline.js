@@ -166,7 +166,10 @@ export function shoreline(scene, map, assets) {
   const marble = lobby.add(scene, { map: assets.concrete }, false)
   // Limestone joints and reflected pools of light under the covered arcade.
   marble.material.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    shader.uniforms.lobbySun = env.sunDir
+    shader.uniforms.flagstone = { value: flag }
+    shader.fragmentShader = 'uniform vec3 lobbySun; uniform sampler2D flagstone;\n' +
+      shader.fragmentShader.replace('#include <opaque_fragment>', `
       vec3 sitePos=(vec4(-vViewPosition,0.)*viewMatrix).xyz+cameraPosition;
       vec2 grid=mat2(.894,.447,-.447,.894)*sitePos.xz/vec2(.88,.63);
       vec2 grout=abs(fract(grid)-.5);
@@ -177,6 +180,17 @@ export function shoreline(scene, map, assets) {
       vec2 pool=fract(reflection/vec2(3.8,4.2))-.5;
       float lamp=exp(-dot(pool,pool)*48.);
       outgoingLight=outgoingLight*.49+limestone*(.73+.35*lamp)+vec3(.135,.091,.04)*lamp;
+      if(sitePos.z < -113.){
+        vec2 lightPos=sitePos.xz+2.62*lobbySun.xz/max(.17,lobbySun.y);
+        float row=(-lightPos.y-124.6)/1.91;
+        float centre=-303.86+max(0.,4.-round(row))*.91+max(0.,round(row)-8.)*.53;
+        vec2 frame=abs(fract(vec2((lightPos.x-centre)/1.48,row)+.5)-.5);
+        float beam=(1.-smoothstep(.42,.495,max(frame.x,frame.y)))*
+           (1.-smoothstep(2.08,2.24,abs(lightPos.x-centre)))*
+           step(-.5,row)*step(row,11.5)*smoothstep(.05,.65,lobbySun.y);
+        vec3 slab=texture2D(flagstone,sitePos.xz*.209).rgb;
+        outgoingLight=mix(outgoingLight,slab*(.82+beam*2.16)+vec3(.12,.083,.056),smoothstep(113.,119.,-sitePos.z));
+      }
       #include <opaque_fragment>`)
   }
   marble.name = 'Sheraton lobby limestone'

@@ -22,6 +22,7 @@ places.splice(
   ...destinations,
 )
 // Sidewalk centre samples, in the same local metres as the base OSM map.
+const sheratonTours = new Set(['sheraton-steps', 'sheraton-lobby', 'sheraton-exit', 'sheraton-drive'])
 const walks = {
   pool: circuit,
   tiki: [avenue(84.6, -33.6), avenue(84.45, -37.3), ...circuit.slice(25, 96), ...circuit.slice(0, 26)],
@@ -161,7 +162,7 @@ export function controller(map, update) {
   const balcony = onBalcony(nav, update)
   nav.tour = () => {
     if (balcony.tour()) return
-    if (!routes[s.place] && ['sheraton-steps', 'sheraton-lobby', 'sheraton-drive'].includes(s.place)) {
+    if (!routes[s.place] && sheratonTours.has(s.place)) {
       routes[s.place] = guide(s.place === 'sheraton-drive' ? [...lobbyWalk].reverse() : lobbyWalk, map)
     }
     if (s.tour || s.air || !routes[s.place]) return tour()
@@ -215,7 +216,7 @@ export function controller(map, update) {
     s.x = p.x + (q.x - p.x) * f
     s.z = p.z + (q.z - p.z) * f
     s.y = s.place === 'to-sea' ? map.floor(s.x, s.z) + 1.76 : 3.85
-    if (s.place === 'sheraton-steps' || s.place === 'sheraton-lobby' || s.place === 'sheraton-drive') {
+    if (sheratonTours.has(s.place)) {
       const direction = s.place === 'sheraton-drive' ? -1 : 1
       const desk = Math.exp(-(((s.z + 57) / 6) ** 2))
       const turtle = Math.exp(-(((s.z + 96) / 5) ** 2))

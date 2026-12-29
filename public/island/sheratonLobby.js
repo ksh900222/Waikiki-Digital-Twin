@@ -119,7 +119,8 @@ function wall(f, i, side) {
   g.box(0, 4, 0, w + 0.21, 3.71, 0.21, cream)
   g.solid('koa', 0, y + 0.07, 0.122, w, 0.22, 0.085, walnut)
   const label = tenants[i][side]
-  if (i === 4 && !side) reception(g)
+  if (i === 10 && !side) travelOffice(g, w)
+  else if (i === 4 && !side) reception(g)
   else if (i === 0 && !side) {
     for (const x of [-1.02, 1.02]) {
       g.box(x, 3.93, 0.161, 1.83, 2.54, 0.14, iron)
@@ -163,7 +164,11 @@ function canopy(f, map) {
   const roof = map.buildings.find(driveRoof)
   if (!roof) return
   const lining = new Batch()
-  lining.flat(roof.p.map(([x, z]) => [x + 300, z + 136]), 0, 0xffe8c3)
+  lining.flat(
+    roof.p.map(([x, z]) => [x + 300, z + 136]),
+    0,
+    0xffe8c3,
+  )
   lining.idx.reverse()
   const soffit = lining.geometry()
   soffit.name = 'Sheraton drop-off ceiling'
@@ -195,11 +200,7 @@ function canopy(f, map) {
       )
     }
   }
-  for (let i = 0; i < 5; i++) {
-    const g = f.sub(-309 + i * 1.3, -132 - i * 1.64, 0.46)
-    g.pole(0, 2.87, 0, 0.164, 1.42, 0xac884b)
-    g.pole(0, 2.249, 0, 0.416, 0.093, iron)
-  }
+  arrivalGallery(f)
   for (let i = 0; i < roof.p.length; i++) {
     const a = roof.p[i],
       b = roof.p[(i + 1) % roof.p.length],
@@ -214,16 +215,6 @@ function canopy(f, map) {
       g.solid('glow', 0, 4.77, -1.2, 1.02, 0.037, 0.18, cream)
     }
   }
-  for (const [x, z] of [
-    [-308, -136],
-    [-307, -143],
-    [-303, -149],
-    [-305, -130],
-  ]) {
-    f.pole(x, 3.55, z, 0.72, 2.98, cream)
-    f.block(x, z, 0.43)
-    pot(f, x + 1, z, 2.21)
-  }
   for (let i = 0; i < 7; i++) {
     const a = i * 0.407 - 0.87
     const x = -276 - 24 * cos(a),
@@ -231,7 +222,7 @@ function canopy(f, map) {
     f.solid('glow', x, 4.856, z, 0.27, 0.028, 0.27, 0xffedac)
     f.lamp(x, 4.53, z, 5.4)
   }
-  const g = f.sub(-301, -139, PI / 2)
+  const g = f.sub(-298.4, -132, -PI / 2)
   g.solid('koa', 0, 2.75, 0, 4.37, 1.13, 1.18, walnut)
   g.box(0, 3.34, 0, 4.54, 0.093, 1.26, cream)
   g.sign(0, 2.88, 0.61, 3.44, 0.4, 'BELL & VALET', '#614131', '#ffe3a1')
@@ -276,7 +267,11 @@ export function sheratonLobby(f, map) {
         0.07,
         3.89,
         0.45,
-        i === 1 ? '↑  LOBBY   •   FRONT DESK' : '↑  EXIT   •   DON HO LANE',
+        i === 1
+          ? '↑  LOBBY   •   FRONT DESK'
+          : i === 10
+            ? '↖  DON HO LANE     VALET  ↗'
+            : '↑  EXIT   •   DON HO LANE',
         '#433328',
       )
       sign.sub(0, 0, PI).sign(0, 5.14, 0.07, 3.89, 0.45, '↑  HELUMOA POOL', '#433328')
@@ -284,4 +279,114 @@ export function sheratonLobby(f, map) {
   }
   honu(f)
   canopy(f, map)
+}
+
+// From the Honu court the pedestrian side bends behind the valet piers.
+// The parking lifts and the striped counter mark the turn to Don Ho Lane.
+function travelOffice(g, w) {
+  g.box(0, 3.59, 0.13, w - 0.18, 2.73, 0.19, 0x433327)
+  g.pane(0, 3.55, 0.78, w - 0.24, 2.44)
+  g.sign(0, 5.05, 0.32, 3.84, 0.41, 'JTB HAWAII', '#872c22')
+  for (let i = -2; i <= 2; i++) {
+    const x = i * w * 0.188
+    g.box(x, 3.53, 0.8, 0.056, 2.54, 0.046, iron)
+    g.box(x, 3.96, 0.28, 0.93, 1.24, 0.062, cream)
+    g.solid('glow', x, 4.07, 0.32, 0.82, 0.85, 0.025, [0x5badae, 0xc7824a, 0x4782ad][(i + 3) % 3])
+    g.box(x, 3.62, 0.35, 0.82, 0.134, 0.025, 0x476d45)
+  }
+  g.solid('koa', 0, 2.84, 0.46, w - 0.1, 0.81, 0.53, walnut)
+}
+function arrivalGallery(f) {
+  const screen = [
+    [-302.4, -121.3],
+    [-308.7, -130],
+    [-309.3, -138.4],
+    [-307.2, -146.9],
+    [-306.1, -149.6],
+  ]
+  for (let i = 1; i < screen.length; i++) {
+    const a = screen[i - 1],
+      b = screen[i],
+      g = span(f, a, b),
+      w = length(a, b)
+    g.box(0, 3.54, 0, w + 0.1, 2.77, 0.21, 0x574334)
+    g.box(0, 2.46, 0.44, w, 0.46, 0.83, 0xd2ad81)
+    const n = Math.ceil(w / 0.88),
+      cell = w / n
+    for (let j = 0; j < n; j++) {
+      const x = (j + 0.5) * cell - w / 2
+      for (let k = 0; k < 4; k++) {
+        const y = 2.65 + k * 0.55
+        for (const s of [-1, 1])
+          g.beam([x - (s * cell) / 2, y, 0.15], [x + (s * cell) / 2, y + 0.55, 0.15], 0.092, 0xb98654, 'box')
+      }
+      g.solid(j % 6 ? hedge : ti, x, 2.67, 0.56, 1, 0.64, 1, 0xf0edd2, 0, 0, j, 62)
+      g.block(x, 0.39, 0.56)
+    }
+    g.solid(drum, -w / 2, 3.55, 0.32, 0.84, 2.75, 0.84, cream)
+    if (w > 4) {
+      g.solid('ball', 0, 2.68, 1.35, 1.09, 1.12, 1.09, 0x454442)
+      g.pole(0, 3.06, 1.35, 0.85, 0.14, 0x4b4943)
+      g.plant(0, 3.12, 1.35, 1.62, i, true)
+      g.block(0, 1.35, 0.61)
+    }
+  }
+  // A grid of translucent panes spans the walking side only.
+  for (let i = 0; i < 12; i++) {
+    const z = -124.6 - i * 1.91
+    const x = -303.86 + Math.max(0, 4 - i) * 0.91 + Math.max(0, i - 8) * 0.53
+    for (let j = -1; j <= 1; j++) {
+      f.solid('glow', x + 1.48 * j, 4.852, z, 1.421, 0.042, 1.83, 0xffedc4)
+      f.box(x + 1.48 * j + 0.728, 4.78, z, 0.083, 0.18, 1.96, cream)
+    }
+    f.box(x, 4.77, z + 0.945, 5.47, 0.177, 0.105, cream)
+    if (i % 2 === 0) f.lamp(x, 4.51, z, 4.74)
+  }
+  for (const [x, z] of [
+    [-296.3, -124.7],
+    [-298.5, -136.6],
+    [-297.8, -143.2],
+    [-295.2, -148.1],
+  ]) {
+    f.solid(drum, x, 3.54, z, 1.55, 2.78, 1.55, walnut)
+    for (let k = 0; k < 10; k++) f.solid(drum, x, 2.34 + k * 0.27, z, 1.566, 0.023, 1.566, iron)
+    f.block(x, z, 0.9)
+    f.solid('glow', x - 1.28, 4.856, z, 0.163, 0.038, 0.16, amber)
+  }
+  const cart = f.sub(-299.59, -136.84, 0.32)
+  cart.box(0, 2.45, 0, 1.11, 0.125, 0.68, 0x743129)
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) cart.solid('ball', s * 0.43, 2.31, 0.25 * t, 0.173, 0.188, 0.11, iron)
+    cart.pole(s * 0.497, 3.16, 0, 0.043, 1.32, 0xcaa35c)
+    cart.beam([s * 0.497, 3.82, 0], [s * 0.24, 4.107, 0], 0.043, 0xcaa35c)
+  }
+  cart.box(0, 4.108, 0, 0.505, 0.041, 0.041, 0xcaa35c)
+  cart.block(0, 0, 0.65)
+  for (const z of [-144, -138, -132, -126]) {
+    for (const x of [-299.9, -297.2]) {
+      f.solid('glow', x, 4.892, z, 0.152, 0.036, 0.152, 0xffecbe)
+    }
+  }
+  const g = f.sub(-301.65, -151.53, 0.5)
+  g.box(0, 3.55, 0, 10.37, 2.8, 0.42, cream)
+  for (let i = -5; i <= 5; i++) g.block(i, 0.125, 0.63)
+  g.box(-2.97, 3.34, 0.26, 3.48, 2.36, 0.1, iron)
+  for (const s of [-1, 1]) g.box(-2.97 + s * 0.79, 3.31, 0.338, 1.54, 2.22, 0.056, 0x706859)
+  g.sign(-2.72, 4.703, 0.36, 2.71, 0.328, 'PARKING ELEVATORS', '#e8dabc', '#302617')
+  g.box(2.18, 3.57, 0.28, 5.4, 2.39, 0.19, 0x322825)
+  for (let i = 0; i < 17; i++) {
+    const x = 2.18 + (i - 8) * 0.339,
+      c = i % 2 ? 0x355157 : cream
+    g.box(x, 4.57, 0.98, 0.341, 0.075, 1.45, c, 0.253)
+    g.box(x, 4.287, 1.66, 0.341, 0.232, 0.064, c)
+    if (i % 2 === 0) {
+      g.box(x, 3.91, 0.43, 0.49, 0.362, 0.028, 0x594b36)
+      g.box(x, 3.91, 0.46, 0.38, 0.018, 0.01, cream)
+      g.pole(x, 3.35, 0.98, 0.135, 0.25, 0xccae78)
+    }
+  }
+  g.solid('koa', 2.18, 2.69, 0.86, 5.25, 1.04, 1.13, 0xb17c47)
+  g.box(2.18, 3.241, 0.86, 5.41, 0.086, 1.26, cream)
+  for (let i = 0; i < 5; i++) g.block(i, 1, 0.63)
+  pot(g, -0.82, 1.04, 2.21)
 }

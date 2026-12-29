@@ -19,6 +19,7 @@ export const stops = [
   ['dukes-west', '듀크스 · 서쪽 테라스', -14.49, 121.26, -27, 119.9, 4.53, 'portico'],
   ['sheraton-pond', '쉐라톤 와이키키 · 수련 연못', ...local(-294,-38), ...local(-306,-48), 2.53, 'portico'],
   ['sheraton-lobby', '쉐라톤 와이키키 · 프런트와 로비', ...local(-325,-55), ...local(-335,-58), 4.6, 'portico'],
+  ['sheraton-exit', '쉐라톤 거북 조형물 → 실내 통로 → 돈호 레인', ...local(-309,-92), ...local(-303,-102), 4.18, 'portico'],
   ['sheraton-drive', '돈호 레인 → 쉐라톤 로비 → 수영장', ...local(-285,-176), ...local(-285,-155), 4.12, 'portico'],
   ['sheraton-steps', '쉐라톤 수영장 → 로비 → 돈호 레인', ...local(-311,-10), ...local(-311,-24), 4.93, 'portico'],
   ['royal-court', '로열 하와이안 · 서측 정원과 아치 현관', ...local(-261,-47), ...local(-236,-44), 7.87, 'portico'],
