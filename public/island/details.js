@@ -1,3 +1,4 @@
+import { oldBay } from './centerPlan.js'
 import { hyattBay } from './hyattCorner.js'
 import { maliaBay } from './royal358.js'
 import { replacedBay } from './kaiolu.js'
@@ -458,6 +459,7 @@ export function buildTile(scene, map, assets, rows, compact) {
     // The original tile still carries opaque shops under Sheraton's curved canopy.
     if (type === 'shop' && x > -300 && x < -283 && z > -160 && z < -112) continue
     if (type === 'shop' && x > -290 && x < -288 && z > -65 && z < -39) continue
+    if (type === 'shop' && oldBay(x, z)) continue
     if (type === 'wall') wall(...args)
     // Named units are fitted separately in shops.js.
     // Fixed stucco arcades face the west arrival court instead of striped awnings.

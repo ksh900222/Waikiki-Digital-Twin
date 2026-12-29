@@ -94,7 +94,7 @@ export function buildings(scene, map, kit, assets, profile) {
       roofRing,
       top,
       classic ? (royal ? 0xc76545 : 0x716961) : pick([0xd4d1c5, 0xbdbfbc, 0xebe7dc]),
-      holes,
+      b.roofOpening ? [...holes, b.roofOpening] : holes,
       8,
     )
     for (const ring of [p, ...holes]) {

@@ -132,6 +132,9 @@ export function vegetation(map, kit, assets, profile) {
       const q = h * 0.46
       beam([x, g, z], [x + dx * 0.78, g + q + 0.1, z + dz * 0.78], 1.2, 0xd8c7a8, trunk)
       beam([x + dx * 0.78, g + q - 0.1, z + dz * 0.78], [x + dx, g + h, z + dz], 0.93, 0xeed4ac, trunk)
+      if (custom && map.groveLights && u > -241 && u < -210 && v > 20 && v < 82) {
+        map.groveLights(beam, [x, g, z], [x + dx * .78, g + q, z + dz * .78], [x + dx, g + h, z + dz])
+      }
       const size = 0.78 + rand() * 0.45
       const detail = near && u > -69 && u < 50 && Math.abs(v) < 24
       const args = [x + dx, g + h, z + dz, size, size, size, 0xffffff, rand() * 6, 0.15 * rand()]

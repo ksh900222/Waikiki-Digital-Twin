@@ -253,3 +253,33 @@ test('Sheraton lobby connects the pool steps to Don Ho Lane in both directions',
     assert.ok(passedScreen && !nav.s.tour && Math.hypot(nav.s.x - x, nav.s.z - z) <= 0.5, id)
   }
 })
+
+test('Royal Hawaiian Center walks cross the open gallery or Grove and reach both sidewalks', async () => {
+  const { openLobby } = await import('../public/island/sheratonLobbyPlan.js')
+  const { sheratonFootprint } = await import('../public/island/sheratonPlan.js')
+  const { openCenter, centerRoutes } = await import('../public/island/centerPlan.js')
+  const { avenue } = await import('../public/avenue.js')
+  const map = makeMap(JSON.parse(read('assets/waikiki.json')))
+  map.streets = JSON.parse(read('assets/streets.json'))
+  sheratonFootprint(map)
+  openLobby(map)
+  openCenter(map)
+  assert.ok(map.blocked(...avenue(-290, 72)), 'retail unit stays solid')
+  assert.ok(map.blocked(...avenue(-218, 68)), 'stream bank stays solid')
+  assert.ok(!map.blocked(...avenue(-226, 46)), 'footbridge is open below')
+  const nav = controller(map, () => {})
+  for (const [id, points] of Object.entries(centerRoutes)) {
+    const [x, z] = points.at(-1)
+    nav.go(id)
+    nav.tour()
+    nav.s.pace = 8
+    let crossing = false
+    const [u, v] = avenue(...(id === 'center-grove' ? [-225, 49] : [-272, 45]))
+    for (let i = 0; i < 640 && nav.s.tour; i++) {
+      nav.tick(0.045)
+      if (Math.hypot(nav.s.x - u, nav.s.z - v) < 2) crossing = true
+      assert.ok(!map.blocked(nav.s.x, nav.s.z), id)
+    }
+    assert.ok(crossing && !nav.s.tour && Math.hypot(nav.s.x - x, nav.s.z - z) < 0.51, id)
+  }
+})

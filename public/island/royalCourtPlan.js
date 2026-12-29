@@ -117,7 +117,7 @@ export function pathDistance([x, z], path) {
 export const inCourt = (x, z) => x > -302 && x < -232 && z > -70 && z < -11
 
 // Average neighbouring normals at bends so paving and edge stones join.
-function ribbon(batch, path, width, y, color, offset = 0) {
+export function ribbon(batch, path, width, y, color, offset = 0) {
   const length = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
   function normal(i) {
     const a = path[i - 1],

@@ -1,7 +1,8 @@
+import { centerRoutes } from './centerPlan.js'
 import { lobbyWalk } from './sheratonLobbyPlan.js'
 import { destinations } from './stops.js'
 import { roomPlaces, onBalcony } from './balconies.js'
-import { avenue } from '../avenue.js'
+import { avenue, local } from '../avenue.js'
 import { controller as original, places } from '../navigation.js'
 import { contains, toWorld } from '../map.js'
 
@@ -162,6 +163,7 @@ export function controller(map, update) {
   const balcony = onBalcony(nav, update)
   nav.tour = () => {
     if (balcony.tour()) return
+    if (!routes[s.place] && Object.hasOwn(centerRoutes, s.place)) routes[s.place] = guide(centerRoutes[s.place], map)
     if (!routes[s.place] && sheratonTours.has(s.place)) {
       routes[s.place] = guide(s.place === 'sheraton-drive' ? [...lobbyWalk].reverse() : lobbyWalk, map)
     }
@@ -216,7 +218,19 @@ export function controller(map, update) {
     s.x = p.x + (q.x - p.x) * f
     s.z = p.z + (q.z - p.z) * f
     s.y = s.place === 'to-sea' ? map.floor(s.x, s.z) + 1.76 : 3.85
-    if (sheratonTours.has(s.place)) {
+    if (Object.hasOwn(centerRoutes, s.place)) {
+      s.y = map.floor(s.x, s.z) + 1.8
+      const near = active[Math.min(index + 13, active.length - 1)]
+      const prev = active[Math.max(index - 6, 0)]
+      s.yaw = Math.atan2(near.x - prev.x, prev.z - near.z)
+      const [u, v] = local(s.x, s.z)
+      // Briefly look into the palm court or over the stream while walking.
+      const garden = s.place === 'center-grove'
+      const glance = garden ? Math.exp(-(((v-64)/7)**2)) :
+        Math.exp(-(((v-56)/6)**2 + ((u+274)/7)**2))
+      s.yaw += glance * (s.place === 'center-return' ? -0.7 : 0.7)
+      s.pitch = 0.046 + 0.05 * Math.sin(dist / 7) + glance * (garden ? -0.16 : 0.192)
+    } else if (sheratonTours.has(s.place)) {
       const direction = s.place === 'sheraton-drive' ? -1 : 1
       const desk = Math.exp(-(((s.z + 57) / 6) ** 2))
       const turtle = Math.exp(-(((s.z + 96) / 5) ** 2))

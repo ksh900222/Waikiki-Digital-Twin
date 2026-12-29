@@ -1,3 +1,4 @@
+import { royalCenter } from './royalCenter.js'
 import { sheratonCourt } from './sheratonCourt.js'
 import { hyattBay } from './hyattCorner.js'
 import { loco, sliceWindow, maliaShop, maliaBay } from './royal358.js'
@@ -568,6 +569,7 @@ export function landmarks(work, map) {
   resort(work, map)
   oceanfront(work, map)
   sheratonCourt(work,map)
+  royalCenter(work, map)
   royalCourt(work,map)
   const desk = strip(101.26, -45.273).sub(0, 0, -1.304)
   desk.solid('koa', 0, 2.889, 0, 4.23, 1.12, 1.07, wood)

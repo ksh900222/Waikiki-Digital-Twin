@@ -1,3 +1,4 @@
+import { centerGround } from './centerPlan.js'
 import { inLobby, level, lobbyGround } from './sheratonLobbyPlan.js'
 import { plaza, lilyPond, landingRise } from './sheratonPlan.js'
 import { outriggerDeck, royalDeck, passage, managedCoast } from './resortPlan.js'
@@ -163,6 +164,7 @@ export function shoreline(scene, map, assets) {
   map.openGround = diningRoom
   const lobby = new Batch()
   lobbyGround(map, lobby)
+  centerGround(map, terraceStone, grass, water)
   const marble = lobby.add(scene, { map: assets.concrete }, false)
   // Limestone joints and reflected pools of light under the covered arcade.
   marble.material.onBeforeCompile = (shader) => {
@@ -295,7 +297,7 @@ export function shoreline(scene, map, assets) {
     vec2 slope=texture2D(normalField,world.xz*.42+waveTime*.012).rg-.5;
     vec3 N=normalize(vec3(slope.x*.28,1.,slope.y*.28));
     float f=pow(1.-clamp(dot(N,normalize(cameraPosition-world)),0.,1.),4.);
-    if(world.x < -290. && world.z < -36.){
+    if((world.x < -290. && world.z < -36.) || (world.z < -120. && world.x < -170.)){
       // Sheltered garden water reflects foliage and warm gallery lights.
       float skyGap=smoothstep(.4,.75,texture2D(rippleField,world.xz*.058+slope*.035).r);
       outgoingLight=vec3(.009,.039,.029)+mix(vec3(.031,.061,.022),vec3(.22,.32,.35),skyGap)*(.17+f)*(1.-duskPower);
